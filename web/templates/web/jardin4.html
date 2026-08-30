@@ -1,0 +1,72 @@
+{% extends 'web/base.html' %}
+{% load static %}
+
+{% block title %}Jardín 4 años - IEI Cuna Jardín Carlos Showing Ferrari{% endblock %}
+{% block nav_programas %}active{% endblock %}
+
+{% block content %}
+
+  <section class="page-hero">
+    <div class="page-hero-content">
+      <span class="nosotros-tag">4 años</span>
+      <h1>Jardín 4 años</h1>
+      <p>Fortaleciendo la curiosidad, el lenguaje y la convivencia a través del descubrimiento</p>
+    </div>
+  </section>
+
+  <section class="programa-detalle-section">
+    <div class="sec-container">
+      <div class="programa-detalle-grid">
+        <div class="programa-detalle-content">
+          <h2>¿Qué aprenden los niños de 4 años?</h2>
+          <p>En el aula de 4 años, los niños consolidan su autonomía y expanden su mundo social. Es una etapa de preguntas constantes y un deseo profundo por entender cómo funcionan las cosas.</p>
+          <p>Nuestro enfoque pedagógico potencia la pre-escritura, el razonamiento lógico-matemático y la inteligencia emocional, preparando el camino para los retos del último año de inicial.</p>
+          <div class="programa-detalle-areas">
+            <div class="area-item">
+              <span class="area-icon">✏️</span>
+              <div>
+                <strong>Iniciación a la Escritura</strong>
+                <p>Ejercicios de grafomotricidad y reconocimiento de letras que despiertan el interés por el mundo escrito.</p>
+              </div>
+            </div>
+            <div class="area-item">
+              <span class="area-icon">🔢</span>
+              <div>
+                <strong>Pensamiento Matemático</strong>
+                <p>Nociones de cantidad, agrupaciones y resolución de problemas sencillos con materiales concretos.</p>
+              </div>
+            </div>
+            <div class="area-item">
+              <span class="area-icon">🌍</span>
+              <div>
+                <strong>Descubrimiento del Medio</strong>
+                <p>Experimentos científicos básicos y exploración de la naturaleza para fomentar el pensamiento crítico.</p>
+              </div>
+            </div>
+            <div class="area-item">
+              <span class="area-icon">🎭</span>
+              <div>
+                <strong>Expresión Corporal y Dramática</strong>
+                <p>Uso del cuerpo y el teatro para fortalecer la seguridad personal y la comunicación gestual.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="programa-detalle-img">
+          <img src="{% static 'web/img/imagen3.jpg' %}" alt="Programa Jardín 4 años">
+          <div class="programa-detalle-info">
+            <h4>Información del programa</h4>
+            <ul>
+              <li>📅 <strong>Edad:</strong> 4 años cumplidos</li>
+              <li>🕐 <strong>Horario:</strong> 7:30 am – 1:00 pm</li>
+              <li>🏫 <strong>Nivel:</strong> Inicial - Ciclo II</li>
+              <li>📍 <strong>Sede:</strong> Jr. Huallayco Nº 520, Huánuco</li>
+            </ul>
+            <a href="/contacto/" class="btn-gold" style="display:block; text-align:center; margin-top:20px;">Solicitar información</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+{% endblock %}

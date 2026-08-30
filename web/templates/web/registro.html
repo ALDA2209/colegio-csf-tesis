@@ -1,0 +1,114 @@
+{% extends 'web/base.html' %}
+{% load static %}
+
+{% block title %}Regístrate - IEI Cuna Jardín Carlos Showing Ferrari{% endblock %}
+
+{% block content %}
+
+  <section class="contact-hero">
+    <div class="contact-hero__content">
+      <span class="contact-hero__tag">Únete a nuestra comunidad</span>
+      <h1 class="contact-hero__title">Regístrate</h1>
+      <p class="contact-hero__subtitle">Crea tu cuenta como padre/madre de familia o, si trabajas en la institución, como personal.</p>
+    </div>
+    <div class="contact-hero__wave">
+      <svg viewBox="0 0 1440 80" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none">
+        <path d="M0,40 C360,80 1080,0 1440,40 L1440,80 L0,80 Z" fill="#ffffff"/>
+      </svg>
+    </div>
+  </section>
+
+  <section class="contact-main" style="padding: 40px 16px 60px; display:flex; justify-content:center;">
+    <div style="max-width: 560px; width:100%;">
+
+      {% if messages %}
+        {% for m in messages %}
+          <div style="padding:14px 18px; border-radius:10px; margin-bottom:16px; font-weight:600;
+            {% if m.tags == 'success' %}background:#d4edda;color:#155724;{% else %}background:#f8d7da;color:#721c24;{% endif %}">
+            {{ m }}
+          </div>
+        {% endfor %}
+      {% endif %}
+
+      <div class="contact-form-wrapper" style="padding: 24px 16px;">
+        <h2 class="contact-form-wrapper__title">Crear cuenta</h2>
+        <p class="contact-form-wrapper__subtitle">Todos los campos son obligatorios, salvo donde se indique.</p>
+
+        <form class="contact-form" method="POST" action="/registro/" novalidate>
+          {% csrf_token %}
+
+          <div class="form-group">
+            <label>¿Quién eres? *</label>
+            <div style="display:flex; gap:20px; margin-top:6px;">
+              <label style="display:flex; align-items:center; gap:8px; font-weight:600;">
+                <input type="radio" name="rol" value="familia" checked style="width:auto;">
+                Padre/madre de familia o usuario
+              </label>
+              <label style="display:flex; align-items:center; gap:8px; font-weight:600;">
+                <input type="radio" name="rol" value="personal" style="width:auto;">
+                Personal de la institución
+              </label>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="nombre">Nombre *</label>
+            <input type="text" id="nombre" name="nombre" placeholder="Tu nombre" required style="width:100%;">
+          </div>
+
+          <div class="form-group">
+            <label for="apellido">Apellidos *</label>
+            <input type="text" id="apellido" name="apellido" placeholder="Tus apellidos" required style="width:100%;">
+          </div>
+
+          <div class="form-group">
+            <label for="dni">DNI *</label>
+            <input type="text" id="dni" name="dni" placeholder="Tu número de DNI" required style="width:100%;" maxlength="15">
+          </div>
+
+          <div class="form-group">
+            <label for="email">Correo electrónico *</label>
+            <input type="email" id="email" name="email" placeholder="tu@correo.com" required style="width:100%;">
+          </div>
+
+          <div class="form-group">
+            <label for="username">Usuario *</label>
+            <input type="text" id="username" name="username" placeholder="Con qué usuario vas a iniciar sesión" required style="width:100%;">
+          </div>
+
+          <div class="form-group">
+            <label for="password">Contraseña *</label>
+            <input type="password" id="password" name="password" placeholder="Elige una contraseña" required style="width:100%;">
+          </div>
+
+          <div class="form-group">
+            <label class="checkbox-label">
+              <input type="checkbox" name="acepto" required>
+              <span>Acepto la <a href="#">política de privacidad</a> y el uso de mis datos.</span>
+            </label>
+          </div>
+
+          <button type="submit" class="btn-submit">Crear mi cuenta</button>
+        </form>
+
+        <p style="margin-top:16px; text-align:center;">
+          ¿Ya tienes cuenta? <a href="/panel/login/">Inicia sesión aquí</a>.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <div id="modal-registrado" style="display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.5);z-index:9999;justify-content:center;align-items:center;">
+    <div style="background:#fff;border-radius:16px;padding:40px;max-width:440px;text-align:center;box-shadow:0 8px 32px rgba(0,0,0,0.2);">
+      <div style="font-size:60px;">📧</div>
+      <h2 style="color:#1a3a5c;margin:16px 0 8px;">¡Ya casi! Revisa tu correo</h2>
+      <p style="color:#555;">Te enviamos un correo con un link para confirmar tu cuenta. Ábrelo y haz clic en el link (revisa también la carpeta de spam). Recién ahí vas a poder iniciar sesión.</p>
+      <button onclick="document.getElementById('modal-registrado').style.display='none'" style="margin-top:20px;background:#f5c500;color:#1a3a5c;border:none;padding:12px 32px;border-radius:8px;font-weight:700;font-size:16px;cursor:pointer;">Entendido</button>
+    </div>
+  </div>
+
+  {% if registrado %}
+  <script>document.addEventListener('DOMContentLoaded',function(){document.getElementById('modal-registrado').style.display='flex';});</script>
+  {% endif %}
+
+{% endblock %}

@@ -1,0 +1,72 @@
+{% extends 'web/base.html' %}
+{% load static %}
+
+{% block title %}Jardín 5 años - IEI Cuna Jardín Carlos Showing Ferrari{% endblock %}
+{% block nav_programas %}active{% endblock %}
+
+{% block content %}
+
+  <section class="page-hero">
+    <div class="page-hero-content">
+      <span class="nosotros-tag">5 años</span>
+      <h1>Jardín 5 años</h1>
+      <p>Preparación integral y liderazgo para el gran paso a la educación primaria</p>
+    </div>
+  </section>
+
+  <section class="programa-detalle-section">
+    <div class="sec-container">
+      <div class="programa-detalle-grid">
+        <div class="programa-detalle-content">
+          <h2>¿Qué aprenden los niños de 5 años?</h2>
+          <p>El aula de 5 años es la etapa culminante de la educación inicial. En el IEI Carlos Showing Ferrari, nos aseguramos de que nuestros estudiantes egresen con las competencias necesarias para afrontar con éxito el primer grado.</p>
+          <p>Potenciamos el pensamiento crítico, la resolución de problemas complejos y la madurez emocional, siempre bajo un entorno de respeto y alegría.</p>
+          <div class="programa-detalle-areas">
+            <div class="area-item">
+              <span class="area-icon">📚</span>
+              <div>
+                <strong>Lectoescritura Comprensiva</strong>
+                <p>Desarrollo de la conciencia fonológica y las bases para la lectura y escritura fluida de textos cortos.</p>
+              </div>
+            </div>
+            <div class="area-item">
+              <span class="area-icon">➗</span>
+              <div>
+                <strong>Lógica y Matemáticas</strong>
+                <p>Nociones de suma, resta, seriación y ubicación espacial mediante metodologías lúdicas y materiales didácticos.</p>
+              </div>
+            </div>
+            <div class="area-item">
+              <span class="area-icon">🧬</span>
+              <div>
+                <strong>Ciencia y Tecnología</strong>
+                <p>Indagación científica sobre el mundo natural y primeros acercamientos a herramientas tecnológicas educativas.</p>
+              </div>
+            </div>
+            <div class="area-item">
+              <span class="area-icon">🏆</span>
+              <div>
+                <strong>Liderazgo y Valores</strong>
+                <p>Fomento de la responsabilidad, la puntualidad y la seguridad en sí mismos para liderar sus propios aprendizajes.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="programa-detalle-img">
+          <img src="{% static 'web/img/imagen5.jpg' %}" alt="Programa Jardín 5 años">
+          <div class="programa-detalle-info">
+            <h4>Información del programa</h4>
+            <ul>
+              <li>📅 <strong>Edad:</strong> 5 años cumplidos</li>
+              <li>🕐 <strong>Horario:</strong> 7:30 am – 1:00 pm</li>
+              <li>🎓 <strong>Nivel:</strong> Inicial - Promoción</li>
+              <li>📍 <strong>Sede:</strong> Jr. Huallayco Nº 520, Huánuco</li>
+            </ul>
+            <a href="/contacto/" class="btn-gold" style="display:block; text-align:center; margin-top:20px;">Solicitar información</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+{% endblock %}

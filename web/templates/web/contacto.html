@@ -1,0 +1,168 @@
+{% extends 'web/base.html' %}
+{% load static %}
+
+{% block title %}Contacto - IEI Cuna Jardín Carlos Showing Ferrari{% endblock %}
+{% block nav_contacto %}active{% endblock %}
+
+{% block content %}
+
+  <section class="contact-hero">
+    <div class="contact-hero__content">
+      <span class="contact-hero__tag">Estamos aqui para ti</span>
+      <h1 class="contact-hero__title">Contactanos</h1>
+      <p class="contact-hero__subtitle">Nos encantaria conocer a tu familia y contarte todo sobre nuestros programas educativos.</p>
+    </div>
+    <div class="contact-hero__wave">
+      <svg viewBox="0 0 1440 80" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none">
+        <path d="M0,40 C360,80 1080,0 1440,40 L1440,80 L0,80 Z" fill="#ffffff"/>
+      </svg>
+    </div>
+  </section>
+
+  <section class="contact-main" style="padding: 40px 16px 60px;">
+    <div class="contact-main__container" style="max-width: 100%; overflow: hidden;">
+      <div class="contact-info">
+        <h2 class="contact-info__title">Informacion de Contacto</h2>
+        <div class="contact-info__card">
+          <div class="contact-info__icon">📍</div>
+          <div>
+            <h3>Direccion</h3>
+            <p>Jiron Huallayco 518<br>Huanuco 10001, Peru</p>
+          </div>
+        </div>
+        <div class="contact-info__card">
+          <div class="contact-info__icon">📞</div>
+          <div>
+            <h3>Telefono</h3>
+            <p>(062) 512-345<br>+51 987 654 321</p>
+          </div>
+        </div>
+        <div class="contact-info__card">
+          <div class="contact-info__icon">✉</div>
+          <div>
+            <h3>Correo Electronico</h3>
+            <p>info@cunajardincsf.edu.pe<br>matriculas@cunajardincsf.edu.pe</p>
+          </div>
+        </div>
+        <div class="contact-schedule">
+          <h3 class="contact-schedule__title">Horario de Atencion</h3>
+          <div class="contact-schedule__row">
+            <span class="day">Lun - Vie</span>
+            <span class="hours">7:30 - 5:00 pm</span>
+          </div>
+          <div class="contact-schedule__row">
+            <span class="day">Sabados</span>
+            <span class="hours">8:00 - 12:00 pm</span>
+          </div>
+          <div class="contact-schedule__row">
+            <span class="day">Dom y Feriados</span>
+            <span class="hours closed">Cerrado</span>
+          </div>
+        </div>
+        <div class="contact-social">
+          <h3>Siguenos en redes</h3>
+          <div class="contact-social__links">
+            <a href="#" class="social-btn facebook">Facebook</a>
+            <a href="#" class="social-btn whatsapp">WhatsApp</a>
+            <a href="#" class="social-btn instagram">Instagram</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="contact-form-wrapper" style="padding: 24px 16px;">
+        <h2 class="contact-form-wrapper__title">Envianos un Mensaje</h2>
+        <p class="contact-form-wrapper__subtitle">Te responderemos en menos de 24 horas.</p>
+        <form class="contact-form" method="POST" action="/contacto/" novalidate>
+          {% csrf_token %}
+          <div class="form-group">
+            <label for="nombre">Nombre *</label>
+            <input type="text" id="nombre" name="nombre" placeholder="Tu nombre completo" required style="width:100%;">
+          </div>
+          <div class="form-group">
+            <label for="apellido">Apellidos *</label>
+            <input type="text" id="apellido" name="apellido" placeholder="Tus apellidos" required style="width:100%;">
+          </div>
+          <div class="form-group">
+            <label for="email">Correo electronico *</label>
+            <input type="email" id="email" name="email" placeholder="tu@correo.com" required style="width:100%;">
+          </div>
+          <div class="form-group">
+            <label for="telefono">Telefono</label>
+            <input type="tel" id="telefono" name="telefono" placeholder="+51 999 999 999" style="width:100%;">
+          </div>
+          <div class="form-group">
+            <label for="nombre_nino">Nombre del nino</label>
+            <input type="text" id="nombre_nino" name="nombre_nino" placeholder="Nombre del menor" style="width:100%;">
+          </div>
+          <div class="form-group">
+            <label for="edad">Edad del nino</label>
+            <select id="edad" name="edad" style="width:100%;">
+              <option value="">Selecciona una edad</option>
+              <option value="0-1">0 - 1 ano (Cuna)</option>
+              <option value="1-2">1 - 2 anos (Cuna)</option>
+              <option value="2-3">2 - 3 anos (Cuna)</option>
+              <option value="3">3 anos (Jardin 3)</option>
+              <option value="4">4 anos (Jardin 4)</option>
+              <option value="5">5 anos (Jardin 5)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="asunto">Asunto *</label>
+            <select id="asunto" name="asunto" required style="width:100%;">
+              <option value="">Selecciona un asunto</option>
+              <option value="programas">Consulta sobre programas educativos</option>
+              <option value="visita">Solicitar visita al colegio</option>
+              <option value="otro">Otro</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="mensaje">Mensaje *</label>
+            <textarea id="mensaje" name="mensaje" rows="5" placeholder="Escribe tu consulta aqui..." required style="width:100%;"></textarea>
+          </div>
+          <div class="form-group">
+            <label class="checkbox-label">
+              <input type="checkbox" name="acepto" required>
+              <span>Acepto la <a href="#">politica de privacidad</a> y el uso de mis datos.</span>
+            </label>
+          </div>
+          <button type="submit" class="btn-submit">Enviar Mensaje</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <section class="contact-map">
+    <div class="contact-map__header">
+      <h2>Como Llegar</h2>
+      <p>Estamos en el Jr. Huallayco 518, en el corazon de Huanuco, de facil acceso para todas las familias.</p>
+    </div>
+    <div class="contact-map__frame">
+      <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3900.12!2d-76.24580!3d-9.93060!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x91a7e9b0c2f3d1e5%3A0xabc123456789!2sJiron%20Huallayco%20518%2C%20Huanuco%2010001!5e0!3m2!1ses!2spe!4v1700000000000!5m2!1ses!2spe"
+        width="100%" height="300" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade">
+      </iframe>
+    </div>
+  </section>
+
+  <section class="contact-cta">
+    <div class="contact-cta__container">
+      <span class="contact-cta__emoji">⭐</span>
+      <h2>Listo para visitar el colegio?</h2>
+      <p>Agenda una visita guiada y conoce nuestras instalaciones. Tu familia merece lo mejor!</p>
+      <a href="tel:+51987654321" class="btn-cta">Llamar Ahora</a>
+    </div>
+  </section>
+
+  <div id="modal-exito" style="display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.5);z-index:9999;justify-content:center;align-items:center;">
+    <div style="background:#fff;border-radius:16px;padding:40px;max-width:420px;text-align:center;box-shadow:0 8px 32px rgba(0,0,0,0.2);">
+      <div style="font-size:60px;">✅</div>
+      <h2 style="color:#1a3a5c;margin:16px 0 8px;">¡Mensaje enviado!</h2>
+      <p style="color:#555;">Gracias por contactarnos. Estaremos respondiendo a su solicitud a través de su correo electrónico en menos de 24 horas.</p>
+      <button onclick="document.getElementById('modal-exito').style.display='none'" style="margin-top:20px;background:#f5c500;color:#1a3a5c;border:none;padding:12px 32px;border-radius:8px;font-weight:700;font-size:16px;cursor:pointer;">Cerrar</button>
+    </div>
+  </div>
+
+  {% if enviado %}
+  <script>document.addEventListener('DOMContentLoaded',function(){document.getElementById('modal-exito').style.display='flex';});</script>
+  {% endif %}
+
+{% endblock %}

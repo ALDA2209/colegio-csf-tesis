@@ -1,0 +1,72 @@
+{% extends 'web/base.html' %}
+{% load static %}
+
+{% block title %}Jardín 3 años - IEI Cuna Jardín Carlos Showing Ferrari{% endblock %}
+{% block nav_programas %}active{% endblock %}
+
+{% block content %}
+
+  <section class="page-hero">
+    <div class="page-hero-content">
+      <span class="nosotros-tag">3 años</span>
+      <h1>Jardín 3 años</h1>
+      <p>Exploración, creatividad y los primeros pasos hacia la autonomía escolar</p>
+    </div>
+  </section>
+
+  <section class="programa-detalle-section">
+    <div class="sec-container">
+      <div class="programa-detalle-grid">
+        <div class="programa-detalle-content">
+          <h2>¿Qué aprenden los niños de 3 años?</h2>
+          <p>A los 3 años, los niños inician una etapa de gran curiosidad y socialización. Nuestro programa se enfoca en convertir esa energía en aprendizajes significativos a través del juego.</p>
+          <p>Fomentamos la expresión oral, el pensamiento lógico inicial y la convivencia armónica, brindando un espacio seguro donde pueden explorar su identidad y su entorno.</p>
+          <div class="programa-detalle-areas">
+            <div class="area-item">
+              <span class="area-icon">🎨</span>
+              <div>
+                <strong>Expresión Artística</strong>
+                <p>Desarrollo de la creatividad mediante el dibujo, la pintura y actividades manuales que refuerzan la motricidad.</p>
+              </div>
+            </div>
+            <div class="area-item">
+              <span class="area-icon">🗣️</span>
+              <div>
+                <strong>Comunicación Oral</strong>
+                <p>Ampliación del vocabulario y confianza para expresar ideas, deseos y sentimientos con claridad.</p>
+              </div>
+            </div>
+            <div class="area-item">
+              <span class="area-icon">🧩</span>
+              <div>
+                <strong>Pensamiento Lógico</strong>
+                <p>Primeros acercamientos a los números, formas y colores mediante juegos de clasificación y seriación.</p>
+              </div>
+            </div>
+            <div class="area-item">
+              <span class="area-icon">🤝</span>
+              <div>
+                <strong>Socialización</strong>
+                <p>Aprenden a compartir, trabajar en equipo y practicar valores fundamentales como el respeto y la empatía.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="programa-detalle-img">
+          <img src="{% static 'web/img/imagen4.jpg' %}" alt="Programa Jardín 3 años">
+          <div class="programa-detalle-info">
+            <h4>Información del programa</h4>
+            <ul>
+              <li>📅 <strong>Edad:</strong> 3 años cumplidos</li>
+              <li>🕐 <strong>Horario:</strong> 7:30 am – 1:00 pm</li>
+              <li>🏫 <strong>Nivel:</strong> Inicial - Ciclo II</li>
+              <li>📍 <strong>Sede:</strong> Jr. Huallayco Nº 520, Huánuco</li>
+            </ul>
+            <a href="/contacto/" class="btn-gold" style="display:block; text-align:center; margin-top:20px;">Solicitar información</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+{% endblock %}

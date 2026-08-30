@@ -1,0 +1,77 @@
+{% extends 'web/base.html' %}
+{% load static %}
+
+{% block title %}Programas - IEI Cuna Jardín Carlos Showing Ferrari{% endblock %}
+{% block nav_programas %}active{% endblock %}
+
+{% block content %}
+
+  <section class="page-hero">
+    <div class="page-hero-content">
+      <span class="nosotros-tag">Nuestros programas</span>
+      <h1>Educación por etapas de desarrollo</h1>
+      <p>Cada nivel tiene un enfoque pedagógico adaptado a la edad y necesidades de cada niño</p>
+    </div>
+  </section>
+
+  <section class="programas-page-section">
+    <div class="sec-container">
+      <div class="programas-page-grid">
+        <div class="programa-page-card">
+          <div class="programa-page-icon">🍼</div>
+          <div class="programa-page-edad">0 – 2 años</div>
+          <h3>Cuna</h3>
+          <p>Estimulación temprana, desarrollo sensoriomotor y vínculo afectivo en un ambiente cálido y seguro.</p>
+          <ul class="programa-page-lista">
+            <li>Estimulación multisensorial</li>
+            <li>Desarrollo psicomotor</li>
+            <li>Música y movimiento</li>
+            <li>Apego seguro</li>
+          </ul>
+          <a href="/programas/cuna/" class="btn-gold">Ver más</a>
+        </div>
+        <div class="programa-page-card programa-page-featured">
+          <div class="programa-page-badge">⭐ Más solicitado</div>
+          <div class="programa-page-icon">🎨</div>
+          <div class="programa-page-edad">3 años</div>
+          <h3>Jardín 3</h3>
+          <p>Iniciamos el desarrollo del lenguaje, la creatividad y las habilidades sociales a través del juego.</p>
+          <ul class="programa-page-lista">
+            <li>Expresión oral y artística</li>
+            <li>Juego simbólico</li>
+            <li>Autonomía personal</li>
+            <li>Matemática inicial</li>
+          </ul>
+          <a href="/programas/jardin3/" class="btn-gold">Ver más</a>
+        </div>
+        <div class="programa-page-card">
+          <div class="programa-page-icon">📚</div>
+          <div class="programa-page-edad">4 años</div>
+          <h3>Jardín 4</h3>
+          <p>Fortalecemos el pensamiento lógico, la convivencia y la preparación para la lecto-escritura.</p>
+          <ul class="programa-page-lista">
+            <li>Pre-lectura y pre-escritura</li>
+            <li>Lógico-matemática</li>
+            <li>Valores y convivencia</li>
+            <li>Ciencia y exploración</li>
+          </ul>
+          <a href="/programas/jardin4/" class="btn-gold">Ver más</a>
+        </div>
+        <div class="programa-page-card">
+          <div class="programa-page-icon">🎓</div>
+          <div class="programa-page-edad">5 años</div>
+          <h3>Jardín 5</h3>
+          <p>Preparación integral para el ingreso a primaria: lectura, escritura, matemática y habilidades sociales.</p>
+          <ul class="programa-page-lista">
+            <li>Lectura y escritura</li>
+            <li>Operaciones básicas</li>
+            <li>Proyecto de vida</li>
+            <li>Graduación festiva</li>
+          </ul>
+          <a href="/programas/jardin5/" class="btn-gold">Ver más</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+{% endblock %}

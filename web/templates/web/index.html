@@ -1,0 +1,185 @@
+{% extends 'web/base.html' %}
+{% load static %}
+
+{% block title %}IEI Cuna Jard&#237;n Carlos Showing Ferrari - Hu&#225;nuco{% endblock %}
+{% block nav_inicio %}active{% endblock %}
+
+{% block content %}
+
+  <!-- HERO -->
+  <section id="inicio" class="hero">
+    <div class="hero-left">
+      <span class="hero-tag">&#10024; Hu&#225;nuco &#183; Instituci&#243;n N&#176; 001</span>
+      <h1>Bienvenidos a la IEI Cuna Jard&#237;n Carlos Showing Ferrari</h1>
+      <p>Formamos ni&#241;os felices, seguros y con valores desde sus primeros a&#241;os de vida. Cuna &#183; Jard&#237;n 3 &#183; Jard&#237;n 4 &#183; Jard&#237;n 5</p>
+      <ul class="hero-bullets">
+        <li>Programa educativo con enfoque en valores</li>
+        <li>Docentes tituladas y comprometidas</li>
+        <li>Ambiente seguro y estimulante</li>
+        <li>Atenci&#243;n personalizada por edad</li>
+      </ul>
+      <div class="hero-btns">
+        <a href="/nosotros/" class="btn-outline">Conoce m&#225;s &#8594;</a>
+        <a href="/registro/" class="btn-gold">Reg&#237;strate</a>
+        <a href="/panel/login/" class="btn-outline">Iniciar sesi&#243;n</a>
+      </div>
+    </div>
+    <div class="hero-right">
+      <div class="hero-overlay"></div>
+      <img src="{% static 'web/img/image.png' %}" alt="Ni&#241;os del colegio CSF" class="hero-img">
+    </div>
+  </section>
+
+  <!-- PROGRAMA EDUCATIVO -->
+  <section class="prog-section">
+    <div class="sec-container">
+      <div class="prog-header">
+        <h2>Un programa educativo pensado para los ni&#241;os de Hu&#225;nuco</h2>
+        <p>En la IEI Carlos Showing Ferrari formamos ni&#241;os felices, curiosos y con valores a trav&#233;s del juego y el aprendizaje activo.</p>
+      </div>
+      <div class="prog-cards">
+        <div class="prog-card">
+          <img src="{% static 'web/img/valores.jpg' %}" alt="Valores">
+          <h3>Aprendizaje basado en valores</h3>
+          <p>Cada actividad refuerza el respeto, la solidaridad y la responsabilidad desde los primeros a&#241;os.</p>
+        </div>
+        <div class="prog-card">
+          <img src="{% static 'web/img/juego.png' %}" alt="Juego">
+          <h3>Aprender jugando</h3>
+          <p>El juego es nuestra principal herramienta pedag&#243;gica para estimular la creatividad y el pensamiento.</p>
+        </div>
+        <div class="prog-card">
+          <img src="{% static 'web/img/docentes.jpg' %}" alt="Docentes">
+          <h3>Docentes con vocaci&#243;n</h3>
+          <p>Nuestras maestras son tituladas, comprometidas y capacitadas continuamente para dar lo mejor.</p>
+        </div>
+      </div>
+      <div style="text-align:center; margin-top:36px;">
+        <a href="/programas/" class="btn-gold">M&#225;s informaci&#243;n</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- EXPLORA NUESTRAS AULAS -->
+  <section class="aulas-section">
+    <div class="sec-container">
+      <h2 class="aulas-title">Explora nuestras aulas</h2>
+      <div class="aulas-cards">
+        <div class="aula-card">
+          <div class="aula-icon">&#127979;</div>
+          <h3>La experiencia en el aula</h3>
+          <p>Desde beb&#233;s hasta ni&#241;os de 5 a&#241;os, nuestras aulas est&#225;n dise&#241;adas para la edad, intereses y necesidades de cada ni&#241;o.</p>
+          <a href="/programas/" class="aula-link">M&#225;s informaci&#243;n &#8594;</a>
+        </div>
+        <div class="aula-card">
+          <div class="aula-icon">&#128105;&#8205;&#127979;</div>
+          <h3>Nuestras docentes</h3>
+          <p>Nuestras profesoras son altamente calificadas, con formaci&#243;n en educaci&#243;n inicial y vocaci&#243;n de servicio.</p>
+          <a href="/docentes/" class="aula-link">M&#225;s informaci&#243;n &#8594;</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TESTIMONIOS -->
+  <section class="testimonio-section">
+    <div class="sec-container">
+      <div class="testimonio-grid">
+        <div class="testimonio-texto">
+          <h2>Lo que dicen los padres de familia del CSF</h2>
+          <p>La confianza de las familias huanuque&#241;as es nuestro mayor logro. Aqu&#237; compartimos sus experiencias.</p>
+          <a href="/contacto/" class="btn-gold" style="margin-top:20px; display:inline-block;">&#218;nete a nuestra comunidad</a>
+        </div>
+        <div class="testimonio-cita">
+          <blockquote>
+            "Las docentes del CSF son muy atentas y se preocupan sinceramente por el desarrollo de mi hijo. Mi ni&#241;o llega feliz al colegio todos los d&#237;as y eso no tiene precio."
+          </blockquote>
+          <cite>&#8212; Mam&#225; de Jard&#237;n 4, Hu&#225;nuco</cite>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CARRUSEL CONSEJOS -->
+  <section class="carrusel-section">
+    <div class="sec-container">
+      <h2 class="carrusel-title">Consejos para padres</h2>
+      <p class="carrusel-sub">Recursos e informaci&#243;n para acompa&#241;ar el desarrollo de tu hijo en cada etapa</p>
+      <div class="carrusel-wrap">
+        <div class="carrusel-track" id="carruselTrack">
+          <div class="carrusel-item">
+            <img src="{% static 'web/img/consejo1.jpg' %}" alt="Consejo 1">
+            <div class="carrusel-info">
+              <h4>C&#243;mo preparar a tu hijo para el jard&#237;n</h4>
+              <p>Descubre estrategias sencillas para que tu ni&#241;o se adapte con seguridad y confianza.</p>
+              <a href="#" class="carrusel-btn">Leer m&#225;s</a>
+            </div>
+          </div>
+          <div class="carrusel-item">
+            <img src="{% static 'web/img/consejo2.jpg' %}" alt="Consejo 2">
+            <div class="carrusel-info">
+              <h4>La importancia del juego en los primeros a&#241;os</h4>
+              <p>El juego no es solo diversi&#243;n, es la forma natural en que los ni&#241;os aprenden y crecen.</p>
+              <a href="#" class="carrusel-btn">Leer m&#225;s</a>
+            </div>
+          </div>
+          <div class="carrusel-item">
+            <img src="{% static 'web/img/consejo3.jpg' %}" alt="Consejo 3">
+            <div class="carrusel-info">
+              <h4>Alimentaci&#243;n saludable para ni&#241;os en edad escolar</h4>
+              <p>Tips pr&#225;cticos para que tu hijo tenga la energ&#237;a y nutrici&#243;n que necesita cada d&#237;a.</p>
+              <a href="#" class="carrusel-btn">Leer m&#225;s</a>
+            </div>
+          </div>
+          <div class="carrusel-item">
+            <img src="{% static 'web/img/consejo4.jpg' %}" alt="Consejo 4">
+            <div class="carrusel-info">
+              <h4>C&#243;mo fortalecer los valores en casa</h4>
+              <p>El hogar y el colegio trabajamos juntos para formar ni&#241;os con valores s&#243;lidos.</p>
+              <a href="#" class="carrusel-btn">Leer m&#225;s</a>
+            </div>
+          </div>
+          <div class="carrusel-item">
+            <img src="{% static 'web/img/consejo5.jpg' %}" alt="Consejo 5">
+            <div class="carrusel-info">
+              <h4>Se&#241;ales de un desarrollo saludable en tu beb&#233;</h4>
+              <p>Conoce los hitos importantes del desarrollo en la primera infancia.</p>
+              <a href="#" class="carrusel-btn">Leer m&#225;s</a>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="carrusel-dots">
+        <span class="dot active" onclick="goToSlide(0)"></span>
+        <span class="dot" onclick="goToSlide(1)"></span>
+        <span class="dot" onclick="goToSlide(2)"></span>
+      </div>
+      <div style="text-align:center; margin-top:24px;">
+        <a href="/contacto/" class="btn-gold">&#218;nete a nuestra comunidad</a>
+      </div>
+    </div>
+  </section>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  let currentSlide = 0;
+  function goToSlide(n) {
+    currentSlide = n;
+    const track = document.getElementById('carruselTrack');
+    const item = track.querySelector('.carrusel-item');
+    const itemWidth = item.offsetWidth + 24;
+    track.style.transform = `translateX(-${n * itemWidth}px)`;
+    document.querySelectorAll('.dot').forEach((d, i) => {
+      d.classList.toggle('active', i === n);
+    });
+  }
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight') goToSlide((currentSlide + 1) % 3);
+    if (e.key === 'ArrowLeft') goToSlide((currentSlide + 2) % 3);
+  });
+  window.addEventListener('load', () => goToSlide(0));
+  setInterval(() => { goToSlide((currentSlide + 1) % 3); }, 4000);
+</script>
+{% endblock %}

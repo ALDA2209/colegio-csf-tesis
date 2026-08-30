@@ -1,0 +1,44 @@
+{% extends 'web/base.html' %}
+{% load static %}
+
+{% block title %}Confirmación de correo - IEI Cuna Jardín Carlos Showing Ferrari{% endblock %}
+
+{% block content %}
+
+  <section class="contact-hero">
+    <div class="contact-hero__content">
+      <span class="contact-hero__tag">Registro</span>
+      <h1 class="contact-hero__title">Confirmación de correo</h1>
+    </div>
+    <div class="contact-hero__wave">
+      <svg viewBox="0 0 1440 80" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none">
+        <path d="M0,40 C360,80 1080,0 1440,40 L1440,80 L0,80 Z" fill="#ffffff"/>
+      </svg>
+    </div>
+  </section>
+
+  <section class="contact-main" style="padding: 40px 16px 80px; display:flex; justify-content:center;">
+    <div style="max-width: 560px; width:100%;">
+      <div class="contact-form-wrapper" style="padding: 40px 24px; text-align:center;">
+
+        {% if exito %}
+          <div style="font-size:60px;">&#9989;</div>
+          <h2 style="color:#1a3a5c;margin:16px 0 8px;">&#161;Correo confirmado!</h2>
+          {% if rol == "personal" %}
+            <p style="color:#555;">Gracias, tu correo qued&#243; confirmado. Ahora tu inscripci&#243;n como personal de la instituci&#243;n va a ser revisada por un administrador; te avisaremos por correo dentro de las pr&#243;ximas 24 horas en cuanto quede aprobada.</p>
+          {% else %}
+            <p style="color:#555;">Tu cuenta ya est&#225; activa. Ya puedes iniciar sesi&#243;n con tu usuario y contrase&#241;a.</p>
+            <a href="/panel/login/" class="btn-submit" style="display:inline-block; margin-top:20px; text-decoration:none;">Iniciar sesi&#243;n</a>
+          {% endif %}
+        {% else %}
+          <div style="font-size:60px;">&#9888;&#65039;</div>
+          <h2 style="color:#1a3a5c;margin:16px 0 8px;">Link no v&#225;lido</h2>
+          <p style="color:#555;">Este link de confirmaci&#243;n ya fue usado o no es v&#225;lido. Si ya confirmaste tu correo antes, intenta iniciar sesi&#243;n; si no, reg&#237;strate de nuevo.</p>
+          <a href="/registro/" class="btn-submit" style="display:inline-block; margin-top:20px; text-decoration:none;">Ir a registro</a>
+        {% endif %}
+
+      </div>
+    </div>
+  </section>
+
+{% endblock %}

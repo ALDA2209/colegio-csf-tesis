@@ -1,0 +1,72 @@
+{% extends 'web/base.html' %}
+{% load static %}
+
+{% block title %}Cuna - IEI Cuna Jardín Carlos Showing Ferrari{% endblock %}
+{% block nav_programas %}active{% endblock %}
+
+{% block content %}
+
+  <section class="page-hero">
+    <div class="page-hero-content">
+      <span class="nosotros-tag">0 – 2 años</span>
+      <h1>Programa Cuna</h1>
+      <p>Estimulación temprana y desarrollo integral en los primeros años de vida</p>
+    </div>
+  </section>
+
+  <section class="programa-detalle-section">
+    <div class="sec-container">
+      <div class="programa-detalle-grid">
+        <div class="programa-detalle-content">
+          <h2>¿Qué aprenden los bebés en Cuna?</h2>
+          <p>El programa Cuna está diseñado para niños desde los primeros meses de vida hasta los 2 años. En esta etapa tan especial, cada momento es una oportunidad de aprendizaje.</p>
+          <p>Trabajamos con estimulación temprana personalizada, fomentando el desarrollo sensoriomotor, el vínculo afectivo y las primeras habilidades cognitivas y sociales.</p>
+          <div class="programa-detalle-areas">
+            <div class="area-item">
+              <span class="area-icon">🤲</span>
+              <div>
+                <strong>Desarrollo psicomotor</strong>
+                <p>Actividades que estimulan el movimiento, el equilibrio y la coordinación motora fina y gruesa.</p>
+              </div>
+            </div>
+            <div class="area-item">
+              <span class="area-icon">🎵</span>
+              <div>
+                <strong>Música y movimiento</strong>
+                <p>Canciones, ritmos y movimientos que estimulan el desarrollo auditivo y emocional del bebé.</p>
+              </div>
+            </div>
+            <div class="area-item">
+              <span class="area-icon">👁️</span>
+              <div>
+                <strong>Estimulación sensorial</strong>
+                <p>Juegos con texturas, colores y sonidos que desarrollan los sentidos del bebé.</p>
+              </div>
+            </div>
+            <div class="area-item">
+              <span class="area-icon">💛</span>
+              <div>
+                <strong>Vínculo afectivo</strong>
+                <p>Ambiente cálido y seguro que promueve el apego seguro entre el bebé y sus cuidadores.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="programa-detalle-img">
+          <img src="{% static 'web/img/cuna.jpg' %}" alt="Programa Cuna">
+          <div class="programa-detalle-info">
+            <h4>Información del programa</h4>
+            <ul>
+              <li>📅 <strong>Edad:</strong> 0 a 2 años</li>
+              <li>🕐 <strong>Horario:</strong> 7:30 am – 1:00 pm</li>
+              <li>👶 <strong>Grupos:</strong> Reducidos y personalizados</li>
+              <li>📍 <strong>Sede:</strong> Jr. Huallayco Nº 520, Huánuco</li>
+            </ul>
+            <a href="/contacto/" class="btn-gold" style="display:block; text-align:center; margin-top:20px;">Solicitar información</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+{% endblock %}

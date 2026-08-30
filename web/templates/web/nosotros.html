@@ -1,0 +1,60 @@
+{% extends 'web/base.html' %}
+{% load static %}
+
+{% block title %}Nosotros - IEI Cuna Jardín Carlos Showing Ferrari{% endblock %}
+{% block nav_nosotros %}active{% endblock %}
+
+{% block content %}
+
+  <section class="page-hero">
+    <div class="page-hero-content">
+      <span class="nosotros-tag">Quiénes somos</span>
+      <h1>Una institución comprometida con la primera infancia</h1>
+      <p>Conoce nuestra historia, misión y los valores que nos guían cada día</p>
+    </div>
+  </section>
+
+  <section class="nosotros-section">
+    <div class="sec-container">
+      <div class="nosotros-grid">
+        <div class="nosotros-img-col">
+          <img src="{% static 'web/img/nosotros.jpg' %}" alt="Nosotros CSF" class="nosotros-img">
+          <div class="nosotros-badge">
+            <span class="badge-num">+20</span>
+            <span class="badge-txt">años formando<br>niños felices</span>
+          </div>
+        </div>
+        <div class="nosotros-content">
+          <span class="nosotros-tag">Nuestra historia</span>
+          <h2>La IEI N° 001 Carlos Showing Ferrari</h2>
+          <p>Somos una institución educativa pública ubicada en el corazón de Huánuco, dedicada a brindar educación inicial de calidad a niños desde los primeros meses de vida hasta los 5 años.</p>
+          <p>Creemos que los primeros años son fundamentales para el desarrollo integral del ser humano. Por eso trabajamos con amor, vocación y metodologías actuales que estimulan el aprendizaje a través del juego.</p>
+          <div class="nosotros-valores">
+            <div class="valor-item">
+              <span class="valor-icon">🎯</span>
+              <div>
+                <strong>Misión</strong>
+                <p>Formar niños integrales con valores, identidad y pensamiento crítico desde sus primeros años.</p>
+              </div>
+            </div>
+            <div class="valor-item">
+              <span class="valor-icon">🌟</span>
+              <div>
+                <strong>Visión</strong>
+                <p>Ser la institución inicial de referencia en Huánuco, reconocida por su calidad educativa y calidez humana.</p>
+              </div>
+            </div>
+            <div class="valor-item">
+              <span class="valor-icon">💛</span>
+              <div>
+                <strong>Valores</strong>
+                <p>Respeto, responsabilidad, solidaridad, honestidad y amor por el aprendizaje.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+{% endblock %}
