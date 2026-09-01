@@ -1,0 +1,236 @@
+"""
+API para la app móvil (Android) — login por token y endpoints protegidos.
+
+A diferencia del panel web (que usa cookies de sesión firmadas), la app
+móvil no puede manejar cookies de la misma forma, así que usa un token:
+
+    1. La app manda usuario/contraseña a POST /api/movil/login/
+    2. Si son correctos, el servidor genera un token y lo guarda en la
+       colección "tokens_movil", vinculado a ese usuario.
+    3. La app guarda ese token, y lo manda en cada petición siguiente en
+       el header "Authorization: Bearer <token>".
+    4. Las vistas protegidas usan el decorador @requiere_token_movil,
+       que valida el token y deja el usuario en request.usuario_movil.
+
+No se usa DRF, igual que el resto del proyecto: vistas planas con
+JsonResponse, pymongo directo.
+"""
+
+import json
+import secrets
+from datetime import datetime, timezone
+from functools import wraps
+
+from bson import ObjectId
+from django.http import JsonResponse
+from django.views.decorators.csrf import csrf_exempt
+from django.views.decorators.http import require_http_methods
+
+from .alumnos import (
+    TIPOS_VALIDOS,
+    alumnos_aprobados,
+    eventos_hoy_de_alumno,
+    hijos_con_eventos_de_hoy,
+    marcar_evento_alumno,
+)
+from .auth import autenticar
+from .mongo import get_collection
+from .timbre import obtener_horarios, obtener_eventos_hoy
+
+
+def _coleccion_tokens():
+    return get_collection("tokens_movil")
+
+
+def _coleccion_usuarios():
+    return get_collection("usuarios")
+
+
+def generar_token(usuario_id):
+    """Crea un token nuevo para ese usuario y lo guarda en Mongo."""
+    token = secrets.token_urlsafe(32)
+    _coleccion_tokens().insert_one({
+        "token": token,
+        "usuario_id": ObjectId(usuario_id),
+        "creado": datetime.now(timezone.utc),
+    })
+    return token
+
+
+def usuario_por_token(token):
+    """Devuelve el documento del usuario dueño de ese token, o None si el
+    token no existe (inválido o ya cerró sesión)."""
+    if not token:
+        return None
+    registro = _coleccion_tokens().find_one({"token": token})
+    if not registro:
+        return None
+    return _coleccion_usuarios().find_one({"_id": registro["usuario_id"]})
+
+
+def revocar_token(token):
+    """Elimina un token (logout) — deja de servir para autenticar."""
+    _coleccion_tokens().delete_one({"token": token})
+
+
+def _token_del_header(request):
+    """Extrae el token del header 'Authorization: Bearer <token>'."""
+    encabezado = request.headers.get("Authorization", "")
+    if encabezado.startswith("Bearer "):
+        return encabezado[len("Bearer "):].strip()
+    return None
+
+
+def requiere_token_movil(vista):
+    """Decorador: protege una vista de la API móvil. Si el token es
+    válido, deja el usuario en request.usuario_movil; si no, devuelve 401."""
+
+    @wraps(vista)
+    def envoltura(request, *args, **kwargs):
+        token = _token_del_header(request)
+        usuario = usuario_por_token(token)
+        if not usuario:
+            return JsonResponse({"error": "token inválido o ausente"}, status=401)
+        request.usuario_movil = usuario
+        return vista(request, *args, **kwargs)
+
+    return envoltura
+
+
+def requiere_personal_movil(vista):
+    """Decorador extra: además de tener un token válido, exige que el
+    usuario sea de rol "personal" (no un padre de familia). Se usa en los
+    endpoints donde el personal marca la asistencia de un alumno."""
+
+    @wraps(vista)
+    def envoltura(request, *args, **kwargs):
+        if request.usuario_movil.get("rol") != "personal":
+            return JsonResponse({"error": "no autorizado"}, status=403)
+        return vista(request, *args, **kwargs)
+
+    return envoltura
+
+
+def _usuario_publico(usuario):
+    """Versión del documento de usuario segura para devolver por API
+    (sin password_hash ni tokens)."""
+    return {
+        "id": str(usuario["_id"]),
+        "username": usuario.get("username"),
+        "nombre": usuario.get("nombre"),
+        "email": usuario.get("email", ""),
+        "rol": usuario.get("rol"),
+    }
+
+
+def _alumno_con_eventos_publico(alumno):
+    return {
+        "id": str(alumno["_id"]),
+        "nombre": alumno.get("nombre", ""),
+        "apellidos": alumno.get("apellidos", ""),
+        "edad": alumno.get("edad"),
+        "eventos_hoy": eventos_hoy_de_alumno(alumno["_id"]),
+    }
+
+
+@csrf_exempt
+@require_http_methods(["POST"])
+def api_movil_login(request):
+    try:
+        datos = json.loads(request.body or "{}")
+    except json.JSONDecodeError:
+        return JsonResponse({"error": "JSON inválido"}, status=400)
+
+    username = (datos.get("username") or "").strip()
+    password = datos.get("password", "")
+    resultado = autenticar(username, password)
+
+    if resultado == "correo_no_confirmado":
+        return JsonResponse(
+            {
+                "error": "correo_no_confirmado",
+                "mensaje": "Todavía no confirmaste tu correo electrónico.",
+            },
+            status=403,
+        )
+    if resultado == "pendiente":
+        return JsonResponse(
+            {
+                "error": "pendiente",
+                "mensaje": "Tu cuenta todavía está pendiente de aprobación.",
+            },
+            status=403,
+        )
+    if not resultado:
+        return JsonResponse(
+            {"error": "credenciales_invalidas", "mensaje": "Usuario o contraseña incorrectos."},
+            status=401,
+        )
+
+    token = generar_token(resultado["_id"])
+    return JsonResponse({"token": token, "usuario": _usuario_publico(resultado)})
+
+
+@csrf_exempt
+@require_http_methods(["POST"])
+def api_movil_logout(request):
+    token = _token_del_header(request)
+    if token:
+        revocar_token(token)
+    return JsonResponse({"ok": True})
+
+
+@require_http_methods(["GET"])
+@requiere_token_movil
+def api_movil_perfil(request):
+    return JsonResponse({"usuario": _usuario_publico(request.usuario_movil)})
+
+
+@require_http_methods(["GET"])
+@requiere_token_movil
+def api_movil_dashboard(request):
+    usuario = request.usuario_movil
+    datos = {
+        "horarios": obtener_horarios(),
+        "eventos_hoy": obtener_eventos_hoy(),
+        "hijos": [],
+    }
+    if usuario.get("rol") == "familia":
+        datos["hijos"] = hijos_con_eventos_de_hoy(usuario["_id"])
+    return JsonResponse(datos)
+
+
+@require_http_methods(["GET"])
+@requiere_token_movil
+@requiere_personal_movil
+def api_movil_alumnos(request):
+    """Lista de alumnos aprobados, con sus toques de entrada/salida de
+    hoy — para que el personal marque asistencia desde el celular."""
+    alumnos = alumnos_aprobados()
+    return JsonResponse({
+        "alumnos": [_alumno_con_eventos_publico(a) for a in alumnos],
+    })
+
+
+@csrf_exempt
+@require_http_methods(["POST"])
+@requiere_token_movil
+@requiere_personal_movil
+def api_movil_marcar_evento_alumno(request, alumno_id):
+    """El personal marca 'entrada' o 'salida' de un alumno específico
+    desde el celular. Body: {"tipo": "entrada"} o {"tipo": "salida"}."""
+    try:
+        datos = json.loads(request.body or "{}")
+    except json.JSONDecodeError:
+        return JsonResponse({"error": "JSON inválido"}, status=400)
+
+    tipo = (datos.get("tipo") or "").strip()
+    if tipo not in TIPOS_VALIDOS:
+        return JsonResponse({"error": "tipo inválido, debe ser 'entrada' o 'salida'"}, status=400)
+
+    try:
+        marcar_evento_alumno(alumno_id, tipo, marcado_por_id=request.usuario_movil["_id"])
+    except Exception:
+        return JsonResponse({"error": "no se pudo marcar el evento"}, status=400)
+
+    return JsonResponse({"ok": True})

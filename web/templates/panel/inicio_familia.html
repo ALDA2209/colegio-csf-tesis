@@ -9,11 +9,13 @@
       <h3 class="mt-2 mb-2" style="color: var(--azul); font-weight:800;">
         ¡Hola, {{ usuario_nombre }}!
       </h3>
-      <p class="text-muted mb-0">
-        Tu cuenta ya está activa. Todavía estamos preparando tu panel completo como padre/madre
-        de familia — muy pronto vas a poder ver aquí las novedades de tu hijo/a, así como desde
-        nuestra próxima aplicación móvil.
+      <p class="text-muted mb-3">
+        Tu cuenta ya está activa. Registra a tu hijo/a para poder ver sus entradas y salidas,
+        tanto aquí como desde la aplicación móvil.
       </p>
+      <a href="{% url 'panel_mis_hijos' %}" class="btn" style="background: var(--oro); color: var(--oro-oscuro); font-weight:700;">
+        Ver / agregar mis hijos
+      </a>
     </div>
 
     <div class="card card-metric p-4 mt-3">

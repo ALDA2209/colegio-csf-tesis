@@ -1,0 +1,78 @@
+{% extends 'panel/base_panel.html' %}
+{% block title %}Mis hijos{% endblock %}
+{% block content %}
+
+<div class="row justify-content-center">
+  <div class="col-md-8 col-lg-7">
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h4 class="mb-0" style="color: var(--azul); font-weight:800;">Mis hijos</h4>
+      <a href="{% url 'panel_inicio' %}" class="text-decoration-none" style="color: var(--azul);">&larr; Volver</a>
+    </div>
+
+    {% for h in hijos %}
+    <div class="card card-metric p-3 mb-3">
+      <div>
+        <div style="font-weight:700; color: var(--azul);">{{ h.nombre }} {{ h.apellidos }}</div>
+        <div class="text-muted" style="font-size:0.85rem;">
+          {% if h.edad %}{{ h.edad }} años{% endif %}
+        </div>
+        {% if h.estado == 'pendiente' %}
+          <span class="badge badge-pendiente mt-1">Pendiente de aprobación</span>
+        {% elif h.estado == 'aprobado' %}
+          <span class="badge badge-atendida mt-1">Aprobado</span>
+        {% else %}
+          <span class="badge mt-1" style="background:#f8d7da; color:#721c24;">No aprobado</span>
+        {% endif %}
+      </div>
+
+      {% if h.estado == 'aprobado' %}
+        <hr>
+        <div style="font-size:0.85rem;" class="text-muted mb-2">Hoy:</div>
+        {% if h.eventos_hoy %}
+          <ul class="list-group list-group-flush">
+            {% for e in h.eventos_hoy %}
+              <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+                <span>{{ e.tipo_label }}</span>
+                <span class="fw-bold">{{ e.hora }}</span>
+              </li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <p class="text-muted mb-0" style="font-size:0.85rem;">Todavía no hay registros de hoy.</p>
+        {% endif %}
+      {% endif %}
+    </div>
+    {% empty %}
+    <p class="text-muted">Todavía no has agregado a ningún hijo/a.</p>
+    {% endfor %}
+
+    <div class="card card-metric p-4 mt-4">
+      <h5 class="mb-3" style="color: var(--azul); font-weight:800;">Agregar otro hijo/a</h5>
+      <form method="post">
+        {% csrf_token %}
+        <div class="mb-3">
+          <label class="form-label">Nombre</label>
+          <input type="text" name="nombre" class="form-control" required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Apellidos</label>
+          <input type="text" name="apellidos" class="form-control" required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Edad</label>
+          <input type="number" name="edad" class="form-control" min="0" max="5" required>
+        </div>
+        <button type="submit" class="btn" style="background: var(--oro); color: var(--oro-oscuro); font-weight:700;">
+          Agregar
+        </button>
+      </form>
+      <p class="text-muted mt-3 mb-0" style="font-size:0.8rem;">
+        El colegio revisará este registro antes de aprobarlo.
+      </p>
+    </div>
+
+  </div>
+</div>
+
+{% endblock %}

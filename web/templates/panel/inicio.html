@@ -17,8 +17,8 @@
   </div>
   <div class="col-md-3">
     <div class="card card-metric p-3">
-      <div class="text-muted small">Personal por aprobar</div>
-      <div class="valor">{{ pendientes_personal|length }}</div>
+      <div class="text-muted small">Registros por aprobar</div>
+      <div class="valor">{{ pendientes_registro|length }}</div>
     </div>
   </div>
   <div class="col-md-3">
@@ -45,6 +45,10 @@
   setInterval(actualizarRelojEnVivo, 1000);
 </script>
 
+<a href="{% url 'panel_alumnos' %}" class="btn btn-outline-primary btn-sm mb-4">
+  Gestionar alumnos y asistencia
+</a>
+
 <div class="card card-metric p-3 mb-4">
   <h5 class="mb-3" style="color: var(--azul); font-weight:800;">Toques del timbre de hoy</h5>
   {% if eventos_hoy %}
@@ -61,33 +65,53 @@
   {% endif %}
 </div>
 
-{% if pendientes_personal %}
+{% if pendientes_registro %}
 <div class="card card-metric p-3 mb-4">
-  <h5 class="mb-3" style="color: var(--azul); font-weight:800;">Registros de personal pendientes de aprobación</h5>
+  <h5 class="mb-3" style="color: var(--azul); font-weight:800;">Registros pendientes de aprobación</h5>
   <div class="table-responsive">
     <table class="table align-middle">
       <thead>
         <tr>
           <th>Fecha</th>
           <th>Nombre</th>
+          <th>Tipo</th>
           <th>Usuario</th>
           <th>DNI</th>
           <th>Correo</th>
+          <th>Hijo/a</th>
           <th></th>
         </tr>
       </thead>
       <tbody>
-        {% for p in pendientes_personal %}
+        {% for p in pendientes_registro %}
         <tr>
           <td class="text-nowrap">{{ p.fecha_registro|date:"d/m/Y H:i" }}</td>
           <td>{{ p.nombre }}</td>
+          <td>
+            {% if p.rol == "personal" %}
+              <span class="badge bg-secondary">Personal</span>
+            {% else %}
+              <span class="badge bg-info text-dark">Familia</span>
+            {% endif %}
+          </td>
           <td>{{ p.username }}</td>
           <td>{{ p.dni }}</td>
           <td>{{ p.email }}</td>
           <td>
-            <form method="post" action="{% url 'panel_aprobar_personal' p.id %}">
+            {% for h in p.hijos %}
+              <div>{{ h.nombre }} {{ h.apellidos }}{% if h.edad %} ({{ h.edad }} años){% endif %}</div>
+            {% empty %}
+              <span class="text-muted">—</span>
+            {% endfor %}
+          </td>
+          <td class="d-flex gap-2">
+            <form method="post" action="{% url 'panel_aprobar_registro' p.id %}">
               {% csrf_token %}
               <button class="btn btn-sm btn-outline-success">Aprobar</button>
+            </form>
+            <form method="post" action="{% url 'panel_rechazar_registro' p.id %}">
+              {% csrf_token %}
+              <button class="btn btn-sm btn-outline-danger">Rechazar</button>
             </form>
           </td>
         </tr>

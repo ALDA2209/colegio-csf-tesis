@@ -1,0 +1,123 @@
+{% extends 'panel/base_panel.html' %}
+{% block title %}Alumnos{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h4 class="mb-0" style="color: var(--azul); font-weight:800;">Alumnos</h4>
+  <a href="{% url 'panel_inicio' %}" class="text-decoration-none" style="color: var(--azul);">&larr; Volver</a>
+</div>
+{% if pendientes %}
+<div class="card card-metric p-3 mb-4">
+  <h5 class="mb-3" style="color: var(--azul); font-weight:800;">Pendientes de aprobación</h5>
+  <div class="table-responsive">
+    <table class="table align-middle">
+      <thead>
+        <tr>
+          <th>Fecha</th>
+          <th>Alumno</th>
+          <th>Edad</th>
+          <th>Padre/Madre</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for a in pendientes %}
+        <tr>
+          <td class="text-nowrap">{{ a.fecha_registro|date:"d/m/Y H:i" }}</td>
+          <td>{{ a.nombre }} {{ a.apellidos }}</td>
+          <td>{{ a.edad|default:"—" }}</td>
+          <td>{{ a.padre_nombre }}</td>
+          <td class="d-flex gap-2">
+            <form method="post" action="{% url 'panel_aprobar_alumno' a.id %}">
+              {% csrf_token %}
+              <button class="btn btn-sm btn-outline-success">Aprobar</button>
+            </form>
+            <form method="post" action="{% url 'panel_rechazar_alumno' a.id %}">
+              {% csrf_token %}
+              <button class="btn btn-sm btn-outline-danger">Rechazar</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+<div class="card card-metric p-3">
+  <h5 class="mb-3" style="color: var(--azul); font-weight:800;">Alumnos matriculados</h5>
+  {% if aprobados %}
+    <div class="table-responsive">
+      <table class="table align-middle">
+        <thead>
+          <tr>
+            <th>Alumno</th>
+            <th>Edad</th>
+            <th>Registros de hoy</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for a in aprobados %}
+          <tr>
+            <td style="font-weight:600;">{{ a.nombre }} {{ a.apellidos }}</td>
+            <td>{{ a.edad|default:"—" }}</td>
+            <td>
+              {% if a.eventos_hoy %}
+                <div class="d-flex flex-column gap-2">
+                  {% for e in a.eventos_hoy %}
+                    <div>
+                      <span class="badge bg-light text-dark border me-1">{{ e.tipo_label }} {{ e.hora }}</span>
+                      <details class="d-inline-block">
+                        <summary style="cursor:pointer; font-size:0.8rem; color: var(--azul); display:inline;">corregir</summary>
+                        <div class="mt-2 p-2" style="background:#f8f9fa; border-radius:8px; max-width:320px;">
+                          <form method="post" action="{% url 'panel_editar_evento_alumno' e.id %}" class="d-flex align-items-center gap-2 flex-wrap mb-2">
+                            {% csrf_token %}
+                            <select name="tipo" class="form-select form-select-sm" style="width:auto;">
+                              <option value="entrada" {% if e.tipo == "entrada" %}selected{% endif %}>Entrada</option>
+                              <option value="salida" {% if e.tipo == "salida" %}selected{% endif %}>Salida</option>
+                            </select>
+                            <input type="time" name="hora" value="{{ e.hora }}" class="form-control form-control-sm" style="width:auto;" required>
+                            <button type="submit" class="btn btn-sm btn-outline-primary">Guardar</button>
+                          </form>
+                          <form method="post" action="{% url 'panel_eliminar_evento_alumno' e.id %}" onsubmit="return confirm('¿Eliminar este registro de {{ e.tipo_label }} {{ e.hora }}? Esta acción no se puede deshacer.');">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-sm btn-outline-danger">Eliminar registro</button>
+                          </form>
+                        </div>
+                      </details>
+                    </div>
+                  {% endfor %}
+                </div>
+              {% else %}
+                <span class="text-muted" style="font-size:0.85rem;">Sin registros hoy</span>
+              {% endif %}
+            </td>
+            <td>
+              <details>
+                <summary style="cursor:pointer; font-size:0.85rem; color: var(--azul);">editar datos</summary>
+                <div class="mt-2 p-2" style="background:#f8f9fa; border-radius:8px; max-width:260px;">
+                  <form method="post" action="{% url 'panel_editar_alumno' a.id %}" class="d-flex flex-column gap-2 mb-2">
+                    {% csrf_token %}
+                    <input type="text" name="nombre" value="{{ a.nombre }}" class="form-control form-control-sm" placeholder="Nombre" required>
+                    <input type="text" name="apellidos" value="{{ a.apellidos }}" class="form-control form-control-sm" placeholder="Apellidos" required>
+                    <input type="number" name="edad" value="{{ a.edad|default:'' }}" class="form-control form-control-sm" placeholder="Edad" min="0" max="10">
+                    <button type="submit" class="btn btn-sm btn-outline-primary">Guardar cambios</button>
+                  </form>
+                  <form method="post" action="{% url 'panel_eliminar_alumno' a.id %}" onsubmit="return confirm('¿Eliminar a {{ a.nombre }} {{ a.apellidos }} del sistema? Esto también borrará todos sus registros de entrada/salida. Esta acción no se puede deshacer.');">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-sm btn-outline-danger">Eliminar alumno</button>
+                  </form>
+                </div>
+              </details>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <p class="text-muted mb-0 mt-2" style="font-size:0.85rem;">El marcado de entrada/salida se hace desde la app móvil (personal de la institución). Aquí puedes corregir los datos del alumno o sus registros si hubo un error.</p>
+  {% else %}
+    <p class="text-muted mb-0">Todavía no hay alumnos aprobados.</p>
+  {% endif %}
+</div>
+{% endblock %}

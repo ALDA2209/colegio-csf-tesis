@@ -1,0 +1,208 @@
+"""
+Alumnos y su asistencia (entrada/salida) — colecciones Mongo "alumnos" y
+"eventos_alumno".
+A diferencia del timbre general (que solo dice "sonó la entrada" sin saber
+de quién se trata), aquí sí sabemos qué alumno entró o salió, porque lo
+marca el personal manualmente desde el celular.
+Flujo:
+    1. Al registrarse como "Padre/madre de familia" en /registro/, el padre
+       también indica el nombre, apellidos y edad de su hijo/a. El alumno
+       queda con estado "pendiente".
+    2. El personal de la institución revisa esa lista desde el panel
+       ("Alumnos") y lo aprueba (o rechaza) — así se evita que cualquiera
+       registre un alumno que no está matriculado.
+    3. Una vez aprobado, el personal puede marcar "Entrada" o "Salida" para
+       ese alumno desde la app móvil.
+    4. El padre ve, tanto en el panel como en la app móvil, los registros
+       de entrada/salida de su(s) hijo(s) — no el timbre general. También
+       puede agregar hijos adicionales desde "Mis hijos".
+    5. Si el personal se equivoca al marcar desde el celular, o al escribir
+       los datos del alumno, puede corregir o eliminar desde la web (ver
+       editar_alumno / eliminar_alumno / editar_evento_alumno /
+       eliminar_evento_alumno).
+No se usa DRF ni ORM, igual que el resto del proyecto: todo vía pymongo.
+"""
+from datetime import datetime, timedelta, timezone
+from bson import ObjectId
+from .mongo import get_collection
+TIPOS_VALIDOS = {"entrada", "salida"}
+ESTADOS_VALIDOS = {"pendiente", "aprobado", "rechazado"}
+_ZONA_PERU = timezone(timedelta(hours=-5))
+TIPO_LABELS = {
+    "entrada": "Entrada",
+    "salida": "Salida",
+}
+def _coleccion_alumnos():
+    return get_collection("alumnos")
+def _coleccion_eventos():
+    return get_collection("eventos_alumno")
+def _alumno_publico(alumno):
+    return {
+        "id": str(alumno["_id"]),
+        "nombre": alumno.get("nombre", ""),
+        "apellidos": alumno.get("apellidos", ""),
+        "edad": alumno.get("edad"),
+        "estado": alumno.get("estado", "pendiente"),
+    }
+def crear_alumno(padre_id, nombre, apellidos, edad=None):
+    """El padre agrega a su hijo/a. Queda pendiente de aprobación del personal."""
+    documento = {
+        "padre_id": ObjectId(padre_id),
+        "nombre": (nombre or "").strip(),
+        "apellidos": (apellidos or "").strip(),
+        "edad": int(edad) if str(edad or "").strip().isdigit() else None,
+        "estado": "pendiente",
+        "fecha_registro": datetime.now(timezone.utc),
+    }
+    resultado = _coleccion_alumnos().insert_one(documento)
+    documento["_id"] = resultado.inserted_id
+    return documento
+def alumnos_de_padre(padre_id):
+    """Todos los hijos (en cualquier estado) de ese padre — para que los
+    vea en su propio panel/app, con su estado de aprobación."""
+    return list(
+        _coleccion_alumnos()
+        .find({"padre_id": ObjectId(padre_id)})
+        .sort("fecha_registro", -1)
+    )
+def alumnos_aprobados_de_padre(padre_id):
+    """Solo los hijos ya aprobados de ese padre — los que sí tienen
+    registros de entrada/salida que mostrar."""
+    return list(
+        _coleccion_alumnos().find({"padre_id": ObjectId(padre_id), "estado": "aprobado"})
+    )
+def alumnos_pendientes():
+    """Alumnos esperando aprobación del personal, con el nombre del padre
+    incluido para mostrarlo en el panel."""
+    pendientes = list(
+        _coleccion_alumnos().find({"estado": "pendiente"}).sort("fecha_registro", -1)
+    )
+    if not pendientes:
+        return []
+    usuarios = get_collection("usuarios")
+    padres_ids = {a["padre_id"] for a in pendientes}
+    padres = {u["_id"]: u for u in usuarios.find({"_id": {"$in": list(padres_ids)}})}
+    for a in pendientes:
+        padre = padres.get(a["padre_id"])
+        a["padre_nombre"] = padre.get("nombre", "") if padre else "(desconocido)"
+    return pendientes
+def alumnos_aprobados():
+    """Todos los alumnos ya aprobados — para la lista de asistencia que
+    usa el personal (celular para marcar, web para gestionar/corregir)."""
+    return list(
+        _coleccion_alumnos().find({"estado": "aprobado"}).sort("nombre", 1)
+    )
+def aprobar_alumno(alumno_id):
+    coleccion = _coleccion_alumnos()
+    coleccion.update_one({"_id": ObjectId(alumno_id)}, {"$set": {"estado": "aprobado"}})
+    return coleccion.find_one({"_id": ObjectId(alumno_id)})
+def rechazar_alumno(alumno_id):
+    coleccion = _coleccion_alumnos()
+    coleccion.update_one({"_id": ObjectId(alumno_id)}, {"$set": {"estado": "rechazado"}})
+    return coleccion.find_one({"_id": ObjectId(alumno_id)})
+def editar_alumno(alumno_id, nombre, apellidos, edad=None):
+    """Corrige los datos de un alumno ya matriculado (nombre, apellidos,
+    edad) — por ejemplo si el padre se equivocó al escribirlos al
+    registrarse, o el personal detecta un error."""
+    coleccion = _coleccion_alumnos()
+    actualizacion = {
+        "nombre": (nombre or "").strip(),
+        "apellidos": (apellidos or "").strip(),
+        "edad": int(edad) if str(edad or "").strip().isdigit() else None,
+    }
+    coleccion.update_one({"_id": ObjectId(alumno_id)}, {"$set": actualizacion})
+    return coleccion.find_one({"_id": ObjectId(alumno_id)})
+def eliminar_alumno(alumno_id):
+    """Elimina por completo a un alumno (y todos sus registros de
+    entrada/salida) — para cuando se matriculó por error o se necesita
+    quitarlo del sistema."""
+    oid = ObjectId(alumno_id)
+    _coleccion_eventos().delete_many({"alumno_id": oid})
+    resultado = _coleccion_alumnos().delete_one({"_id": oid})
+    return resultado.deleted_count > 0
+def marcar_evento_alumno(alumno_id, tipo, marcado_por_id=None):
+    if tipo not in TIPOS_VALIDOS:
+        raise ValueError(f"tipo inválido, debe ser uno de {sorted(TIPOS_VALIDOS)}")
+    evento = {
+        "alumno_id": ObjectId(alumno_id),
+        "tipo": tipo,
+        "timestamp": datetime.now(timezone.utc),
+        "marcado_por": ObjectId(marcado_por_id) if marcado_por_id else None,
+    }
+    _coleccion_eventos().insert_one(evento)
+    return evento
+def editar_evento_alumno(evento_id, tipo, hora):
+    """Corrige un registro de entrada/salida ya marcado — para cuando el
+    personal se equivoca al marcar desde el celular (tipo incorrecto, hora
+    incorrecta). `hora` es un texto "HH:MM" en hora de Perú, para el mismo
+    día en que se marcó originalmente el evento (no permite cambiar el
+    día, solo el tipo y la hora)."""
+    if tipo not in TIPOS_VALIDOS:
+        raise ValueError(f"tipo inválido, debe ser uno de {sorted(TIPOS_VALIDOS)}")
+    try:
+        horas, minutos = [int(x) for x in (hora or "").split(":")]
+    except (ValueError, AttributeError):
+        raise ValueError("hora inválida, debe tener formato HH:MM")
+
+    coleccion = _coleccion_eventos()
+    evento = coleccion.find_one({"_id": ObjectId(evento_id)})
+    if not evento:
+        return None
+
+    ts_original_utc = evento["timestamp"]
+    if ts_original_utc.tzinfo is None:
+        ts_original_utc = ts_original_utc.replace(tzinfo=timezone.utc)
+    ts_original_local = ts_original_utc.astimezone(_ZONA_PERU)
+    nuevo_local = ts_original_local.replace(
+        hour=horas, minute=minutos, second=0, microsecond=0
+    )
+    nuevo_utc = nuevo_local.astimezone(timezone.utc)
+
+    coleccion.update_one(
+        {"_id": ObjectId(evento_id)},
+        {"$set": {"tipo": tipo, "timestamp": nuevo_utc}},
+    )
+    return coleccion.find_one({"_id": ObjectId(evento_id)})
+def eliminar_evento_alumno(evento_id):
+    """Borra un registro de entrada/salida — para cuando el personal se
+    equivocó y el registro no debe existir (por ejemplo, lo marcó dos
+    veces sin querer)."""
+    resultado = _coleccion_eventos().delete_one({"_id": ObjectId(evento_id)})
+    return resultado.deleted_count > 0
+def _inicio_dia_utc():
+    ahora_local = datetime.now(_ZONA_PERU)
+    inicio_dia_local = ahora_local.replace(hour=0, minute=0, second=0, microsecond=0)
+    return inicio_dia_local.astimezone(timezone.utc)
+def eventos_hoy_de_alumno(alumno_id):
+    """Entradas/salidas de hoy de un alumno, de la más reciente a la más
+    antigua. Incluye el id de cada evento para poder editarlo o
+    eliminarlo desde el panel."""
+    documentos = list(
+        _coleccion_eventos()
+        .find({"alumno_id": ObjectId(alumno_id), "timestamp": {"$gte": _inicio_dia_utc()}})
+        .sort("timestamp", -1)
+    )
+    eventos = []
+    for d in documentos:
+        ts_utc = d["timestamp"]
+        if ts_utc.tzinfo is None:
+            ts_utc = ts_utc.replace(tzinfo=timezone.utc)
+        ts_local = ts_utc.astimezone(_ZONA_PERU)
+        eventos.append({
+            "id": str(d["_id"]),
+            "tipo": d.get("tipo"),
+            "tipo_label": TIPO_LABELS.get(d.get("tipo"), d.get("tipo")),
+            "hora": ts_local.strftime("%H:%M"),
+        })
+    return eventos
+def hijos_con_eventos_de_hoy(padre_id):
+    """Para el dashboard del padre (panel y app): cada hijo aprobado, con
+    sus toques de entrada/salida de hoy ya incluidos."""
+    hijos = alumnos_aprobados_de_padre(padre_id)
+    resultado = []
+    for hijo in hijos:
+        resultado.append({
+            **_alumno_publico(hijo),
+            "eventos_hoy": eventos_hoy_de_alumno(hijo["_id"]),
+        })
+    return resultado

@@ -5,6 +5,7 @@ from django.urls import reverse
 import requests
 import os
 
+from .alumnos import crear_alumno
 from .auth import confirmar_correo, registrar_usuario_publico
 from .correo import CORREO_ADMIN, enviar_correo
 from .solicitudes import crear_solicitud
@@ -75,16 +76,16 @@ def contacto(request):
 def registro(request):
     """Registro público (/registro/): personal de la institución o familia/usuario.
 
-    Para cualquiera de los dos roles, la cuenta se crea sin poder iniciar
-    sesión todavía: se le manda un correo con un link para confirmar su
-    correo electrónico (ver confirmar_correo_vista).
+    La cuenta se crea inactiva, sin mandar ningún correo todavía. Un
+    administrador tiene que revisarla y aprobarla desde el panel
+    ("Registros pendientes de aprobación") — recién en ese momento se le
+    manda el correo de confirmación (ver panel.panel_aprobar_registro).
+    Solo después de confirmar ese correo la persona puede iniciar sesión.
 
-    - Familia/usuario: al confirmar el correo, la cuenta queda activa y ya
-      puede iniciar sesión.
-    - Personal de la institución: al confirmar el correo, la cuenta queda
-      pendiente de aprobación por un administrador desde el panel; recién
-      ahí se le avisa a la persona (procesará en 24 hrs) y al admin
-      (pasivi22@gmail.com) para que la apruebe.
+    Si el rol es "familia", el formulario también exige los datos del
+    hijo/a (nombre, apellidos, edad); ese alumno queda registrado con
+    estado "pendiente", a la espera de que el personal lo apruebe por
+    separado desde "Alumnos y asistencia".
     """
     registrado = False
     if request.method == "POST":
@@ -96,6 +97,13 @@ def registro(request):
         dni = request.POST.get("dni", "").strip()
         email = request.POST.get("email", "").strip()
         rol = request.POST.get("rol", "familia")
+        nombre_alumno = request.POST.get("nombre_alumno", "").strip()
+        apellidos_alumno = request.POST.get("apellidos_alumno", "").strip()
+        edad_alumno = request.POST.get("edad_alumno", "").strip()
+
+        if rol == "familia" and not (nombre_alumno and apellidos_alumno and edad_alumno):
+            messages.error(request, "Completa los datos de tu hijo/a: nombre, apellidos y edad.")
+            return render(request, "web/registro.html", {"registrado": registrado})
 
         usuario = registrar_usuario_publico({
             "username": username, "password": password, "nombre": nombre,
@@ -105,45 +113,27 @@ def registro(request):
         if usuario is None:
             messages.error(request, "Ya existe una cuenta con ese usuario. Prueba con otro.")
         else:
-            link = request.build_absolute_uri(
-                reverse("confirmar_correo", args=[usuario["token_confirmacion"]])
+            if rol == "familia":
+                crear_alumno(usuario["_id"], nombre_alumno, apellidos_alumno, edad_alumno)
+
+            rol_label = "Personal de la institución" if rol == "personal" else "Familia"
+            enviar_correo(
+                CORREO_ADMIN,
+                "Nuevo registro pendiente de aprobación",
+                "Hay un nuevo registro esperando tu revisión en el panel:\n\n"
+                "Nombre: " + nombre + "\nTipo: " + rol_label + "\nUsuario: " + username +
+                "\nDNI: " + dni + "\nCorreo: " + email +
+                ("\nHijo/a: " + nombre_alumno + " " + apellidos_alumno if rol == "familia" else "") +
+                "\n\nIngresa al panel para aprobarlo o rechazarlo.",
             )
-            print("LINK DE CONFIRMACION DE CORREO:", link)
-            if email:
-                enviar_correo(
-                    email,
-                    "Confirma tu correo - IEI Cuna Jardín Carlos Showing Ferrari",
-                    "Hola " + nombre + ",\n\nGracias por registrarte. Para activar tu cuenta, "
-                    "confirma tu correo electrónico entrando a este link:\n\n" + link +
-                    "\n\nSi no creaste esta cuenta, ignora este mensaje.",
-                )
             registrado = True
     return render(request, "web/registro.html", {"registrado": registrado})
 
 def confirmar_correo_vista(request, token):
-    """Vista del link que llega por correo tras registrarse en /registro/."""
+    """Vista del link que llega por correo tras ser aprobado en el panel."""
     usuario = confirmar_correo(token)
     if usuario is None:
         return render(request, "web/confirmar_correo.html", {"exito": False})
-
-    if usuario.get("rol") == "personal":
-        nombre = usuario.get("nombre", usuario.get("username", ""))
-        if usuario.get("email"):
-            enviar_correo(
-                usuario["email"],
-                "Tu inscripción está siendo procesada",
-                "Hola " + nombre + ",\n\nConfirmamos tu correo. Tu inscripción como personal "
-                "de la institución será revisada y procesada dentro de las próximas 24 "
-                "horas.\n\nTe avisaremos a este mismo correo en cuanto quede aprobada.",
-            )
-        enviar_correo(
-            CORREO_ADMIN,
-            "Nuevo registro de personal pendiente de aprobación",
-            "Se confirmó el correo de una nueva cuenta como personal de la institución:\n\n"
-            "Nombre: " + nombre + "\nUsuario: " + usuario.get("username", "") + "\nDNI: " +
-            usuario.get("dni", "") + "\nCorreo: " + usuario.get("email", "") +
-            "\n\nIngresa al panel para aprobarla.",
-        )
 
     return render(request, "web/confirmar_correo.html", {
         "exito": True,
