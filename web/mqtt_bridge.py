@@ -97,7 +97,7 @@ def _loop_bridge():
     print(f"[mqtt-debug] creando cliente MQTT...")
     client = mqtt.Client(
         callback_api_version=mqtt.CallbackAPIVersion.VERSION2,
-        client_id="colegio-csf-django",
+        client_id=f"colegio-csf-django-{__import__('os').getpid()}",
     )
     client.username_pw_set(settings.MQTT_USER, settings.MQTT_PASSWORD)
     client.tls_set()
