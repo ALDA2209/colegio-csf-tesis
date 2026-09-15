@@ -41,4 +41,5 @@ urlpatterns = [
     path('api/movil/dashboard/', movil.api_movil_dashboard, name='api_movil_dashboard'),
     path('api/movil/alumnos/', movil.api_movil_alumnos, name='api_movil_alumnos'),
     path('api/movil/alumnos/<str:alumno_id>/marcar/', movil.api_movil_marcar_evento_alumno, name='api_movil_marcar_evento_alumno'),
+    path('api/movil/estadisticas/resumen/', movil.api_movil_estadisticas_resumen, name='api_movil_estadisticas_resumen'),
 ]

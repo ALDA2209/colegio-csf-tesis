@@ -143,12 +143,10 @@ def editar_evento_alumno(evento_id, tipo, hora):
         horas, minutos = [int(x) for x in (hora or "").split(":")]
     except (ValueError, AttributeError):
         raise ValueError("hora inválida, debe tener formato HH:MM")
-
     coleccion = _coleccion_eventos()
     evento = coleccion.find_one({"_id": ObjectId(evento_id)})
     if not evento:
         return None
-
     ts_original_utc = evento["timestamp"]
     if ts_original_utc.tzinfo is None:
         ts_original_utc = ts_original_utc.replace(tzinfo=timezone.utc)
@@ -157,7 +155,6 @@ def editar_evento_alumno(evento_id, tipo, hora):
         hour=horas, minute=minutos, second=0, microsecond=0
     )
     nuevo_utc = nuevo_local.astimezone(timezone.utc)
-
     coleccion.update_one(
         {"_id": ObjectId(evento_id)},
         {"$set": {"tipo": tipo, "timestamp": nuevo_utc}},
@@ -173,6 +170,17 @@ def _inicio_dia_utc():
     ahora_local = datetime.now(_ZONA_PERU)
     inicio_dia_local = ahora_local.replace(hour=0, minute=0, second=0, microsecond=0)
     return inicio_dia_local.astimezone(timezone.utc)
+def _rango_dia_utc(dias_atras=0):
+    """Rango [inicio, fin) en UTC de un día concreto, contado en hora de
+    Perú. dias_atras=0 es hoy, 1 es ayer, etc. Se usa para poder contar,
+    en tiempo real, cuántos eventos hubo cada uno de los últimos días."""
+    ahora_local = datetime.now(_ZONA_PERU)
+    dia_local = (ahora_local - timedelta(days=dias_atras)).replace(
+        hour=0, minute=0, second=0, microsecond=0
+    )
+    inicio_utc = dia_local.astimezone(timezone.utc)
+    fin_utc = (dia_local + timedelta(days=1)).astimezone(timezone.utc)
+    return inicio_utc, fin_utc
 def eventos_hoy_de_alumno(alumno_id):
     """Entradas/salidas de hoy de un alumno, de la más reciente a la más
     antigua. Incluye el id de cada evento para poder editarlo o
@@ -204,5 +212,63 @@ def hijos_con_eventos_de_hoy(padre_id):
         resultado.append({
             **_alumno_publico(hijo),
             "eventos_hoy": eventos_hoy_de_alumno(hijo["_id"]),
+        })
+    return resultado
+def alumnos_que_marcaron_entrada_hoy():
+    """Cuántos alumnos distintos ya marcaron 'entrada' hoy — se consulta a
+    Mongo en tiempo real cada vez que se llama (nada guardado en caché)."""
+    inicio_utc, fin_utc = _rango_dia_utc(0)
+    ids = _coleccion_eventos().distinct(
+        "alumno_id",
+        {"tipo": "entrada", "timestamp": {"$gte": inicio_utc, "$lt": fin_utc}},
+    )
+    return len(ids)
+def serie_asistencias_ultimos_7_dias():
+    """Cuántos alumnos marcaron 'entrada' cada día, de los últimos 7 días
+    (incluye hoy), del más antiguo al más reciente. Cada punto se calcula
+    en el momento contra Mongo, para la gráfica de barras de la app
+    móvil. Formato: [{"fecha": "2026-09-08", "total": 3}, ...]."""
+    coleccion = _coleccion_eventos()
+    serie = []
+    for dias_atras in range(6, -1, -1):
+        inicio_utc, fin_utc = _rango_dia_utc(dias_atras)
+        fecha_local = (datetime.now(_ZONA_PERU) - timedelta(days=dias_atras)).strftime("%Y-%m-%d")
+        total = coleccion.count_documents({
+            "tipo": "entrada",
+            "timestamp": {"$gte": inicio_utc, "$lt": fin_utc},
+        })
+        serie.append({"fecha": fecha_local, "total": total})
+    return serie
+def eventos_recientes_alumnos(limite=20):
+    """Últimos toques de entrada/salida de cualquier alumno (con su
+    nombre ya resuelto) — para el feed de 'Actividad en vivo' de la app
+    móvil. Se consulta a Mongo en tiempo real."""
+    documentos = list(_coleccion_eventos().find().sort("timestamp", -1).limit(limite))
+    if not documentos:
+        return []
+    alumnos_ids = {d["alumno_id"] for d in documentos}
+    alumnos = {
+        a["_id"]: a
+        for a in _coleccion_alumnos().find({"_id": {"$in": list(alumnos_ids)}})
+    }
+    resultado = []
+    for d in documentos:
+        alumno = alumnos.get(d["alumno_id"])
+        nombre = (
+            f"{alumno.get('nombre', '')} {alumno.get('apellidos', '')}".strip()
+            if alumno
+            else "Alumno"
+        )
+        ts_utc = d["timestamp"]
+        if ts_utc.tzinfo is None:
+            ts_utc = ts_utc.replace(tzinfo=timezone.utc)
+        ts_local = ts_utc.astimezone(_ZONA_PERU)
+        etiqueta = TIPO_LABELS.get(d.get("tipo"), d.get("tipo"))
+        resultado.append({
+            "origen": "alumno",
+            "descripcion": f"{nombre} — {etiqueta}",
+            "hora": ts_local.strftime("%H:%M"),
+            "fecha": ts_local.strftime("%d/%m"),
+            "_timestamp_orden": ts_utc,
         })
     return resultado

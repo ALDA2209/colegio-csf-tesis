@@ -1,9 +1,7 @@
 """
 API para la app móvil (Android) — login por token y endpoints protegidos.
-
 A diferencia del panel web (que usa cookies de sesión firmadas), la app
 móvil no puede manejar cookies de la misma forma, así que usa un token:
-
     1. La app manda usuario/contraseña a POST /api/movil/login/
     2. Si son correctos, el servidor genera un token y lo guarda en la
        colección "tokens_movil", vinculado a ese usuario.
@@ -11,41 +9,40 @@ móvil no puede manejar cookies de la misma forma, así que usa un token:
        el header "Authorization: Bearer <token>".
     4. Las vistas protegidas usan el decorador @requiere_token_movil,
        que valida el token y deja el usuario en request.usuario_movil.
-
 No se usa DRF, igual que el resto del proyecto: vistas planas con
 JsonResponse, pymongo directo.
 """
-
 import json
 import secrets
 from datetime import datetime, timezone
 from functools import wraps
-
 from bson import ObjectId
 from django.http import JsonResponse
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_http_methods
-
 from .alumnos import (
     TIPOS_VALIDOS,
     alumnos_aprobados,
+    alumnos_que_marcaron_entrada_hoy,
     eventos_hoy_de_alumno,
+    eventos_recientes_alumnos,
     hijos_con_eventos_de_hoy,
     marcar_evento_alumno,
+    serie_asistencias_ultimos_7_dias,
 )
 from .auth import autenticar
 from .mongo import get_collection
-from .timbre import obtener_horarios, obtener_eventos_hoy
-
-
+from .timbre import (
+    eventos_timbre_hoy_total,
+    eventos_timbre_recientes,
+    obtener_horarios,
+    obtener_eventos_hoy,
+    serie_timbre_ultimos_7_dias,
+)
 def _coleccion_tokens():
     return get_collection("tokens_movil")
-
-
 def _coleccion_usuarios():
     return get_collection("usuarios")
-
-
 def generar_token(usuario_id):
     """Crea un token nuevo para ese usuario y lo guarda en Mongo."""
     token = secrets.token_urlsafe(32)
@@ -55,8 +52,6 @@ def generar_token(usuario_id):
         "creado": datetime.now(timezone.utc),
     })
     return token
-
-
 def usuario_por_token(token):
     """Devuelve el documento del usuario dueño de ese token, o None si el
     token no existe (inválido o ya cerró sesión)."""
@@ -66,25 +61,18 @@ def usuario_por_token(token):
     if not registro:
         return None
     return _coleccion_usuarios().find_one({"_id": registro["usuario_id"]})
-
-
 def revocar_token(token):
     """Elimina un token (logout) — deja de servir para autenticar."""
     _coleccion_tokens().delete_one({"token": token})
-
-
 def _token_del_header(request):
     """Extrae el token del header 'Authorization: Bearer <token>'."""
     encabezado = request.headers.get("Authorization", "")
     if encabezado.startswith("Bearer "):
         return encabezado[len("Bearer "):].strip()
     return None
-
-
 def requiere_token_movil(vista):
     """Decorador: protege una vista de la API móvil. Si el token es
     válido, deja el usuario en request.usuario_movil; si no, devuelve 401."""
-
     @wraps(vista)
     def envoltura(request, *args, **kwargs):
         token = _token_del_header(request)
@@ -93,24 +81,17 @@ def requiere_token_movil(vista):
             return JsonResponse({"error": "token inválido o ausente"}, status=401)
         request.usuario_movil = usuario
         return vista(request, *args, **kwargs)
-
     return envoltura
-
-
 def requiere_personal_movil(vista):
     """Decorador extra: además de tener un token válido, exige que el
     usuario sea de rol "personal" (no un padre de familia). Se usa en los
     endpoints donde el personal marca la asistencia de un alumno."""
-
     @wraps(vista)
     def envoltura(request, *args, **kwargs):
         if request.usuario_movil.get("rol") != "personal":
             return JsonResponse({"error": "no autorizado"}, status=403)
         return vista(request, *args, **kwargs)
-
     return envoltura
-
-
 def _usuario_publico(usuario):
     """Versión del documento de usuario segura para devolver por API
     (sin password_hash ni tokens)."""
@@ -121,8 +102,6 @@ def _usuario_publico(usuario):
         "email": usuario.get("email", ""),
         "rol": usuario.get("rol"),
     }
-
-
 def _alumno_con_eventos_publico(alumno):
     return {
         "id": str(alumno["_id"]),
@@ -131,8 +110,6 @@ def _alumno_con_eventos_publico(alumno):
         "edad": alumno.get("edad"),
         "eventos_hoy": eventos_hoy_de_alumno(alumno["_id"]),
     }
-
-
 @csrf_exempt
 @require_http_methods(["POST"])
 def api_movil_login(request):
@@ -140,11 +117,9 @@ def api_movil_login(request):
         datos = json.loads(request.body or "{}")
     except json.JSONDecodeError:
         return JsonResponse({"error": "JSON inválido"}, status=400)
-
     username = (datos.get("username") or "").strip()
     password = datos.get("password", "")
     resultado = autenticar(username, password)
-
     if resultado == "correo_no_confirmado":
         return JsonResponse(
             {
@@ -166,11 +141,8 @@ def api_movil_login(request):
             {"error": "credenciales_invalidas", "mensaje": "Usuario o contraseña incorrectos."},
             status=401,
         )
-
     token = generar_token(resultado["_id"])
     return JsonResponse({"token": token, "usuario": _usuario_publico(resultado)})
-
-
 @csrf_exempt
 @require_http_methods(["POST"])
 def api_movil_logout(request):
@@ -178,14 +150,10 @@ def api_movil_logout(request):
     if token:
         revocar_token(token)
     return JsonResponse({"ok": True})
-
-
 @require_http_methods(["GET"])
 @requiere_token_movil
 def api_movil_perfil(request):
     return JsonResponse({"usuario": _usuario_publico(request.usuario_movil)})
-
-
 @require_http_methods(["GET"])
 @requiere_token_movil
 def api_movil_dashboard(request):
@@ -198,8 +166,6 @@ def api_movil_dashboard(request):
     if usuario.get("rol") == "familia":
         datos["hijos"] = hijos_con_eventos_de_hoy(usuario["_id"])
     return JsonResponse(datos)
-
-
 @require_http_methods(["GET"])
 @requiere_token_movil
 @requiere_personal_movil
@@ -210,8 +176,6 @@ def api_movil_alumnos(request):
     return JsonResponse({
         "alumnos": [_alumno_con_eventos_publico(a) for a in alumnos],
     })
-
-
 @csrf_exempt
 @require_http_methods(["POST"])
 @requiere_token_movil
@@ -223,14 +187,38 @@ def api_movil_marcar_evento_alumno(request, alumno_id):
         datos = json.loads(request.body or "{}")
     except json.JSONDecodeError:
         return JsonResponse({"error": "JSON inválido"}, status=400)
-
     tipo = (datos.get("tipo") or "").strip()
     if tipo not in TIPOS_VALIDOS:
         return JsonResponse({"error": "tipo inválido, debe ser 'entrada' o 'salida'"}, status=400)
-
     try:
         marcar_evento_alumno(alumno_id, tipo, marcado_por_id=request.usuario_movil["_id"])
     except Exception:
         return JsonResponse({"error": "no se pudo marcar el evento"}, status=400)
-
     return JsonResponse({"ok": True})
+@require_http_methods(["GET"])
+@requiere_token_movil
+@requiere_personal_movil
+def api_movil_estadisticas_resumen(request):
+    """Resumen completo para la pantalla de 'Gráficos y estadísticas' de
+    la app móvil: totales de hoy, la serie de los últimos 7 días (para
+    las dos gráficas de barras) y un feed combinado de actividad
+    reciente (alumnos + timbre). Todo se calcula al vuelo contra Mongo
+    en cada llamada — nada queda guardado en caché."""
+    total_alumnos = len(alumnos_aprobados())
+    asistencias_hoy = alumnos_que_marcaron_entrada_hoy()
+    eventos_timbre_hoy = eventos_timbre_hoy_total()
+    serie_asistencias = serie_asistencias_ultimos_7_dias()
+    serie_timbre = serie_timbre_ultimos_7_dias()
+    registros = eventos_recientes_alumnos(20) + eventos_timbre_recientes(20)
+    registros.sort(key=lambda r: r["_timestamp_orden"], reverse=True)
+    registros = registros[:20]
+    for r in registros:
+        r.pop("_timestamp_orden", None)
+    return JsonResponse({
+        "total_alumnos": total_alumnos,
+        "asistencias_hoy": asistencias_hoy,
+        "eventos_timbre_hoy": eventos_timbre_hoy,
+        "serie_asistencias": serie_asistencias,
+        "serie_timbre": serie_timbre,
+        "registros": registros,
+    })
