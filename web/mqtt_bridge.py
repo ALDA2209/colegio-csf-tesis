@@ -106,6 +106,14 @@ def _loop_bridge():
     client.on_message = _on_message
     _estado["client"] = client
 
+    import socket as _socket
+    print(f"[mqtt-debug] probando TCP crudo a {settings.MQTT_HOST}:{settings.MQTT_PORT} (timeout 10s)...")
+    try:
+        with _socket.create_connection((settings.MQTT_HOST, int(settings.MQTT_PORT)), timeout=10) as _s:
+            print("[mqtt-debug] TCP crudo EXITOSO")
+    except Exception as _exc:
+        print(f"[mqtt-debug] TCP crudo FALLO: {_exc!r}")
+
     print(f"[mqtt-debug] llamando a connect() hacia {settings.MQTT_HOST}:{settings.MQTT_PORT} ...")
     try:
         client.connect(settings.MQTT_HOST, int(settings.MQTT_PORT), keepalive=60)
