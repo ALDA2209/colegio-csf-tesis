@@ -89,7 +89,12 @@ def _on_message(client, userdata, msg):
     _guardar_evento(payload)
 
 
+def _on_disconnect(client, userdata, flags, reason_code, properties=None):
+    print(f"[mqtt] DESCONECTADO de HiveMQ, reason_code={reason_code}")
+
+
 def _loop_bridge():
+    print(f"[mqtt-debug] creando cliente MQTT...")
     client = mqtt.Client(
         callback_api_version=mqtt.CallbackAPIVersion.VERSION2,
         client_id="colegio-csf-django",
@@ -97,16 +102,20 @@ def _loop_bridge():
     client.username_pw_set(settings.MQTT_USER, settings.MQTT_PASSWORD)
     client.tls_set()
     client.on_connect = _on_connect
+    client.on_disconnect = _on_disconnect
     client.on_message = _on_message
     _estado["client"] = client
 
+    print(f"[mqtt-debug] llamando a connect() hacia {settings.MQTT_HOST}:{settings.MQTT_PORT} ...")
     try:
         client.connect(settings.MQTT_HOST, int(settings.MQTT_PORT), keepalive=60)
+        print("[mqtt-debug] connect() retorno SIN excepcion, entrando al loop...")
     except Exception as exc:
         print(f"[mqtt] no se pudo conectar a HiveMQ; el timbre no funcionará: {exc}")
         return
 
     client.loop_forever(retry_first_connection=True)
+    print("[mqtt-debug] loop_forever() TERMINO (esto no deberia pasar normalmente)")
 
 
 def _loop_refresco_horarios():
