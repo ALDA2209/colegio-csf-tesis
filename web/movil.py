@@ -222,3 +222,22 @@ def api_movil_estadisticas_resumen(request):
         "serie_timbre": serie_timbre,
         "registros": registros,
     })
+@csrf_exempt
+@require_http_methods(["POST"])
+@requiere_token_movil
+def api_movil_guardar_token_fcm(request):
+    """La app movil manda aqui el token de notificaciones push (Firebase)
+    justo despues de un login exitoso, o cuando Firebase genera uno nuevo.
+    Se guarda en el propio documento del usuario, en Mongo."""
+    try:
+        datos = json.loads(request.body or "{}")
+    except json.JSONDecodeError:
+        return JsonResponse({"error": "JSON inválido"}, status=400)
+    token_fcm = (datos.get("token_fcm") or "").strip()
+    if not token_fcm:
+        return JsonResponse({"error": "token_fcm requerido"}, status=400)
+    _coleccion_usuarios().update_one(
+        {"_id": request.usuario_movil["_id"]},
+        {"$set": {"token_fcm": token_fcm}},
+    )
+    return JsonResponse({"ok": True})

@@ -25,6 +25,7 @@ No se usa DRF ni ORM, igual que el resto del proyecto: todo vía pymongo.
 from datetime import datetime, timedelta, timezone
 from bson import ObjectId
 from .mongo import get_collection
+from .notificaciones import enviar_push_a_usuario
 TIPOS_VALIDOS = {"entrada", "salida"}
 ESTADOS_VALIDOS = {"pendiente", "aprobado", "rechazado"}
 _ZONA_PERU = timezone(timedelta(hours=-5))
@@ -130,7 +131,25 @@ def marcar_evento_alumno(alumno_id, tipo, marcado_por_id=None):
         "marcado_por": ObjectId(marcado_por_id) if marcado_por_id else None,
     }
     _coleccion_eventos().insert_one(evento)
+    _notificar_evento_alumno(alumno_id, tipo)
     return evento
+def _notificar_evento_alumno(alumno_id, tipo):
+    """Le avisa al padre/madre del alumno, por push, que se marco una
+    entrada o salida. Si algo falla (padre sin token, Firebase caido,
+    etc.) no debe afectar el marcado en si -- por eso va protegido."""
+    try:
+        alumno = _coleccion_alumnos().find_one({"_id": ObjectId(alumno_id)})
+        if not alumno or not alumno.get("padre_id"):
+            return
+        nombre = f"{alumno.get('nombre', '')} {alumno.get('apellidos', '')}".strip()
+        etiqueta = TIPO_LABELS.get(tipo, tipo)
+        enviar_push_a_usuario(
+            alumno["padre_id"],
+            "ColegioCSF",
+            f"{nombre} marcó {etiqueta.lower()} en el colegio.",
+        )
+    except Exception:
+        pass
 def editar_evento_alumno(evento_id, tipo, hora):
     """Corrige un registro de entrada/salida ya marcado — para cuando el
     personal se equivoca al marcar desde el celular (tipo incorrecto, hora

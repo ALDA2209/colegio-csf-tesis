@@ -69,6 +69,17 @@ MQTT_USER = os.environ.get('MQTT_USER', '')
 MQTT_PASSWORD = os.environ.get('MQTT_PASSWORD', '')
 MQTT_TOPIC_PREFIX = os.environ.get('MQTT_TOPIC_PREFIX', 'colegio_csf/timbre')
 
+# Firebase Cloud Messaging (notificaciones push). En Render se configura
+# FIREBASE_CREDENTIALS_JSON con el contenido completo del .json de la
+# cuenta de servicio. En local, si esa variable no esta, se usa el
+# archivo firebase-service-account.json en la raiz del proyecto (no se
+# sube a git, ver .gitignore).
+FIREBASE_CREDENTIALS_JSON = os.environ.get('FIREBASE_CREDENTIALS_JSON', '')
+FIREBASE_CREDENTIALS_PATH = os.environ.get(
+    'FIREBASE_CREDENTIALS_PATH',
+    str(BASE_DIR / 'firebase-service-account.json'),
+)
+
 LANGUAGE_CODE = 'es'
 TIME_ZONE = 'America/Lima'
 USE_I18N = True
