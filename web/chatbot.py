@@ -5,6 +5,20 @@ con informacion general del colegio que le damos como contexto fijo.
 """
 from django.conf import settings
 
+
+def diagnostico_red():
+    """Prueba cruda de conexion a Google, sin la libreria de Gemini de por medio."""
+    import socket
+    import time
+    inicio = time.time()
+    try:
+        with socket.create_connection(("generativelanguage.googleapis.com", 443), timeout=8) as s:
+            duracion = time.time() - inicio
+            return f"conexion TCP cruda OK en {duracion:.2f}s"
+    except Exception as error:
+        duracion = time.time() - inicio
+        return f"conexion TCP cruda FALLO tras {duracion:.2f}s: {type(error).__name__}: {error}"
+
 _cliente_gemini = None
 
 CONTEXTO_COLEGIO = """
@@ -79,6 +93,7 @@ def responder_pregunta(pregunta: str) -> str:
         return texto or "No pude generar una respuesta, intenta reformular tu pregunta."
     except Exception as error:
         print(f"[chatbot-debug] fallo al llamar a Gemini: {type(error).__name__}: {error}")
+        print(f"[chatbot-debug] {diagnostico_red()}")
         return (
             "Ocurrio un problema al consultar al asistente. "
             "Intenta de nuevo en unos minutos."
