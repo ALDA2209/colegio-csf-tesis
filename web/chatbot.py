@@ -14,7 +14,7 @@ import urllib.error
 from django.conf import settings
 
 LIMITE_SEGUNDOS = 25
-MODELO = "gemini-2.0-flash"
+MODELO = "gemini-3.6-flash"
 
 CONTEXTO_COLEGIO = """
 Eres el asistente virtual de la IEI Cuna Jardin "Carlos Showing Ferrari",
