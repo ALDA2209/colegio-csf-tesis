@@ -65,10 +65,15 @@ def responder_pregunta(pregunta: str) -> str:
 
     prompt = PLANTILLA_PREGUNTA.format(contexto=CONTEXTO_COLEGIO, pregunta=pregunta)
 
+    from google.genai import types
+
     try:
         respuesta = cliente.models.generate_content(
             model="gemini-flash-latest",
             contents=prompt,
+            config=types.GenerateContentConfig(
+                http_options=types.HttpOptions(timeout=20000),
+            ),
         )
         texto = (respuesta.text or "").strip()
         return texto or "No pude generar una respuesta, intenta reformular tu pregunta."
