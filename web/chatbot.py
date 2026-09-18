@@ -77,7 +77,8 @@ def responder_pregunta(pregunta: str) -> str:
         )
         texto = (respuesta.text or "").strip()
         return texto or "No pude generar una respuesta, intenta reformular tu pregunta."
-    except Exception:
+    except Exception as error:
+        print(f"[chatbot-debug] fallo al llamar a Gemini: {type(error).__name__}: {error}")
         return (
             "Ocurrio un problema al consultar al asistente. "
             "Intenta de nuevo en unos minutos."
