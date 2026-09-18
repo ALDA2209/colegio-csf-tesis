@@ -86,7 +86,7 @@ def responder_pregunta(pregunta: str) -> str:
             model="gemini-flash-latest",
             contents=prompt,
             config=types.GenerateContentConfig(
-                http_options=types.HttpOptions(timeout=20000),
+                http_options=types.HttpOptions(timeout=50000),
             ),
         )
         texto = (respuesta.text or "").strip()
