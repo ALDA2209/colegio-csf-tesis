@@ -80,6 +80,8 @@ FIREBASE_CREDENTIALS_PATH = os.environ.get(
     str(BASE_DIR / 'firebase-service-account.json'),
 )
 
+GEMINI_API_KEY = os.environ.get('GEMINI_API_KEY', '')
+
 LANGUAGE_CODE = 'es'
 TIME_ZONE = 'America/Lima'
 USE_I18N = True

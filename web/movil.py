@@ -241,3 +241,22 @@ def api_movil_guardar_token_fcm(request):
         {"$set": {"token_fcm": token_fcm}},
     )
     return JsonResponse({"ok": True})
+
+
+@csrf_exempt
+@require_http_methods(["POST"])
+@requiere_token_movil
+def api_movil_chatbot(request):
+    """La app movil manda aqui la pregunta del padre para el chatbot
+    institucional (FAQ). Responde usando Gemini, sin tocar datos de
+    ningun alumno en especifico."""
+    try:
+        datos = json.loads(request.body or "{}")
+    except json.JSONDecodeError:
+        return JsonResponse({"error": "JSON invalido"}, status=400)
+    pregunta = (datos.get("mensaje") or "").strip()
+    if not pregunta:
+        return JsonResponse({"error": "mensaje requerido"}, status=400)
+    from .chatbot import responder_pregunta
+    respuesta = responder_pregunta(pregunta)
+    return JsonResponse({"respuesta": respuesta})
