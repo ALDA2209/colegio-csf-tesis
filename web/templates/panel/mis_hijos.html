@@ -48,7 +48,11 @@
     {% endfor %}
 
     <div class="card card-metric p-4 mt-4">
-      <h5 class="mb-3" style="color: var(--azul); font-weight:800;">Agregar otro hijo/a</h5>
+      <button class="btn w-100 d-flex justify-content-between align-items-center" type="button" data-bs-toggle="collapse" data-bs-target="#formAgregarHijo" aria-expanded="false" aria-controls="formAgregarHijo" style="background:none; border:none; padding:0; text-align:left;">
+  <span id="hijoToggleLabel" style="color: var(--azul); font-weight:800; font-size:1.05rem;">+ Agregar otro hijo/a</span>
+  <span style="color:#9a9484; font-size:0.85rem;">Mostrar</span>
+</button>
+<div class="collapse mt-3" id="formAgregarHijo">
       <form method="post">
         {% csrf_token %}
         <div class="mb-3">
@@ -69,7 +73,17 @@
       </form>
       <p class="text-muted mt-3 mb-0" style="font-size:0.8rem;">
         El colegio revisará este registro antes de aprobarlo.
-      </p>
+      </p></div>
+<script>
+(function(){
+  var col = document.getElementById('formAgregarHijo');
+  var label = document.getElementById('hijoToggleLabel');
+  if (col && label) {
+    col.addEventListener('shown.bs.collapse', function(){ label.textContent = 'Agregar otro hijo/a'; });
+    col.addEventListener('hidden.bs.collapse', function(){ label.textContent = '+ Agregar otro hijo/a'; });
+  }
+})();
+</script>
     </div>
 
   </div>
