@@ -3,17 +3,85 @@
 {% block title %}Iniciar sesión{% endblock %}
 {% block content %}
 <style>
-  .login-wrap { min-height: 80vh; display: flex; align-items: center; justify-content: center; }
+  .login-breakout {
+    position: relative;
+    left: 50%;
+    right: 50%;
+    margin-left: -50vw;
+    margin-right: -50vw;
+    width: 100vw;
+    min-height: 100vh;
+    display: flex;
+    flex-wrap: wrap;
+  }
+  .login-side {
+    flex: 1 1 46%;
+    min-width: 320px;
+    background: var(--azul);
+    color: #ffffff;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 56px 60px;
+    position: relative;
+    overflow: hidden;
+  }
+  .login-side::after {
+    content: "";
+    position: absolute;
+    right: -120px;
+    bottom: -120px;
+    width: 320px;
+    height: 320px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.05);
+  }
+  .login-side img { height: 54px; margin-bottom: 26px; }
+  .login-side h2 {
+    font-weight: 800;
+    font-size: 26px;
+    line-height: 1.3;
+    margin-bottom: 14px;
+    max-width: 380px;
+  }
+  .login-side p {
+    color: rgba(255,255,255,0.72);
+    font-size: 14.5px;
+    max-width: 360px;
+    line-height: 1.6;
+  }
+  .login-side .tag {
+    display: inline-block;
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.18);
+    color: var(--oro, #F5B301);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+    padding: 5px 12px;
+    border-radius: 20px;
+    margin-bottom: 20px;
+    width: fit-content;
+  }
+  .login-form-side {
+    flex: 1 1 46%;
+    min-width: 320px;
+    background: #F8F9FB;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 24px;
+  }
   .login-card {
     width: 100%;
-    max-width: 400px;
+    max-width: 380px;
     background: #ffffff;
     border: 1px solid #E5E7EB;
     border-radius: 14px;
     box-shadow: 0 1px 2px rgba(16,24,40,0.04), 0 8px 24px rgba(16,24,40,0.06);
-    padding: 44px 40px 36px;
+    padding: 40px 36px;
   }
-  .login-card img { height: 52px; margin-bottom: 18px; }
   .login-card h4 {
     color: #101828;
     font-weight: 700;
@@ -21,10 +89,7 @@
     margin-bottom: 4px;
     letter-spacing: -0.01em;
   }
-  .login-card small {
-    color: #667085;
-    font-size: 13px;
-  }
+  .login-card small { color: #667085; font-size: 13px; }
   .login-card .form-label {
     font-size: 13px;
     font-weight: 600;
@@ -40,21 +105,21 @@
     transition: border-color .15s ease, box-shadow .15s ease;
   }
   .login-card .form-control:focus {
-    border-color: #101828;
+    border-color: var(--azul);
     box-shadow: 0 0 0 3px rgba(16,24,40,0.08);
   }
   .login-card .mb-3 { margin-bottom: 18px !important; }
   .login-btn-dark {
-    background: #101828;
+    background: var(--azul);
     color: #ffffff;
     font-weight: 600;
     font-size: 14.5px;
     border: none;
     border-radius: 8px;
     padding: 11px;
-    transition: background .15s ease;
+    transition: filter .15s ease;
   }
-  .login-btn-dark:hover { background: #1D2939; color: #ffffff; }
+  .login-btn-dark:hover { filter: brightness(1.15); color: #ffffff; }
   .login-msg {
     padding: 11px 14px;
     border-radius: 8px;
@@ -64,37 +129,49 @@
   }
   .login-msg-ok { background: #ECFDF3; color: #027A48; border: 1px solid #ABEFC6; }
   .login-msg-err { background: #FEF3F2; color: #B42318; border: 1px solid #FECDCA; }
+  @media (max-width: 767px) {
+    .login-side { padding: 40px 28px; min-height: 260px; }
+    .login-side h2 { font-size: 21px; }
+  }
 </style>
 
-<div class="login-wrap">
-  <div class="login-card">
-    <div class="text-center mb-4">
-      <img src="{% static 'web/img/logo.png' %}" alt="Logo CSF">
-      <h4>Panel de gestión</h4>
-      <small>Acceso solo para personal autorizado</small>
-    </div>
+<div class="login-breakout">
+  <div class="login-side">
+    <span class="tag">Panel de gestión</span>
+    <img src="{% static 'web/img/logo.png' %}" alt="Logo CSF">
+    <h2>IEI Cuna Jardín Carlos Showing Ferrari</h2>
+    <p>Acceso exclusivo para personal autorizado: dirección, docentes y equipo administrativo.</p>
+  </div>
 
-    {% if messages %}
-      {% for m in messages %}
-        <div class="login-msg {% if m.tags == 'success' %}login-msg-ok{% else %}login-msg-err{% endif %}">
-          {{ m }}
+  <div class="login-form-side">
+    <div class="login-card">
+      <div class="mb-4">
+        <h4>Iniciar sesión</h4>
+        <small>Ingresa tus credenciales para continuar</small>
+      </div>
+
+      {% if messages %}
+        {% for m in messages %}
+          <div class="login-msg {% if m.tags == 'success' %}login-msg-ok{% else %}login-msg-err{% endif %}">
+            {{ m }}
+          </div>
+        {% endfor %}
+      {% endif %}
+
+      <form method="post">
+        {% csrf_token %}
+        <input type="hidden" name="siguiente" value="{{ request.GET.siguiente }}">
+        <div class="mb-3">
+          <label class="form-label">Usuario</label>
+          <input type="text" name="username" class="form-control" required autofocus>
         </div>
-      {% endfor %}
-    {% endif %}
-
-    <form method="post">
-      {% csrf_token %}
-      <input type="hidden" name="siguiente" value="{{ request.GET.siguiente }}">
-      <div class="mb-3">
-        <label class="form-label">Usuario</label>
-        <input type="text" name="username" class="form-control" required autofocus>
-      </div>
-      <div class="mb-3">
-        <label class="form-label">Contraseña</label>
-        <input type="password" name="password" class="form-control" required>
-      </div>
-      <button type="submit" class="btn w-100 login-btn-dark">Ingresar</button>
-    </form>
+        <div class="mb-3">
+          <label class="form-label">Contraseña</label>
+          <input type="password" name="password" class="form-control" required>
+        </div>
+        <button type="submit" class="btn w-100 login-btn-dark">Ingresar</button>
+      </form>
+    </div>
   </div>
 </div>
 {% endblock %}
