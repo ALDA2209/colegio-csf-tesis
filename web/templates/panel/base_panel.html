@@ -51,12 +51,9 @@
 {% if usuario_nombre %}
 <div class="panel-shell">
   <div class="panel-topbar d-lg-none">
-    <button class="btn btn-sm panel-toggle" type="button" data-bs-toggle="offcanvas" data-bs-target="#panelSidebar" aria-controls="panelSidebar">
-      &#9776;
-    </button>
+    <button class="btn btn-sm panel-toggle" type="button" data-bs-toggle="offcanvas" data-bs-target="#panelSidebar" aria-controls="panelSidebar">&#9776;</button>
     <span class="panel-topbar-title">Panel de gestión</span>
   </div>
-
   <aside class="panel-sidebar offcanvas-lg offcanvas-start" tabindex="-1" id="panelSidebar">
     <div class="panel-sidebar-inner">
       <div class="panel-brand">
@@ -66,7 +63,6 @@
           <div class="panel-brand-sub">IEI Carlos Showing Ferrari</div>
         </div>
       </div>
-
       <nav class="panel-nav-links">
         <a href="{% url 'panel_inicio' %}" class="panel-link {% if request.resolver_match.url_name == 'panel_inicio' %}active{% endif %}">Inicio</a>
         {% if usuario_rol == 'familia' %}
@@ -75,7 +71,6 @@
           <a href="{% url 'panel_alumnos' %}" class="panel-link {% if request.resolver_match.url_name == 'panel_alumnos' %}active{% endif %}">Alumnos</a>
         {% endif %}
       </nav>
-
       <div class="panel-sidebar-footer">
         <a href="{% url 'inicio' %}" class="panel-footer-link">&larr; Volver al sitio</a>
         <div class="panel-user">
@@ -85,8 +80,10 @@
       </div>
     </div>
   </aside>
-
   <main class="panel-main">
+{% else %}
+<main class="container py-4">
+{% endif %}
     {% if messages %}
       {% for m in messages %}
         <div class="alert alert-{{ m.tags|default:'info' }}">{{ m }}</div>
@@ -94,16 +91,8 @@
     {% endif %}
     {% block content %}{% endblock %}
   </main>
+{% if usuario_nombre %}
 </div>
-{% else %}
-<main class="container py-4">
-  {% if messages %}
-    {% for m in messages %}
-      <div class="alert alert-{{ m.tags|default:'info' }}">{{ m }}</div>
-    {% endfor %}
-  {% endif %}
-  {% block content %}{% endblock %}
-</main>
 {% endif %}
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
