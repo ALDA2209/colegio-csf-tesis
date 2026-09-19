@@ -58,6 +58,15 @@ def panel_logout(request):
 
 
 @requiere_login
+def panel_timbre(request):
+    return render(request, "panel/timbre.html", {
+        "usuario_nombre": usuario_actual(request),
+        "horarios": obtener_horarios(),
+        "eventos_hoy": obtener_eventos_hoy(),
+    })
+
+
+@requiere_login
 def panel_inicio(request):
     if usuario_rol(request) == "familia":
         return render(request, "panel/inicio_familia.html", {

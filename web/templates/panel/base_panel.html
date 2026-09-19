@@ -71,6 +71,7 @@
         {% else %}
           <a href="{% url 'panel_alumnos' %}" class="panel-link {% if request.resolver_match.url_name == 'panel_alumnos' %}active{% endif %}">Alumnos</a>
         {% endif %}
+        <a href="{% url 'panel_timbre' %}" class="panel-link {% if request.resolver_match.url_name == 'panel_timbre' %}active{% endif %}">Timbre</a>
       </nav>
       <div class="panel-sidebar-footer">
         <a href="{% url 'inicio' %}" class="panel-footer-link">&larr; Volver al sitio</a>

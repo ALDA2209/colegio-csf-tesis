@@ -9,50 +9,10 @@
       <h3 class="mt-2 mb-2" style="color: var(--azul); font-weight:800;">
         ¡Hola, {{ usuario_nombre }}!
       </h3>
-      <p class="text-muted mb-3">
-        Tu cuenta ya está activa. Registra a tu hijo/a para poder ver sus entradas y salidas,
-        tanto aquí como desde la aplicación móvil.
+      <p class="text-muted mb-0">
+        Tu cuenta ya está activa. Desde el menú de la izquierda puedes ver a tus hijos
+        registrados y el horario del timbre de la institución.
       </p>
-    </div>
-
-    <div class="card card-metric p-4 mt-3">
-      <h5 class="mb-1 text-center" style="color: var(--azul); font-weight:800;">Horario del timbre</h5>
-      <p class="text-muted text-center mb-3" style="font-size:0.85rem;">
-        Hora actual: <span id="reloj-en-vivo" style="font-weight:700;">--:--:--</span>
-      </p>
-      <div class="row g-3">
-        <div class="col-4 text-center">
-          <div class="text-muted small">Entrada</div>
-          <div class="valor">{{ horarios.entrada }}</div>
-        </div>
-        <div class="col-4 text-center">
-          <div class="text-muted small">Recreo</div>
-          <div class="valor">{{ horarios.recreo }}</div>
-        </div>
-        <div class="col-4 text-center">
-          <div class="text-muted small">Salida</div>
-          <div class="valor">{{ horarios.salida }}</div>
-        </div>
-      </div>
-      <p class="text-muted mt-3 mb-0 text-center" style="font-size:0.85rem;">
-        Horario general de la institución (todavía no personalizado por aula ni por niño).
-      </p>
-    </div>
-
-    <div class="card card-metric p-4 mt-3">
-      <h5 class="mb-3 text-center" style="color: var(--azul); font-weight:800;">Toques del timbre de hoy</h5>
-      {% if eventos_hoy %}
-        <ul class="list-group list-group-flush">
-          {% for e in eventos_hoy %}
-            <li class="list-group-item d-flex justify-content-between align-items-center px-0">
-              <span>{{ e.tipo_label }}</span>
-              <span class="fw-bold">{{ e.hora }}</span>
-            </li>
-          {% endfor %}
-        </ul>
-      {% else %}
-        <p class="text-muted text-center mb-0" style="font-size:0.9rem;">Todavía no ha sonado el timbre hoy.</p>
-      {% endif %}
     </div>
 
     <div class="card card-metric p-4 mt-3 text-center">
@@ -63,17 +23,5 @@
     </div>
   </div>
 </div>
-
-<script>
-  function actualizarRelojEnVivo() {
-    var elemento = document.getElementById('reloj-en-vivo');
-    if (!elemento) return;
-    var ahora = new Date();
-    var pad = function (n) { return n.toString().padStart(2, '0'); };
-    elemento.textContent = pad(ahora.getHours()) + ':' + pad(ahora.getMinutes()) + ':' + pad(ahora.getSeconds());
-  }
-  actualizarRelojEnVivo();
-  setInterval(actualizarRelojEnVivo, 1000);
-</script>
 
 {% endblock %}

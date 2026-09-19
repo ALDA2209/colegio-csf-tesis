@@ -22,6 +22,7 @@ urlpatterns = [
     path('panel/login/', panel.panel_login, name='panel_login'),
     path('panel/logout/', panel.panel_logout, name='panel_logout'),
     path('panel/', panel.panel_inicio, name='panel_inicio'),
+    path('panel/timbre/', panel.panel_timbre, name='panel_timbre'),
     path('panel/solicitudes/<str:solicitud_id>/atender/', panel.panel_marcar_atendida, name='panel_marcar_atendida'),
     path('panel/registros/<str:usuario_id>/aprobar/', panel.panel_aprobar_registro, name='panel_aprobar_registro'),
     path('panel/registros/<str:usuario_id>/rechazar/', panel.panel_rechazar_registro, name='panel_rechazar_registro'),
