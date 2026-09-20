@@ -55,21 +55,7 @@ def contacto(request):
             "nombre_nino": nombre_nino, "edad": edad, "asunto": asunto, "mensaje": mensaje,
         })
 
-        api_key = os.environ.get("BREVO_API_KEY", "")
-        url = "https://api.brevo.com/v3/smtp/email"
-        headers = {
-            "accept": "application/json",
-            "api-key": api_key,
-            "content-type": "application/json"
-        }
-        data = {
-            "sender": {"name": "Colegio CSF", "email": "pasivi22@gmail.com"},
-            "to": [{"email": "pasivi22@gmail.com"}],
-            "subject": "Nuevo mensaje - " + nombre + " " + apellido,
-            "textContent": cuerpo
-        }
-        response = requests.post(url, json=data, headers=headers)
-        print('BREVO RESPONSE:', response.status_code, response.text)
+        enviar_correo(CORREO_ADMIN, "Nuevo mensaje - " + nombre + " " + apellido, cuerpo)
         enviado = True
     return render(request, "web/contacto.html", {"enviado": enviado})
 
