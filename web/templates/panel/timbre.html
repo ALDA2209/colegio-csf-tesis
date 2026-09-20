@@ -1,5 +1,22 @@
 {% extends 'panel/base_panel.html' %}
 {% block title %}Timbre{% endblock %}
+{% block extra_css %}
+<style>
+  .bell-btn { background:none; border:none; padding:0; cursor:pointer;
+    display:flex; flex-direction:column; align-items:center; gap:8px; width:100%; }
+  .bell-btn-shell { width:68px; height:68px; border-radius:50%; margin:0 auto;
+    display:flex; align-items:center; justify-content:center;
+    background: radial-gradient(circle at 32% 28%, #ffe27a 0%, #F5C800 45%, #c99600 100%);
+    color:#6b4a00;
+    box-shadow: 0 6px 0 #a67c00, 0 10px 16px rgba(107,74,0,.35), inset 0 2px 3px rgba(255,255,255,.6);
+    transition: transform .08s ease, box-shadow .08s ease, filter .15s ease; }
+  .bell-btn:hover .bell-btn-shell { filter: brightness(1.06); }
+  .bell-btn:active .bell-btn-shell { transform: translateY(4px);
+    box-shadow: 0 2px 0 #a67c00, 0 3px 6px rgba(107,74,0,.35), inset 0 2px 3px rgba(255,255,255,.5); }
+  .bell-btn-label { font-size:0.85rem; font-weight:700; color: var(--azul); }
+  [data-theme="dark"] .bell-btn-label { color: var(--oro); }
+</style>
+{% endblock %}
 {% block content %}
 
 <div class="row justify-content-center">
@@ -49,6 +66,50 @@
         <p class="text-muted text-center mb-0" style="font-size:0.9rem;">Todavía no ha sonado el timbre hoy.</p>
       {% endif %}
     </div>
+
+    {% if usuario_rol == 'personal' %}
+    <div class="card card-metric p-4 mt-3">
+      <h5 class="mb-1 text-center" style="color: var(--azul); font-weight:800;">Tocar timbre manualmente</h5>
+      <p class="text-muted text-center mb-4" style="font-size:0.85rem;">
+        Reemplaza el boton fisico: al presionar, se registra el toque al instante.
+      </p>
+      <div class="row g-3 justify-content-center">
+        <div class="col-4 text-center">
+          <form method="post" action="{% url 'panel_tocar_timbre' 'entrada' %}">
+            {% csrf_token %}
+            <button type="submit" class="bell-btn" aria-label="Tocar timbre de entrada">
+              <span class="bell-btn-shell">
+                <svg viewBox="0 0 24 24" width="30" height="30" fill="currentColor"><path d="M12 2C10.9 2 10 2.9 10 4V4.29C7.64 5.13 6 7.36 6 10V16L4 18V19H20V18L18 16V10C18 7.36 16.36 5.13 14 4.29V4C14 2.9 13.1 2 12 2ZM12 22C13.1 22 14 21.1 14 20H10C10 21.1 10.9 22 12 22Z"/></svg>
+              </span>
+              <span class="bell-btn-label">Entrada</span>
+            </button>
+          </form>
+        </div>
+        <div class="col-4 text-center">
+          <form method="post" action="{% url 'panel_tocar_timbre' 'recreo' %}">
+            {% csrf_token %}
+            <button type="submit" class="bell-btn" aria-label="Tocar timbre de recreo">
+              <span class="bell-btn-shell">
+                <svg viewBox="0 0 24 24" width="30" height="30" fill="currentColor"><path d="M12 2C10.9 2 10 2.9 10 4V4.29C7.64 5.13 6 7.36 6 10V16L4 18V19H20V18L18 16V10C18 7.36 16.36 5.13 14 4.29V4C14 2.9 13.1 2 12 2ZM12 22C13.1 22 14 21.1 14 20H10C10 21.1 10.9 22 12 22Z"/></svg>
+              </span>
+              <span class="bell-btn-label">Recreo</span>
+            </button>
+          </form>
+        </div>
+        <div class="col-4 text-center">
+          <form method="post" action="{% url 'panel_tocar_timbre' 'salida' %}">
+            {% csrf_token %}
+            <button type="submit" class="bell-btn" aria-label="Tocar timbre de salida">
+              <span class="bell-btn-shell">
+                <svg viewBox="0 0 24 24" width="30" height="30" fill="currentColor"><path d="M12 2C10.9 2 10 2.9 10 4V4.29C7.64 5.13 6 7.36 6 10V16L4 18V19H20V18L18 16V10C18 7.36 16.36 5.13 14 4.29V4C14 2.9 13.1 2 12 2ZM12 22C13.1 22 14 21.1 14 20H10C10 21.1 10.9 22 12 22Z"/></svg>
+              </span>
+              <span class="bell-btn-label">Salida</span>
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+    {% endif %}
 
   </div>
 </div>

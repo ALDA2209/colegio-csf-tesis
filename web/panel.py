@@ -16,7 +16,13 @@ from .auth import (
 )
 from .correo import enviar_correo
 from .solicitudes import ASUNTO_LABELS, listar_solicitudes, marcar_atendida
-from .timbre import obtener_eventos_hoy, obtener_horarios
+from .timbre import (
+    TIPO_LABELS,
+    TIPOS_VALIDOS,
+    obtener_eventos_hoy,
+    obtener_horarios,
+    registrar_evento_manual,
+)
 
 
 def panel_login(request):
@@ -64,6 +70,16 @@ def panel_timbre(request):
         "horarios": obtener_horarios(),
         "eventos_hoy": obtener_eventos_hoy(),
     })
+
+
+@requiere_login
+def panel_tocar_timbre(request, tipo):
+    if request.method == "POST" and usuario_rol(request) == "personal" and tipo in TIPOS_VALIDOS:
+        registrar_evento_manual(tipo)
+        messages.success(request, f"Timbre de {TIPO_LABELS.get(tipo, tipo)} registrado.")
+    else:
+        messages.error(request, "No se pudo registrar el toque del timbre.")
+    return redirect("panel_timbre")
 
 
 @requiere_login

@@ -69,6 +69,24 @@ def obtener_eventos_hoy():
             "hora": ts_local.strftime("%H:%M"),
         })
     return eventos
+
+
+def registrar_evento_manual(tipo, origen="panel"):
+    """Registra un toque de timbre disparado manualmente desde el panel de
+    gestion -- reemplaza el boton fisico que antes presionaba el ESP32/Wokwi,
+    guardando en la misma coleccion que ya usan la API del ESP32 y la app
+    Android, asi que queda sincronizado con todo automaticamente."""
+    if tipo not in TIPOS_VALIDOS:
+        raise ValueError(f"tipo invalido: {tipo!r}")
+    evento = {
+        "tipo": tipo,
+        "timestamp": datetime.now(timezone.utc),
+        "origen": origen,
+    }
+    _coleccion_eventos().insert_one(evento)
+    return evento
+
+
 def _clave_api_valida(request):
     """
     Verifica el header X-API-Key contra TIMBRE_API_KEY (variable de entorno).
