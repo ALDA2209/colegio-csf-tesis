@@ -45,10 +45,6 @@
   setInterval(actualizarRelojEnVivo, 1000);
 </script>
 
-<a href="{% url 'panel_alumnos' %}" class="btn btn-outline-primary btn-sm mb-4">
-  Gestionar alumnos y asistencia
-</a>
-
 <div class="card card-metric p-3 mb-4">
   <h5 class="mb-3" style="color: var(--azul); font-weight:800;">Toques del timbre de hoy</h5>
   {% if eventos_hoy %}
