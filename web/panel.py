@@ -1,4 +1,5 @@
 from django.contrib import messages
+from django.http import JsonResponse
 from django.shortcuts import redirect, render
 from django.urls import reverse
 
@@ -15,6 +16,7 @@ from .auth import (
     usuario_rol,
 )
 from .correo import enviar_correo
+from .movil import resumen_dashboard
 from .solicitudes import ASUNTO_LABELS, listar_solicitudes, marcar_atendida
 from .timbre import (
     TIPO_LABELS,
@@ -80,6 +82,23 @@ def panel_tocar_timbre(request, tipo):
     else:
         messages.error(request, "No se pudo registrar el toque del timbre.")
     return redirect("panel_timbre")
+
+
+@requiere_login
+def panel_dashboard(request):
+    if usuario_rol(request) != "personal":
+        return redirect("panel_inicio")
+    return render(request, "panel/dashboard.html", {
+        "usuario_nombre": usuario_actual(request),
+        "datos_iniciales": resumen_dashboard(),
+    })
+
+
+@requiere_login
+def panel_dashboard_datos(request):
+    if usuario_rol(request) != "personal":
+        return JsonResponse({"error": "no autorizado"}, status=403)
+    return JsonResponse(resumen_dashboard())
 
 
 @requiere_login

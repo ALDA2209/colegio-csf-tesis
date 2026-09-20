@@ -195,15 +195,14 @@ def api_movil_marcar_evento_alumno(request, alumno_id):
     except Exception:
         return JsonResponse({"error": "no se pudo marcar el evento"}, status=400)
     return JsonResponse({"ok": True})
-@require_http_methods(["GET"])
-@requiere_token_movil
-@requiere_personal_movil
-def api_movil_estadisticas_resumen(request):
-    """Resumen completo para la pantalla de 'Gráficos y estadísticas' de
-    la app móvil: totales de hoy, la serie de los últimos 7 días (para
-    las dos gráficas de barras) y un feed combinado de actividad
-    reciente (alumnos + timbre). Todo se calcula al vuelo contra Mongo
-    en cada llamada — nada queda guardado en caché."""
+def resumen_dashboard():
+    """Resumen completo para la pantalla de 'Graficos y estadisticas':
+    totales de hoy, la serie de los ultimos 7 dias (para las dos graficas
+    de barras) y un feed combinado de actividad reciente (alumnos +
+    timbre). Todo se calcula al vuelo contra Mongo en cada llamada --
+    nada queda guardado en cache. La usan tanto la API de la app movil
+    como el Dashboard del panel web, para que ambos muestren siempre los
+    mismos numeros."""
     total_alumnos = len(alumnos_aprobados())
     asistencias_hoy = alumnos_que_marcaron_entrada_hoy()
     eventos_timbre_hoy = eventos_timbre_hoy_total()
@@ -214,14 +213,23 @@ def api_movil_estadisticas_resumen(request):
     registros = registros[:20]
     for r in registros:
         r.pop("_timestamp_orden", None)
-    return JsonResponse({
+    return {
         "total_alumnos": total_alumnos,
         "asistencias_hoy": asistencias_hoy,
         "eventos_timbre_hoy": eventos_timbre_hoy,
         "serie_asistencias": serie_asistencias,
         "serie_timbre": serie_timbre,
         "registros": registros,
-    })
+    }
+
+
+@require_http_methods(["GET"])
+@requiere_token_movil
+@requiere_personal_movil
+def api_movil_estadisticas_resumen(request):
+    """Resumen completo para la pantalla de 'Graficos y estadisticas' de
+    la app movil -- ver resumen_dashboard()."""
+    return JsonResponse(resumen_dashboard())
 @csrf_exempt
 @require_http_methods(["POST"])
 @requiere_token_movil

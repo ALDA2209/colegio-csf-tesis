@@ -1,0 +1,323 @@
+{% extends 'panel/base_panel.html' %}
+{% block title %}Dashboard{% endblock %}
+{% block extra_css %}
+<style>
+  .dash-tile-label {
+    font-size: .8rem;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+    margin-bottom: .35rem;
+  }
+  .dash-tile-value {
+    font-size: 2.1rem;
+    font-weight: 800;
+    color: var(--azul);
+    font-variant-numeric: tabular-nums;
+  }
+  [data-theme="dark"] .dash-tile-value { color: var(--oro); }
+
+  .dash-chart-title {
+    color: var(--azul);
+    font-weight: 700;
+    font-size: 1rem;
+    margin-bottom: 1rem;
+  }
+  [data-theme="dark"] .dash-chart-title { color: var(--oro); }
+
+  .dash-bars {
+    display: flex;
+    align-items: flex-end;
+    gap: 10px;
+    height: 150px;
+  }
+  .dash-bar-col {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    height: 100%;
+    gap: 6px;
+  }
+  .dash-bar-value {
+    font-size: .72rem;
+    font-weight: 700;
+    color: var(--azul);
+    font-variant-numeric: tabular-nums;
+  }
+  [data-theme="dark"] .dash-bar-value { color: #eef1fa; }
+  .dash-bar-track {
+    width: 100%;
+    max-width: 34px;
+    flex: 1;
+    display: flex;
+    align-items: flex-end;
+  }
+  .dash-bar {
+    width: 100%;
+    min-height: 3px;
+    border-radius: 4px 4px 0 0;
+    transition: height .5s ease;
+  }
+  .dash-bar-date {
+    font-size: .68rem;
+    color: #6c757d;
+    text-transform: capitalize;
+  }
+  [data-theme="dark"] .dash-bar-date { color: rgba(238,241,250,.6); }
+
+  .dash-feed-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .dash-feed-desc { font-weight: 600; }
+  .dash-feed-cuando {
+    font-size: .78rem;
+    color: #6c757d;
+    white-space: nowrap;
+  }
+  [data-theme="dark"] .dash-feed-cuando { color: rgba(238,241,250,.6); }
+  .dash-badge {
+    font-size: .68rem;
+    font-weight: 700;
+    padding: .3rem .6rem;
+    border-radius: 20px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .dash-badge-alumno { background: #fdf1cf; color: #6b4a00; }
+  .dash-badge-timbre { background: #fbe4ee; color: #8a2a53; }
+  [data-theme="dark"] .dash-badge-alumno { background: rgba(245,200,0,.18); color: #F5C800; }
+  [data-theme="dark"] .dash-badge-timbre { background: rgba(242,166,194,.2); color: #F2A6C2; }
+
+  .dash-live-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #28a745;
+    display: inline-block;
+    margin-right: 8px;
+    animation: dash-pulse 1.6s ease-in-out infinite;
+  }
+  @keyframes dash-pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: .25; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .dash-live-dot { animation: none; }
+  }
+
+  .dash-header-actions .btn { font-size: .8rem; }
+</style>
+{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h4 style="color:var(--azul);">Dashboard</h4>
+  <a href="{% url 'panel_inicio' %}" class="text-decoration-none">&larr; Volver</a>
+</div>
+
+<div class="row g-3 mb-3">
+  <div class="col-md-4">
+    <div class="card card-metric p-3 text-center">
+      <div class="dash-tile-label text-muted">Alumnos matriculados</div>
+      <div class="dash-tile-value" id="dashTotalAlumnos">{{ datos_iniciales.total_alumnos }}</div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card card-metric p-3 text-center">
+      <div class="dash-tile-label text-muted">Asistencias hoy</div>
+      <div class="dash-tile-value" id="dashAsistenciasHoy">{{ datos_iniciales.asistencias_hoy }}</div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card card-metric p-3 text-center">
+      <div class="dash-tile-label text-muted">Toques de timbre hoy</div>
+      <div class="dash-tile-value" id="dashTimbreHoy">{{ datos_iniciales.eventos_timbre_hoy }}</div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3 mb-3">
+  <div class="col-md-6">
+    <div class="card card-metric p-3">
+      <div class="dash-chart-title">Asistencias &mdash; últimos 7 días</div>
+      <div class="dash-bars" id="dashBarsAsistencias" role="img" aria-label="Gráfico de barras de asistencias de los últimos 7 días"></div>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="card card-metric p-3">
+      <div class="dash-chart-title">Timbre &mdash; últimos 7 días</div>
+      <div class="dash-bars" id="dashBarsTimbre" role="img" aria-label="Gráfico de barras de toques de timbre de los últimos 7 días"></div>
+    </div>
+  </div>
+</div>
+
+<div class="card card-metric p-3">
+  <div class="d-flex justify-content-between align-items-center mb-2">
+    <div class="dash-chart-title mb-0"><span class="dash-live-dot"></span>Actividad en vivo</div>
+    <div class="dash-header-actions">
+      <button type="button" id="dashVerMasBtn" class="btn btn-sm btn-outline-secondary">Ver más</button>
+      <button type="button" id="dashLimpiarBtn" class="btn btn-sm btn-outline-secondary">Limpiar</button>
+    </div>
+  </div>
+  <ul class="list-group list-group-flush" id="dashFeedList">
+    <li class="list-group-item text-muted text-center">Cargando...</li>
+  </ul>
+</div>
+
+{{ datos_iniciales|json_script:"dashboard-data-inicial" }}
+<script>
+(function () {
+  var COLOR_ASISTENCIAS = '#F5C800';
+  var COLOR_TIMBRE = '#F2A6C2';
+  var LIMITE_FEED_CORTO = 6;
+  var URL_DATOS = "{% url 'panel_dashboard_datos' %}";
+
+  var mostrarFeedCompleto = false;
+  var feedLimpiado = false;
+  var ultimosRegistros = [];
+
+  var DIAS_SEMANA = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
+
+  function formatearDiaSemana(fechaIso) {
+    // fechaIso viene como "YYYY-MM-DD" (hora de Perú, ya resuelta en el servidor)
+    var partes = fechaIso.split('-');
+    var fecha = new Date(Date.UTC(+partes[0], +partes[1] - 1, +partes[2]));
+    return DIAS_SEMANA[fecha.getUTCDay()];
+  }
+
+  function renderBars(contenedorId, serie, color) {
+    var cont = document.getElementById(contenedorId);
+    if (!cont) return;
+    var max = 1;
+    (serie || []).forEach(function (p) { if (p.total > max) max = p.total; });
+    cont.innerHTML = '';
+    (serie || []).forEach(function (p) {
+      var col = document.createElement('div');
+      col.className = 'dash-bar-col';
+
+      var valor = document.createElement('div');
+      valor.className = 'dash-bar-value';
+      valor.textContent = p.total;
+
+      var track = document.createElement('div');
+      track.className = 'dash-bar-track';
+      var barra = document.createElement('div');
+      barra.className = 'dash-bar';
+      var pct = p.total > 0 ? Math.max((p.total / max) * 100, 4) : 1;
+      barra.style.height = pct + '%';
+      barra.style.background = color;
+      barra.title = p.fecha + ': ' + p.total;
+      track.appendChild(barra);
+
+      var etiqueta = document.createElement('div');
+      etiqueta.className = 'dash-bar-date';
+      etiqueta.textContent = formatearDiaSemana(p.fecha);
+
+      col.appendChild(valor);
+      col.appendChild(track);
+      col.appendChild(etiqueta);
+      cont.appendChild(col);
+    });
+  }
+
+  function pintarFeed() {
+    var lista = document.getElementById('dashFeedList');
+    if (!lista) return;
+    lista.innerHTML = '';
+
+    if (feedLimpiado || ultimosRegistros.length === 0) {
+      var vacio = document.createElement('li');
+      vacio.className = 'list-group-item text-muted text-center';
+      vacio.textContent = 'Sin actividad reciente.';
+      lista.appendChild(vacio);
+      return;
+    }
+
+    var visibles = mostrarFeedCompleto
+      ? ultimosRegistros
+      : ultimosRegistros.slice(0, LIMITE_FEED_CORTO);
+
+    visibles.forEach(function (r) {
+      var item = document.createElement('li');
+      item.className = 'list-group-item dash-feed-item';
+
+      var badge = document.createElement('span');
+      badge.className = 'dash-badge ' + (r.origen === 'timbre' ? 'dash-badge-timbre' : 'dash-badge-alumno');
+      badge.textContent = r.origen === 'timbre' ? 'Timbre' : 'Alumno';
+
+      var desc = document.createElement('span');
+      desc.className = 'dash-feed-desc flex-grow-1';
+      desc.textContent = r.descripcion;
+
+      var cuando = document.createElement('span');
+      cuando.className = 'dash-feed-cuando';
+      cuando.textContent = r.hora + ' · ' + r.fecha;
+
+      item.appendChild(badge);
+      item.appendChild(desc);
+      item.appendChild(cuando);
+      lista.appendChild(item);
+    });
+  }
+
+  function renderDashboard(datos) {
+    var elTotal = document.getElementById('dashTotalAlumnos');
+    var elAsist = document.getElementById('dashAsistenciasHoy');
+    var elTimbre = document.getElementById('dashTimbreHoy');
+    if (elTotal) elTotal.textContent = datos.total_alumnos;
+    if (elAsist) elAsist.textContent = datos.asistencias_hoy;
+    if (elTimbre) elTimbre.textContent = datos.eventos_timbre_hoy;
+
+    renderBars('dashBarsAsistencias', datos.serie_asistencias, COLOR_ASISTENCIAS);
+    renderBars('dashBarsTimbre', datos.serie_timbre, COLOR_TIMBRE);
+
+    ultimosRegistros = datos.registros || [];
+    pintarFeed();
+  }
+
+  function actualizarDesdeServidor() {
+    fetch(URL_DATOS, { headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+      .then(function (resp) { return resp.ok ? resp.json() : Promise.reject(resp.status); })
+      .then(function (datos) {
+        feedLimpiado = false;
+        renderDashboard(datos);
+      })
+      .catch(function () {
+        // Un fallo puntual de red no debe romper la pantalla: se mantienen
+        // los últimos datos mostrados y se reintenta en el siguiente ciclo.
+      });
+  }
+
+  var elDatosIniciales = document.getElementById('dashboard-data-inicial');
+  if (elDatosIniciales) {
+    try {
+      renderDashboard(JSON.parse(elDatosIniciales.textContent));
+    } catch (e) { /* ignorar */ }
+  }
+
+  var btnVerMas = document.getElementById('dashVerMasBtn');
+  if (btnVerMas) {
+    btnVerMas.addEventListener('click', function () {
+      mostrarFeedCompleto = !mostrarFeedCompleto;
+      btnVerMas.textContent = mostrarFeedCompleto ? 'Ver menos' : 'Ver más';
+      feedLimpiado = false;
+      pintarFeed();
+    });
+  }
+
+  var btnLimpiar = document.getElementById('dashLimpiarBtn');
+  if (btnLimpiar) {
+    btnLimpiar.addEventListener('click', function () {
+      feedLimpiado = true;
+      pintarFeed();
+    });
+  }
+
+  setInterval(actualizarDesdeServidor, 5000);
+})();
+</script>
+{% endblock %}
