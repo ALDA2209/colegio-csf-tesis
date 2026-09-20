@@ -1,0 +1,78 @@
+{% extends 'panel/base_panel.html' %}
+{% block title %}Asuntos{% endblock %}
+{% block content %}
+
+<h4 class="mb-3" style="color: var(--azul); font-weight:800;">Asuntos</h4>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-3">
+    <div class="card card-metric p-3">
+      <div class="text-muted small">Solicitudes totales</div>
+      <div class="valor">{{ total }}</div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card card-metric p-3">
+      <div class="text-muted small">Pendientes por atender</div>
+      <div class="valor">{{ pendientes }}</div>
+    </div>
+  </div>
+</div>
+
+<div class="card card-metric p-3">
+  <h5 class="mb-3" style="color: var(--azul); font-weight:800;">Solicitudes de contacto</h5>
+  <div class="table-responsive">
+    <table class="table align-middle">
+      <thead>
+        <tr>
+          <th>Fecha</th>
+          <th>Nombre</th>
+          <th>Asunto</th>
+          <th>Contacto</th>
+          <th>Mensaje</th>
+          <th>Estado</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for s in solicitudes %}
+        <tr>
+          <td class="text-nowrap">{{ s.fecha_creacion|date:"d/m/Y H:i" }}</td>
+          <td>{{ s.nombre }} {{ s.apellido }}{% if s.nombre_nino %}<br><small class="text-muted">Niño/a: {{ s.nombre_nino }}{% if s.edad %} ({{ s.edad }}){% endif %}</small>{% endif %}</td>
+          <td>{{ s.asunto_label }}</td>
+          <td><small>{{ s.email }}<br>{{ s.telefono }}</small></td>
+          <td style="max-width: 280px;"><small>{{ s.mensaje|truncatewords:20 }}</small></td>
+          <td>
+            {% if s.atendida %}
+              <span class="badge badge-atendida">Atendida</span>
+            {% else %}
+              <span class="badge badge-pendiente">Pendiente</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if not s.atendida %}
+            <form method="post" action="{% url 'panel_marcar_atendida' s.id %}" class="d-flex flex-column gap-1" style="min-width:220px;">
+              {% csrf_token %}
+              <select name="respuesta_clave" class="form-select form-select-sm">
+                {% for clave, texto in respuesta_choices %}
+                <option value="{{ clave }}">{{ texto }}</option>
+                {% endfor %}
+              </select>
+              <input type="date" name="fecha_visita" class="form-control form-control-sm">
+              <button class="btn btn-sm btn-outline-success">Marcar atendida y notificar</button>
+            </form>
+            {% else %}
+              {% if s.respuesta %}<small class="text-muted d-block">{{ s.respuesta }}</small>{% endif %}
+              {% if s.fecha_visita %}<small class="text-muted d-block">Visita: {{ s.fecha_visita }}</small>{% endif %}
+            {% endif %}
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="7" class="text-center text-muted py-4">Todavía no hay solicitudes.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% endblock %}

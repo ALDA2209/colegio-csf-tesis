@@ -97,6 +97,30 @@ def listar_registros_pendientes():
     )
 
 
+def _coleccion_historial_matriculas():
+    return get_collection("historial_matriculas")
+
+
+def registrar_historial_matricula(usuario, decision, motivo="", hijos=None):
+    documento = {
+        "usuario_id": usuario["_id"],
+        "nombre": usuario.get("nombre", ""),
+        "username": usuario.get("username", ""),
+        "email": usuario.get("email", ""),
+        "rol": usuario.get("rol", ""),
+        "decision": decision,
+        "motivo": motivo,
+        "hijos": hijos or [],
+        "fecha": datetime.now(timezone.utc),
+    }
+    _coleccion_historial_matriculas().insert_one(documento)
+    return documento
+
+
+def listar_historial_matriculas():
+    return list(_coleccion_historial_matriculas().find().sort("fecha", -1))
+
+
 def aprobar_registro(usuario_id):
     coleccion = _coleccion()
     coleccion.update_one({"_id": ObjectId(usuario_id)}, {"$set": {"activo": True}})

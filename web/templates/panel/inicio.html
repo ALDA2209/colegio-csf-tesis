@@ -4,22 +4,28 @@
 
 <div class="row g-3 mb-4">
   <div class="col-md-3">
-    <div class="card card-metric p-3">
-      <div class="text-muted small">Solicitudes totales</div>
-      <div class="valor">{{ total }}</div>
-    </div>
+    <a href="{% url 'panel_asuntos' %}" class="text-decoration-none text-reset">
+      <div class="card card-metric p-3">
+        <div class="text-muted small">Solicitudes totales</div>
+        <div class="valor">{{ total }}</div>
+      </div>
+    </a>
   </div>
   <div class="col-md-3">
-    <div class="card card-metric p-3">
-      <div class="text-muted small">Pendientes por atender</div>
-      <div class="valor">{{ pendientes }}</div>
-    </div>
+    <a href="{% url 'panel_asuntos' %}" class="text-decoration-none text-reset">
+      <div class="card card-metric p-3">
+        <div class="text-muted small">Pendientes por atender</div>
+        <div class="valor">{{ pendientes }}</div>
+      </div>
+    </a>
   </div>
   <div class="col-md-3">
-    <div class="card card-metric p-3">
-      <div class="text-muted small">Registros por aprobar</div>
-      <div class="valor">{{ pendientes_registro|length }}</div>
-    </div>
+    <a href="{% url 'panel_matriculas' %}" class="text-decoration-none text-reset">
+      <div class="card card-metric p-3">
+        <div class="text-muted small">Registros por aprobar</div>
+        <div class="valor">{{ total_pendientes_registro }}</div>
+      </div>
+    </a>
   </div>
   <div class="col-md-3">
     <div class="card card-metric p-3">
@@ -45,7 +51,7 @@
   setInterval(actualizarRelojEnVivo, 1000);
 </script>
 
-<div class="card card-metric p-3 mb-4">
+<div class="card card-metric p-3">
   <h5 class="mb-3" style="color: var(--azul); font-weight:800;">Toques del timbre de hoy</h5>
   {% if eventos_hoy %}
     <ul class="list-group list-group-flush">
@@ -59,124 +65,6 @@
   {% else %}
     <p class="text-muted mb-0" style="font-size:0.9rem;">Todavía no ha sonado el timbre hoy.</p>
   {% endif %}
-</div>
-
-{% if pendientes_registro %}
-<div class="card card-metric p-3 mb-4">
-  <h5 class="mb-3" style="color: var(--azul); font-weight:800;">Registros pendientes de aprobación</h5>
-  <div class="table-responsive">
-    <table class="table align-middle">
-      <thead>
-        <tr>
-          <th>Fecha</th>
-          <th>Nombre</th>
-          <th>Tipo</th>
-          <th>Usuario</th>
-          <th>DNI</th>
-          <th>Correo</th>
-          <th>Hijo/a</th>
-          <th></th>
-        </tr>
-      </thead>
-      <tbody>
-        {% for p in pendientes_registro %}
-        <tr>
-          <td class="text-nowrap">{{ p.fecha_registro|date:"d/m/Y H:i" }}</td>
-          <td>{{ p.nombre }}</td>
-          <td>
-            {% if p.rol == "personal" %}
-              <span class="badge bg-secondary">Personal</span>
-            {% else %}
-              <span class="badge bg-info text-dark">Familia</span>
-            {% endif %}
-          </td>
-          <td>{{ p.username }}</td>
-          <td>{{ p.dni }}</td>
-          <td>{{ p.email }}</td>
-          <td>
-            {% for h in p.hijos %}
-              <div>{{ h.nombre }} {{ h.apellidos }}{% if h.edad %} ({{ h.edad }} años){% endif %}</div>
-            {% empty %}
-              <span class="text-muted">—</span>
-            {% endfor %}
-          </td>
-          <td class="d-flex gap-2">
-            <form method="post" action="{% url 'panel_aprobar_registro' p.id %}">
-              {% csrf_token %}
-              <button class="btn btn-sm btn-outline-success">Aprobar</button>
-            </form>
-            <form method="post" action="{% url 'panel_rechazar_registro' p.id %}" class="d-flex gap-1 align-items-center">
-              {% csrf_token %}
-              <select name="motivo_clave" class="form-select form-select-sm" style="width:auto; max-width:220px;">
-                {% for clave, texto in motivo_rechazo_choices %}
-                <option value="{{ clave }}">{{ texto|truncatechars:30 }}</option>
-                {% endfor %}
-              </select>
-              <button class="btn btn-sm btn-outline-danger">Rechazar</button>
-            </form>
-          </td>
-        </tr>
-        {% endfor %}
-      </tbody>
-    </table>
-  </div>
-</div>
-{% endif %}
-
-<div class="card card-metric p-3">
-  <h5 class="mb-3" style="color: var(--azul); font-weight:800;">Solicitudes de contacto</h5>
-  <div class="table-responsive">
-    <table class="table align-middle">
-      <thead>
-        <tr>
-          <th>Fecha</th>
-          <th>Nombre</th>
-          <th>Asunto</th>
-          <th>Contacto</th>
-          <th>Mensaje</th>
-          <th>Estado</th>
-          <th></th>
-        </tr>
-      </thead>
-      <tbody>
-        {% for s in solicitudes %}
-        <tr>
-          <td class="text-nowrap">{{ s.fecha_creacion|date:"d/m/Y H:i" }}</td>
-          <td>{{ s.nombre }} {{ s.apellido }}{% if s.nombre_nino %}<br><small class="text-muted">Niño/a: {{ s.nombre_nino }}{% if s.edad %} ({{ s.edad }}){% endif %}</small>{% endif %}</td>
-          <td>{{ s.asunto_label }}</td>
-          <td><small>{{ s.email }}<br>{{ s.telefono }}</small></td>
-          <td style="max-width: 280px;"><small>{{ s.mensaje|truncatewords:20 }}</small></td>
-          <td>
-            {% if s.atendida %}
-              <span class="badge badge-atendida">Atendida</span>
-            {% else %}
-              <span class="badge badge-pendiente">Pendiente</span>
-            {% endif %}
-          </td>
-          <td>
-            {% if not s.atendida %}
-            <form method="post" action="{% url 'panel_marcar_atendida' s.id %}" class="d-flex flex-column gap-1" style="min-width:220px;">
-              {% csrf_token %}
-              <select name="respuesta_clave" class="form-select form-select-sm">
-                {% for clave, texto in respuesta_choices %}
-                <option value="{{ clave }}">{{ texto }}</option>
-                {% endfor %}
-              </select>
-              <input type="date" name="fecha_visita" class="form-control form-control-sm">
-              <button class="btn btn-sm btn-outline-success">Marcar atendida y notificar</button>
-            </form>
-            {% else %}
-              {% if s.respuesta %}<small class="text-muted d-block">{{ s.respuesta }}</small>{% endif %}
-              {% if s.fecha_visita %}<small class="text-muted d-block">Visita: {{ s.fecha_visita }}</small>{% endif %}
-            {% endif %}
-          </td>
-        </tr>
-        {% empty %}
-        <tr><td colspan="7" class="text-center text-muted py-4">Todavía no hay solicitudes.</td></tr>
-        {% endfor %}
-      </tbody>
-    </table>
-  </div>
 </div>
 
 {% endblock %}

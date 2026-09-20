@@ -1,0 +1,124 @@
+{% extends 'panel/base_panel.html' %}
+{% block title %}Matrículas{% endblock %}
+{% block content %}
+
+<h4 class="mb-3" style="color: var(--azul); font-weight:800;">Matrículas</h4>
+
+{% if pendientes_registro %}
+<div class="card card-metric p-3 mb-4">
+  <h5 class="mb-3" style="color: var(--azul); font-weight:800;">Registros pendientes de aprobación</h5>
+  <div class="table-responsive">
+    <table class="table align-middle">
+      <thead>
+        <tr>
+          <th>Fecha</th>
+          <th>Nombre</th>
+          <th>Tipo</th>
+          <th>Usuario</th>
+          <th>DNI</th>
+          <th>Correo</th>
+          <th>Hijo/a</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in pendientes_registro %}
+        <tr>
+          <td class="text-nowrap">{{ p.fecha_registro|date:"d/m/Y H:i" }}</td>
+          <td>{{ p.nombre }}</td>
+          <td>
+            {% if p.rol == "personal" %}
+              <span class="badge bg-secondary">Personal</span>
+            {% else %}
+              <span class="badge bg-info text-dark">Familia</span>
+            {% endif %}
+          </td>
+          <td>{{ p.username }}</td>
+          <td>{{ p.dni }}</td>
+          <td>{{ p.email }}</td>
+          <td>
+            {% for h in p.hijos %}
+              <div>{{ h.nombre }} {{ h.apellidos }}{% if h.edad %} ({{ h.edad }} años){% endif %}</div>
+            {% empty %}
+              <span class="text-muted">—</span>
+            {% endfor %}
+          </td>
+          <td class="d-flex gap-2">
+            <form method="post" action="{% url 'panel_aprobar_registro' p.id %}">
+              {% csrf_token %}
+              <button class="btn btn-sm btn-outline-success">Aprobar</button>
+            </form>
+            <form method="post" action="{% url 'panel_rechazar_registro' p.id %}" class="d-flex gap-1 align-items-center">
+              {% csrf_token %}
+              <select name="motivo_clave" class="form-select form-select-sm" style="width:auto; max-width:220px;">
+                {% for clave, texto in motivo_rechazo_choices %}
+                <option value="{{ clave }}">{{ texto|truncatechars:30 }}</option>
+                {% endfor %}
+              </select>
+              <button class="btn btn-sm btn-outline-danger">Rechazar</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% else %}
+<div class="card card-metric p-3 mb-4">
+  <h5 class="mb-3" style="color: var(--azul); font-weight:800;">Registros pendientes de aprobación</h5>
+  <p class="text-muted mb-0" style="font-size:0.9rem;">No hay registros pendientes por el momento.</p>
+</div>
+{% endif %}
+
+<div class="card card-metric p-3">
+  <h5 class="mb-3" style="color: var(--azul); font-weight:800;">Historial de matrículas</h5>
+  <div class="table-responsive">
+    <table class="table align-middle">
+      <thead>
+        <tr>
+          <th>Fecha</th>
+          <th>Nombre</th>
+          <th>Tipo</th>
+          <th>Decisión</th>
+          <th>Motivo</th>
+          <th>Hijo/a</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for h in historial %}
+        <tr>
+          <td class="text-nowrap">{{ h.fecha|date:"d/m/Y H:i" }}</td>
+          <td>{{ h.nombre }}</td>
+          <td>
+            {% if h.rol == "personal" %}
+              <span class="badge bg-secondary">Personal</span>
+            {% else %}
+              <span class="badge bg-info text-dark">Familia</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if h.decision == "aprobado" %}
+              <span class="badge bg-success">Aprobado</span>
+            {% else %}
+              <span class="badge bg-danger">Rechazado</span>
+            {% endif %}
+          </td>
+          <td style="max-width: 260px;"><small>{{ h.motivo|default:"—" }}</small></td>
+          <td>
+            {% for nombre_hijo in h.hijos %}
+              <div>{{ nombre_hijo }}</div>
+            {% empty %}
+              <span class="text-muted">—</span>
+            {% endfor %}
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6" class="text-center text-muted py-4">Todavía no hay historial de matrículas.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% endblock %}

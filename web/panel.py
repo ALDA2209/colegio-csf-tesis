@@ -9,8 +9,10 @@ from .auth import (
     autenticar,
     cerrar_sesion,
     iniciar_sesion,
+    listar_historial_matriculas,
     listar_registros_pendientes,
     rechazar_registro,
+    registrar_historial_matricula,
     requiere_login,
     usuario_actual,
     usuario_rol,
@@ -37,36 +39,23 @@ from .timbre import (
 
 
 def panel_login(request):
+    error = None
     if request.method == "POST":
         username = request.POST.get("username", "").strip()
         password = request.POST.get("password", "")
-        resultado = autenticar(username, password)
-        if resultado == "rechazado":
-            messages.error(
-                request,
-                "Tu registro no fue aprobado por la institución. Si crees que es un error, "
-                "comunícate con nosotros desde la sección de Contacto.",
-            )
-        elif resultado == "pendiente":
-            messages.error(
-                request,
-                "Tu registro todavía está siendo revisado por la institución. "
-                "Te avisaremos por correo en cuanto sea aprobado.",
-            )
-        elif resultado == "correo_no_confirmado":
-            messages.error(
-                request,
-                "Tu registro ya fue aprobado. Revisa la bandeja de entrada (y spam) del "
-                "correo con el que te registraste, y haz clic en el link de confirmación "
-                "que te enviamos.",
-            )
-        elif resultado:
-            iniciar_sesion(request, resultado)
-            siguiente = request.GET.get("siguiente") or request.POST.get("siguiente") or "/panel/"
-            return redirect(siguiente)
+        usuario, motivo = autenticar(username, password)
+        if usuario:
+            iniciar_sesion(request, usuario)
+            return redirect("panel_inicio")
+        if motivo == "rechazado":
+            error = "Tu registro fue rechazado. Contacta a la institucion."
+        elif motivo == "pendiente":
+            error = "Tu registro aun no ha sido aprobado por la institucion."
+        elif motivo == "correo_no_confirmado":
+            error = "Debes confirmar tu correo electronico antes de iniciar sesion."
         else:
-            messages.error(request, "Usuario o contraseña incorrectos.")
-    return render(request, "panel/login.html")
+            error = "Usuario o contrasena incorrectos."
+    return render(request, "panel/login.html", {"error": error})
 
 
 def panel_logout(request):
@@ -76,53 +65,59 @@ def panel_logout(request):
 
 @requiere_login
 def panel_timbre(request):
-    return render(request, "panel/timbre.html", {
-        "usuario_nombre": usuario_actual(request),
-        "horarios": obtener_horarios(),
-        "eventos_hoy": obtener_eventos_hoy(),
-    })
+    return render(
+        request,
+        "panel/timbre.html",
+        {
+            "usuario_nombre": usuario_actual(request),
+            "tipos": TIPOS_VALIDOS,
+            "tipo_labels": TIPO_LABELS,
+            "eventos_hoy": obtener_eventos_hoy(),
+            "horarios": obtener_horarios(),
+        },
+    )
 
 
 @requiere_login
 def panel_tocar_timbre(request, tipo):
-    if request.method == "POST" and usuario_rol(request) == "personal" and tipo in TIPOS_VALIDOS:
-        registrar_evento_manual(tipo)
-        messages.success(request, f"Timbre de {TIPO_LABELS.get(tipo, tipo)} registrado.")
-    else:
-        messages.error(request, "No se pudo registrar el toque del timbre.")
+    if request.method == "POST" and tipo in TIPOS_VALIDOS:
+        registrar_evento_manual(tipo, usuario_actual(request))
+        messages.success(request, "Timbre registrado: " + TIPO_LABELS.get(tipo, tipo))
     return redirect("panel_timbre")
 
 
 @requiere_login
 def panel_dashboard(request):
-    if usuario_rol(request) != "personal":
-        return redirect("panel_inicio")
-    return render(request, "panel/dashboard.html", {
-        "usuario_nombre": usuario_actual(request),
-        "datos_iniciales": resumen_dashboard(),
-    })
+    return render(request, "panel/dashboard.html", {"usuario_nombre": usuario_actual(request)})
 
 
 @requiere_login
 def panel_dashboard_datos(request):
-    if usuario_rol(request) != "personal":
-        return JsonResponse({"error": "no autorizado"}, status=403)
     return JsonResponse(resumen_dashboard())
 
 
 @requiere_login
 def panel_inicio(request):
     if usuario_rol(request) == "familia":
-        return render(request, "panel/inicio_familia.html", {
-            "usuario_nombre": usuario_actual(request),
-            "horarios": obtener_horarios(),
-            "eventos_hoy": obtener_eventos_hoy(),
-        })
+        return render(request, "panel/inicio_familia.html", {})
 
     solicitudes = listar_solicitudes()
-    for s in solicitudes:
-        s["asunto_label"] = ASUNTO_LABELS.get(s.get("asunto"), s.get("asunto"))
-        s["id"] = str(s["_id"])
+    pendientes_registro = listar_registros_pendientes()
+
+    contexto = {
+        "usuario_nombre": usuario_actual(request),
+        "pendientes": sum(1 for s in solicitudes if not s.get("atendida")),
+        "total": len(solicitudes),
+        "total_pendientes_registro": len(pendientes_registro),
+        "eventos_hoy": obtener_eventos_hoy(),
+    }
+    return render(request, "panel/inicio.html", contexto)
+
+
+@requiere_login
+def panel_matriculas(request):
+    if usuario_rol(request) != "personal":
+        return redirect("panel_inicio")
 
     pendientes_registro = listar_registros_pendientes()
     for p in pendientes_registro:
@@ -130,17 +125,37 @@ def panel_inicio(request):
         if p.get("rol") == "familia":
             p["hijos"] = alumnos_de_padre(p["_id"])
 
+    historial = listar_historial_matriculas()
+    for h in historial:
+        h["id"] = str(h["_id"])
+
+    contexto = {
+        "usuario_nombre": usuario_actual(request),
+        "pendientes_registro": pendientes_registro,
+        "historial": historial,
+        "motivo_rechazo_choices": MOTIVO_RECHAZO_CHOICES,
+    }
+    return render(request, "panel/matriculas.html", contexto)
+
+
+@requiere_login
+def panel_asuntos(request):
+    if usuario_rol(request) != "personal":
+        return redirect("panel_inicio")
+
+    solicitudes = listar_solicitudes()
+    for s in solicitudes:
+        s["asunto_label"] = ASUNTO_LABELS.get(s.get("asunto"), s.get("asunto"))
+        s["id"] = str(s["_id"])
+
     contexto = {
         "usuario_nombre": usuario_actual(request),
         "solicitudes": solicitudes,
         "pendientes": sum(1 for s in solicitudes if not s.get("atendida")),
         "total": len(solicitudes),
-        "pendientes_registro": pendientes_registro,
-        "eventos_hoy": obtener_eventos_hoy(),
         "respuesta_choices": RESPUESTA_CHOICES,
-        "motivo_rechazo_choices": MOTIVO_RECHAZO_CHOICES,
     }
-    return render(request, "panel/inicio.html", contexto)
+    return render(request, "panel/asuntos.html", contexto)
 
 
 @requiere_login
@@ -160,25 +175,14 @@ def panel_marcar_atendida(request, solicitud_id):
 
             usuario_familia = buscar_usuario_familia_por_correo(solicitud["email"])
             if usuario_familia:
-                enviar_push_a_usuario(
-                    usuario_familia["_id"],
-                    "Respuesta a tu solicitud",
-                    cuerpo,
-                )
+                enviar_push_a_usuario(usuario_familia["_id"], "Respuesta a tu solicitud", cuerpo)
 
-            enviar_correo(
-                solicitud["email"],
-                "Respuesta a tu solicitud - IEI Cuna Jardin Carlos Showing Ferrari",
-                cuerpo,
-            )
+            enviar_correo(solicitud["email"], "Respuesta a tu solicitud - IEI Cuna Jardin Carlos Showing Ferrari", cuerpo)
         messages.success(request, "Solicitud marcada como atendida. Se notifico a la persona.")
-    return redirect("panel_inicio")
+    return redirect("panel_asuntos")
 
 
 def _hijos_pendientes_texto(usuario):
-    """Si esta cuenta es de una familia, devuelve (nombres, documentos) de
-    sus hijos que todavía están en estado "pendiente" — para aprobarlos o
-    rechazarlos junto con la cuenta, en un solo paso."""
     if usuario.get("rol") != "familia":
         return [], []
     hijos = alumnos_de_padre(usuario["_id"])
@@ -196,33 +200,18 @@ def panel_aprobar_registro(request, usuario_id):
             for hijo in hijos_pendientes:
                 aprobar_alumno(hijo["_id"])
 
+            registrar_historial_matricula(usuario, "aprobado", hijos=nombres_hijos)
+
             if usuario.get("email"):
-                link = request.build_absolute_uri(
-                    reverse("confirmar_correo", args=[usuario["token_confirmacion"]])
-                )
+                link = request.build_absolute_uri(reverse("confirmar_correo", args=[usuario["token_confirmacion"]]))
                 print("LINK DE CONFIRMACION DE CORREO:", link)
-                cuerpo = (
-                    "Hola " + usuario.get("nombre", "") + ",\n\nTu registro fue aprobado por "
-                    "la institución."
-                )
+                cuerpo = ("Hola " + usuario.get("nombre", "") + ",\n\nTu registro fue aprobado por la institución.")
                 if nombres_hijos:
                     cuerpo += " La matrícula de " + ", ".join(nombres_hijos) + " también quedó confirmada."
-                cuerpo += (
-                    "\n\nPara activar tu cuenta, confirma tu correo electrónico entrando a "
-                    "este link:\n\n" + link + "\n\nDespués de confirmarlo ya podrás iniciar "
-                    "sesión con tu usuario y contraseña" +
-                    (" y ver los registros de entrada/salida de tu hijo/a." if nombres_hijos else ".")
-                )
-                enviar_correo(
-                    usuario["email"],
-                    "Tu registro fue aprobado - confirma tu correo",
-                    cuerpo,
-                )
-        messages.success(
-            request,
-            "Registro aprobado (junto con su hijo/a, si aplica). Se le envió el correo de confirmación.",
-        )
-    return redirect("panel_inicio")
+                cuerpo += ("\n\nPara activar tu cuenta, confirma tu correo electrónico entrando a este link:\n\n" + link + "\n\nDespués de confirmarlo ya podrás iniciar sesión con tu usuario y contraseña" + (" y ver los registros de entrada/salida de tu hijo/a." if nombres_hijos else "."))
+                enviar_correo(usuario["email"], "Tu registro fue aprobado - confirma tu correo", cuerpo)
+        messages.success(request, "Registro aprobado (junto con su hijo/a, si aplica). Se le envió el correo de confirmación.")
+    return redirect("panel_matriculas")
 
 
 MOTIVO_RECHAZO_CHOICES = [
@@ -245,21 +234,13 @@ def panel_rechazar_registro(request, usuario_id):
             for hijo in hijos_pendientes:
                 rechazar_alumno(hijo["_id"])
 
+            registrar_historial_matricula(usuario, "rechazado", motivo=motivo_texto, hijos=nombres_hijos)
+
             if usuario.get("email"):
-                cuerpo = (
-                    "Hola " + usuario.get("nombre", "") + ",\n\nLamentamos informarte que tu "
-                    "registro en el sistema no pudo ser aprobado: " + motivo_texto
-                )
+                cuerpo = ("Hola " + usuario.get("nombre", "") + ",\n\nLamentamos informarte que tu registro en el sistema no pudo ser aprobado: " + motivo_texto)
                 if nombres_hijos:
                     cuerpo += " (incluyendo el de " + ", ".join(nombres_hijos) + ")"
-                cuerpo += (
-                    ".\n\nPor favor acércate a la institución (o escríbenos desde la sección "
-                    "de Contacto de nuestra página web) para resolverlo."
-                )
-                enviar_correo(
-                    usuario["email"],
-                    "Sobre tu registro - IEI Cuna Jardín Carlos Showing Ferrari",
-                    cuerpo,
-                )
+                cuerpo += (".\n\nPor favor acércate a la institución (o escríbenos desde la sección de Contacto de nuestra página web) para resolverlo.")
+                enviar_correo(usuario["email"], "Sobre tu registro - IEI Cuna Jardín Carlos Showing Ferrari", cuerpo)
         messages.success(request, "Registro rechazado (junto con su hijo/a, si aplica) y se notificó por correo.")
-    return redirect("panel_inicio")
+    return redirect("panel_matriculas")
