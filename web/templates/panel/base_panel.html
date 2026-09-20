@@ -3,6 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script>
+  (function(){ try { if (localStorage.getItem('panelTheme') === 'dark') { document.documentElement.setAttribute('data-theme','dark'); } } catch(e){} })();
+  </script>
   <title>{% block title %}Panel de gestión{% endblock %} · IEI Cuna Jardín CSF</title>
   {% load static %}
   <link rel="icon" type="image/png" href="{% static 'web/img/logo.png' %}">
@@ -45,6 +48,24 @@
       .panel-main { padding: 20px 16px; }
       .panel-sidebar { width: 264px; }
     }
+
+    [data-theme="dark"] body { background: #0a1530; }
+    [data-theme="dark"] .panel-main { color: #eef1fa; }
+    [data-theme="dark"] .panel-main .card,
+    [data-theme="dark"] .panel-main .card-metric {
+      background: #12224a !important;
+      color: #eef1fa;
+      box-shadow: 0 2px 10px rgba(0,0,0,.35);
+    }
+    [data-theme="dark"] .panel-main [style*="var(--azul)"] { color: var(--oro) !important; }
+    [data-theme="dark"] .panel-main .text-muted { color: rgba(238,241,250,.65) !important; }
+    [data-theme="dark"] .panel-main .form-control {
+      background: #0d1b3e; color: #eef1fa; border-color: rgba(255,255,255,.25);
+    }
+    [data-theme="dark"] .panel-main .form-control::placeholder { color: rgba(238,241,250,.45); }
+    [data-theme="dark"] .panel-main .form-label { color: #eef1fa; }
+    [data-theme="dark"] .panel-main a:not(.btn) { color: #9fc2ff; }
+    [data-theme="dark"] .panel-main hr { border-color: rgba(255,255,255,.15); }
   </style>
   {% block extra_css %}{% endblock %}
 </head>
@@ -74,6 +95,9 @@
         <a href="{% url 'panel_timbre' %}" class="panel-link {% if request.resolver_match.url_name == 'panel_timbre' %}active{% endif %}">Timbre</a>
       </nav>
       <div class="panel-sidebar-footer">
+        <button id="themeToggleBtn" type="button" class="btn btn-sm w-100 mb-3" style="background: rgba(255,255,255,.1); color:#fff; border:1px solid rgba(255,255,255,.25); font-weight:600;">
+          <span id="themeToggleLabel">Modo oscuro</span>
+        </button>
         <a href="{% url 'inicio' %}" class="panel-footer-link">&larr; Volver al sitio</a>
         <div class="panel-user">
           <span class="panel-user-name">{{ usuario_nombre }}</span>
@@ -98,5 +122,25 @@
 {% endif %}
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+(function(){
+  var root = document.documentElement;
+  var btn = document.getElementById('themeToggleBtn');
+  var label = document.getElementById('themeToggleLabel');
+  function syncLabel(){
+    if (label) label.textContent = root.getAttribute('data-theme') === 'dark' ? 'Modo claro' : 'Modo oscuro';
+  }
+  syncLabel();
+  if (btn) {
+    btn.addEventListener('click', function(){
+      var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      if (next === 'dark') { root.setAttribute('data-theme', 'dark'); }
+      else { root.removeAttribute('data-theme'); }
+      try { localStorage.setItem('panelTheme', next); } catch(e) {}
+      syncLabel();
+    });
+  }
+})();
+</script>
 </body>
 </html>
