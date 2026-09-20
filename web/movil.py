@@ -27,10 +27,12 @@ from .alumnos import (
     eventos_hoy_de_alumno,
     eventos_recientes_alumnos,
     hijos_con_eventos_de_hoy,
+    justificar_falta_alumno,
     marcar_evento_alumno,
     serie_asistencias_ultimos_7_dias,
 )
 from .auth import autenticar
+from .ml_asistencia import riesgo_inasistencia_alumnos
 from .mongo import get_collection
 from .timbre import (
     eventos_timbre_hoy_total,
@@ -182,7 +184,8 @@ def api_movil_alumnos(request):
 @requiere_personal_movil
 def api_movil_marcar_evento_alumno(request, alumno_id):
     """El personal marca 'entrada' o 'salida' de un alumno específico
-    desde el celular. Body: {"tipo": "entrada"} o {"tipo": "salida"}."""
+    desde el celular. Body: {"tipo": "entrada", "tardanza": false} o
+    {"tipo": "salida"}. "tardanza" es opcional y solo aplica a "entrada"."""
     try:
         datos = json.loads(request.body or "{}")
     except json.JSONDecodeError:
@@ -190,10 +193,36 @@ def api_movil_marcar_evento_alumno(request, alumno_id):
     tipo = (datos.get("tipo") or "").strip()
     if tipo not in TIPOS_VALIDOS:
         return JsonResponse({"error": "tipo inválido, debe ser 'entrada' o 'salida'"}, status=400)
+    tardanza = bool(datos.get("tardanza", False))
     try:
-        marcar_evento_alumno(alumno_id, tipo, marcado_por_id=request.usuario_movil["_id"])
+        marcar_evento_alumno(alumno_id, tipo, marcado_por_id=request.usuario_movil["_id"], tardanza=tardanza)
     except Exception:
         return JsonResponse({"error": "no se pudo marcar el evento"}, status=400)
+    return JsonResponse({"ok": True})
+
+
+@csrf_exempt
+@require_http_methods(["POST"])
+@requiere_token_movil
+@requiere_personal_movil
+def api_movil_justificar_falta_alumno(request, alumno_id):
+    """El personal marca que la falta de un alumno en una fecha fue
+    justificada (con permiso), para que el modelo de riesgo no la cuente.
+    Body: {"fecha": "YYYY-MM-DD", "motivo": "..."}."""
+    try:
+        datos = json.loads(request.body or "{}")
+    except json.JSONDecodeError:
+        return JsonResponse({"error": "JSON inválido"}, status=400)
+    fecha_str = (datos.get("fecha") or "").strip()
+    try:
+        fecha_local = datetime.strptime(fecha_str, "%Y-%m-%d").date()
+    except ValueError:
+        return JsonResponse({"error": "fecha inválida, formato esperado YYYY-MM-DD"}, status=400)
+    motivo = datos.get("motivo", "")
+    try:
+        justificar_falta_alumno(alumno_id, fecha_local, motivo=motivo, marcado_por_id=request.usuario_movil["_id"])
+    except Exception:
+        return JsonResponse({"error": "no se pudo justificar la falta"}, status=400)
     return JsonResponse({"ok": True})
 def resumen_dashboard():
     """Resumen completo para la pantalla de 'Graficos y estadisticas':
@@ -220,6 +249,7 @@ def resumen_dashboard():
         "serie_asistencias": serie_asistencias,
         "serie_timbre": serie_timbre,
         "registros": registros,
+        "riesgo_alumnos": riesgo_inasistencia_alumnos(),
     }
 
 

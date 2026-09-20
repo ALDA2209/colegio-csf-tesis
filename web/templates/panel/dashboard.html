@@ -111,6 +111,41 @@
   }
 
   .dash-header-actions .btn { font-size: .8rem; }
+
+  .risk-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .risk-alumno { font-weight: 600; }
+  .risk-detalle {
+    font-size: .78rem;
+    color: #6c757d;
+    white-space: nowrap;
+    margin-left: auto;
+  }
+  [data-theme="dark"] .risk-detalle { color: rgba(238,241,250,.6); }
+  .risk-badge {
+    font-size: .68rem;
+    font-weight: 700;
+    padding: .3rem .6rem;
+    border-radius: 20px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .risk-badge-alto { background: #f8d7da; color: #842029; }
+  .risk-badge-medio { background: #fff3cd; color: #7a5a00; }
+  .risk-badge-bajo { background: #d1e7dd; color: #0f5132; }
+  [data-theme="dark"] .risk-badge-alto { background: rgba(220,53,69,.22); color: #ff8a94; }
+  [data-theme="dark"] .risk-badge-medio { background: rgba(255,193,7,.2); color: #ffd45e; }
+  [data-theme="dark"] .risk-badge-bajo { background: rgba(25,135,84,.22); color: #6fd39a; }
+
+  .risk-nota {
+    font-size: .75rem;
+    color: #6c757d;
+    margin-top: .5rem;
+  }
+  [data-theme="dark"] .risk-nota { color: rgba(238,241,250,.6); }
 </style>
 {% endblock %}
 {% block content %}
@@ -166,6 +201,14 @@
   <ul class="list-group list-group-flush" id="dashFeedList">
     <li class="list-group-item text-muted text-center">Cargando...</li>
   </ul>
+</div>
+
+<div class="card card-metric p-3 mt-3">
+  <div class="dash-chart-title">Riesgo de inasistencia &mdash; Machine Learning</div>
+  <ul class="list-group list-group-flush" id="dashRiesgoList" role="img" aria-label="Alumnos ordenados por riesgo de inasistencia calculado por un modelo de Machine Learning">
+    <li class="list-group-item text-muted text-center">Cargando...</li>
+  </ul>
+  <div class="risk-nota" id="dashRiesgoNota"></div>
 </div>
 
 {{ datos_iniciales|json_script:"dashboard-data-inicial" }}
@@ -264,6 +307,50 @@
     });
   }
 
+  function pintarRiesgo(lista) {
+    var cont = document.getElementById('dashRiesgoList');
+    var nota = document.getElementById('dashRiesgoNota');
+    if (!cont) return;
+    cont.innerHTML = '';
+
+    if (!lista || lista.length === 0) {
+      var vacio = document.createElement('li');
+      vacio.className = 'list-group-item text-muted text-center';
+      vacio.textContent = 'Aún no hay suficientes alumnos aprobados para calcular el riesgo (se necesitan al menos 4).';
+      cont.appendChild(vacio);
+      if (nota) nota.textContent = '';
+      return;
+    }
+
+    var clasePorRiesgo = { Alto: 'risk-badge-alto', Medio: 'risk-badge-medio', Bajo: 'risk-badge-bajo' };
+
+    lista.forEach(function (r) {
+      var item = document.createElement('li');
+      item.className = 'list-group-item risk-item';
+
+      var badge = document.createElement('span');
+      badge.className = 'risk-badge ' + (clasePorRiesgo[r.riesgo] || 'risk-badge-medio');
+      badge.textContent = r.riesgo;
+
+      var nombre = document.createElement('span');
+      nombre.className = 'risk-alumno';
+      nombre.textContent = r.alumno;
+
+      var detalle = document.createElement('span');
+      detalle.className = 'risk-detalle';
+      detalle.textContent = r.tasa_asistencia + '% asistencia · racha ' + r.racha_faltas;
+
+      item.appendChild(badge);
+      item.appendChild(nombre);
+      item.appendChild(detalle);
+      cont.appendChild(item);
+    });
+
+    if (nota) {
+      nota.textContent = 'Calculado con un modelo de Machine Learning (Random Forest) entrenado con el historial de asistencia de cada alumno.';
+    }
+  }
+
   function renderDashboard(datos) {
     var elTotal = document.getElementById('dashTotalAlumnos');
     var elAsist = document.getElementById('dashAsistenciasHoy');
@@ -277,6 +364,8 @@
 
     ultimosRegistros = datos.registros || [];
     pintarFeed();
+
+    pintarRiesgo(datos.riesgo_alumnos);
   }
 
   function actualizarDesdeServidor() {

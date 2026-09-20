@@ -121,7 +121,7 @@ def eliminar_alumno(alumno_id):
     _coleccion_eventos().delete_many({"alumno_id": oid})
     resultado = _coleccion_alumnos().delete_one({"_id": oid})
     return resultado.deleted_count > 0
-def marcar_evento_alumno(alumno_id, tipo, marcado_por_id=None):
+def marcar_evento_alumno(alumno_id, tipo, marcado_por_id=None, tardanza=False):
     if tipo not in TIPOS_VALIDOS:
         raise ValueError(f"tipo inválido, debe ser uno de {sorted(TIPOS_VALIDOS)}")
     evento = {
@@ -130,9 +130,32 @@ def marcar_evento_alumno(alumno_id, tipo, marcado_por_id=None):
         "timestamp": datetime.now(timezone.utc),
         "marcado_por": ObjectId(marcado_por_id) if marcado_por_id else None,
     }
+    if tipo == "entrada":
+        evento["tardanza"] = bool(tardanza)
     _coleccion_eventos().insert_one(evento)
     _notificar_evento_alumno(alumno_id, tipo)
     return evento
+
+
+def _coleccion_faltas_justificadas():
+    return get_collection("faltas_justificadas")
+
+
+def justificar_falta_alumno(alumno_id, fecha_local, motivo="", marcado_por_id=None):
+    """Registra que la falta de un alumno en una fecha especifica esta
+    justificada (con permiso) -- el modelo de riesgo de inasistencia no
+    cuenta esa fecha como falta, es como si no existiera para el calculo.
+    `fecha_local` es un date() en hora de Peru."""
+    momento_local = datetime.combine(fecha_local, datetime.min.time(), tzinfo=_ZONA_PERU)
+    documento = {
+        "alumno_id": ObjectId(alumno_id),
+        "fecha": momento_local.astimezone(timezone.utc),
+        "motivo": (motivo or "").strip(),
+        "marcado_por": ObjectId(marcado_por_id) if marcado_por_id else None,
+        "creado": datetime.now(timezone.utc),
+    }
+    _coleccion_faltas_justificadas().insert_one(documento)
+    return documento
 def _notificar_evento_alumno(alumno_id, tipo):
     """Le avisa al padre/madre del alumno, por push, que se marco una
     entrada o salida. Si algo falla (padre sin token, Firebase caido,
