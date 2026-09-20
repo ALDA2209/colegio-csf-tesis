@@ -1,3 +1,4 @@
+import re
 from datetime import datetime, timezone
 
 from bson import ObjectId
@@ -39,8 +40,34 @@ def listar_solicitudes(solo_pendientes=False):
     return list(_coleccion().find(filtro).sort("fecha_creacion", -1))
 
 
-def marcar_atendida(solicitud_id, atendida=True):
+def marcar_atendida(solicitud_id, atendida=True, respuesta="", fecha_visita=None):
+    """Marca la solicitud como atendida. Opcionalmente guarda la respuesta
+    que el personal le dio y una fecha de visita propuesta (string
+    'YYYY-MM-DD'), para poder notificarle despues."""
+    cambios = {"atendida": atendida}
+    if respuesta:
+        cambios["respuesta"] = respuesta
+    if fecha_visita:
+        cambios["fecha_visita"] = fecha_visita
     _coleccion().update_one(
         {"_id": ObjectId(solicitud_id)},
-        {"$set": {"atendida": atendida}},
+        {"$set": cambios},
     )
+
+
+def obtener_solicitud(solicitud_id):
+    """Devuelve una solicitud por su id, o None si no existe."""
+    return _coleccion().find_one({"_id": ObjectId(solicitud_id)})
+
+
+def buscar_usuario_familia_por_correo(email):
+    """Busca una cuenta de rol 'familia' cuyo correo coincida (sin
+    distinguir mayusculas/minusculas) -- para saber si se le puede mandar
+    una notificacion push ademas del correo. Devuelve None si no existe
+    ninguna cuenta con ese correo."""
+    if not email:
+        return None
+    return get_collection("usuarios").find_one({
+        "email": {"$regex": "^" + re.escape(email) + "$", "$options": "i"},
+        "rol": "familia",
+    })

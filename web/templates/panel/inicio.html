@@ -150,10 +150,15 @@
           </td>
           <td>
             {% if not s.atendida %}
-            <form method="post" action="{% url 'panel_marcar_atendida' s.id %}">
+            <form method="post" action="{% url 'panel_marcar_atendida' s.id %}" class="d-flex flex-column gap-1" style="min-width:200px;">
               {% csrf_token %}
-              <button class="btn btn-sm btn-outline-success">Marcar atendida</button>
+              <input type="text" name="respuesta" class="form-control form-control-sm" placeholder="Respuesta (opcional)">
+              <input type="date" name="fecha_visita" class="form-control form-control-sm">
+              <button class="btn btn-sm btn-outline-success">Marcar atendida y notificar</button>
             </form>
+            {% else %}
+              {% if s.respuesta %}<small class="text-muted d-block">{{ s.respuesta }}</small>{% endif %}
+              {% if s.fecha_visita %}<small class="text-muted d-block">Visita: {{ s.fecha_visita }}</small>{% endif %}
             {% endif %}
           </td>
         </tr>

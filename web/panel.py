@@ -17,7 +17,14 @@ from .auth import (
 )
 from .correo import enviar_correo
 from .movil import resumen_dashboard
-from .solicitudes import ASUNTO_LABELS, listar_solicitudes, marcar_atendida
+from .notificaciones import enviar_push_a_usuario
+from .solicitudes import (
+    ASUNTO_LABELS,
+    buscar_usuario_familia_por_correo,
+    listar_solicitudes,
+    marcar_atendida,
+    obtener_solicitud,
+)
 from .timbre import (
     TIPO_LABELS,
     TIPOS_VALIDOS,
@@ -135,7 +142,31 @@ def panel_inicio(request):
 @requiere_login
 def panel_marcar_atendida(request, solicitud_id):
     if request.method == "POST":
-        marcar_atendida(solicitud_id, atendida=True)
+        respuesta = request.POST.get("respuesta", "").strip()
+        fecha_visita = request.POST.get("fecha_visita", "").strip()
+        solicitud = obtener_solicitud(solicitud_id)
+
+        marcar_atendida(solicitud_id, atendida=True, respuesta=respuesta, fecha_visita=fecha_visita)
+
+        if solicitud and solicitud.get("email"):
+            cuerpo = respuesta or "Tu solicitud fue atendida por la institucion."
+            if fecha_visita:
+                cuerpo += "\n\nFecha propuesta: " + fecha_visita
+
+            usuario_familia = buscar_usuario_familia_por_correo(solicitud["email"])
+            if usuario_familia:
+                enviar_push_a_usuario(
+                    usuario_familia["_id"],
+                    "Respuesta a tu solicitud",
+                    cuerpo,
+                )
+
+            enviar_correo(
+                solicitud["email"],
+                "Respuesta a tu solicitud - IEI Cuna Jardin Carlos Showing Ferrari",
+                cuerpo,
+            )
+        messages.success(request, "Solicitud marcada como atendida. Se notifico a la persona.")
     return redirect("panel_inicio")
 
 
