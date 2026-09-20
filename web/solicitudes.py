@@ -12,6 +12,14 @@ ASUNTO_CHOICES = [
 ]
 ASUNTO_LABELS = dict(ASUNTO_CHOICES)
 
+RESPUESTA_CHOICES = [
+    ("aprobada", "Solicitud aprobada, le esperamos en la fecha indicada"),
+    ("sin_cupo", "Por el momento no tenemos disponibilidad, nos pondremos en contacto en cuanto haya un cupo"),
+    ("mas_info", "Hemos recibido su mensaje, un miembro de nuestro equipo se pondra en contacto para brindarle mas informacion"),
+    ("recibido", "Hemos recibido su solicitud, gracias por contactarnos"),
+]
+RESPUESTA_TEXTOS = dict(RESPUESTA_CHOICES)
+
 
 def _coleccion():
     return get_collection("solicitudes")

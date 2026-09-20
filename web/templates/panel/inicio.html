@@ -105,8 +105,13 @@
               {% csrf_token %}
               <button class="btn btn-sm btn-outline-success">Aprobar</button>
             </form>
-            <form method="post" action="{% url 'panel_rechazar_registro' p.id %}">
+            <form method="post" action="{% url 'panel_rechazar_registro' p.id %}" class="d-flex gap-1 align-items-center">
               {% csrf_token %}
+              <select name="motivo_clave" class="form-select form-select-sm" style="width:auto; max-width:220px;">
+                {% for clave, texto in motivo_rechazo_choices %}
+                <option value="{{ clave }}">{{ texto|truncatechars:30 }}</option>
+                {% endfor %}
+              </select>
               <button class="btn btn-sm btn-outline-danger">Rechazar</button>
             </form>
           </td>
@@ -150,9 +155,13 @@
           </td>
           <td>
             {% if not s.atendida %}
-            <form method="post" action="{% url 'panel_marcar_atendida' s.id %}" class="d-flex flex-column gap-1" style="min-width:200px;">
+            <form method="post" action="{% url 'panel_marcar_atendida' s.id %}" class="d-flex flex-column gap-1" style="min-width:220px;">
               {% csrf_token %}
-              <input type="text" name="respuesta" class="form-control form-control-sm" placeholder="Respuesta (opcional)">
+              <select name="respuesta_clave" class="form-select form-select-sm">
+                {% for clave, texto in respuesta_choices %}
+                <option value="{{ clave }}">{{ texto }}</option>
+                {% endfor %}
+              </select>
               <input type="date" name="fecha_visita" class="form-control form-control-sm">
               <button class="btn btn-sm btn-outline-success">Marcar atendida y notificar</button>
             </form>

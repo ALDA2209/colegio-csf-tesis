@@ -20,6 +20,8 @@ from .movil import resumen_dashboard
 from .notificaciones import enviar_push_a_usuario
 from .solicitudes import (
     ASUNTO_LABELS,
+    RESPUESTA_CHOICES,
+    RESPUESTA_TEXTOS,
     buscar_usuario_familia_por_correo,
     listar_solicitudes,
     marcar_atendida,
@@ -135,6 +137,8 @@ def panel_inicio(request):
         "total": len(solicitudes),
         "pendientes_registro": pendientes_registro,
         "eventos_hoy": obtener_eventos_hoy(),
+        "respuesta_choices": RESPUESTA_CHOICES,
+        "motivo_rechazo_choices": MOTIVO_RECHAZO_CHOICES,
     }
     return render(request, "panel/inicio.html", contexto)
 
@@ -142,7 +146,8 @@ def panel_inicio(request):
 @requiere_login
 def panel_marcar_atendida(request, solicitud_id):
     if request.method == "POST":
-        respuesta = request.POST.get("respuesta", "").strip()
+        respuesta_clave = request.POST.get("respuesta_clave", "").strip()
+        respuesta = RESPUESTA_TEXTOS.get(respuesta_clave, "")
         fecha_visita = request.POST.get("fecha_visita", "").strip()
         solicitud = obtener_solicitud(solicitud_id)
 
@@ -220,9 +225,20 @@ def panel_aprobar_registro(request, usuario_id):
     return redirect("panel_inicio")
 
 
+MOTIVO_RECHAZO_CHOICES = [
+    ("cupos_llenos", "No hay cupos disponibles para esta edad por el momento"),
+    ("documentacion", "La documentacion enviada esta incompleta o no es valida"),
+    ("edad", "La edad del nino/a no corresponde a los programas que ofrecemos"),
+    ("otro", "Tu registro no pudo ser aprobado con los datos enviados"),
+]
+MOTIVO_RECHAZO_TEXTOS = dict(MOTIVO_RECHAZO_CHOICES)
+
+
 @requiere_login
 def panel_rechazar_registro(request, usuario_id):
     if request.method == "POST":
+        motivo_clave = request.POST.get("motivo_clave", "").strip()
+        motivo_texto = MOTIVO_RECHAZO_TEXTOS.get(motivo_clave, MOTIVO_RECHAZO_TEXTOS["otro"])
         usuario = rechazar_registro(usuario_id)
         if usuario:
             nombres_hijos, hijos_pendientes = _hijos_pendientes_texto(usuario)
@@ -232,7 +248,7 @@ def panel_rechazar_registro(request, usuario_id):
             if usuario.get("email"):
                 cuerpo = (
                     "Hola " + usuario.get("nombre", "") + ",\n\nLamentamos informarte que tu "
-                    "registro en el sistema no pudo ser aprobado con los datos que enviaste"
+                    "registro en el sistema no pudo ser aprobado: " + motivo_texto
                 )
                 if nombres_hijos:
                     cuerpo += " (incluyendo el de " + ", ".join(nombres_hijos) + ")"
