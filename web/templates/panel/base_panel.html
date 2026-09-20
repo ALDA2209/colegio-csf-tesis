@@ -114,7 +114,7 @@
       <nav class="panel-nav-links">
         <a href="{% url 'panel_inicio' %}" class="panel-link {% if request.resolver_match.url_name == 'panel_inicio' %}active{% endif %}">Inicio</a>
         {% if usuario_rol == 'familia' %}
-          <a href="{% url 'panel_mis_hijos' %}" class="panel-link {% if request.resolver_match.url_name == 'panel_mis_hijos' %}active{% endif %}">Mis hijos</a>
+          <a href="{% url 'panel_mis_hijos' %}" class="panel-link {% if request.resolver_match.url_name == 'panel_mis_hijos' %}active{% endif %}">Información familiar</a>
         {% else %}
           <a href="{% url 'panel_alumnos' %}" class="panel-link {% if request.resolver_match.url_name == 'panel_alumnos' %}active{% endif %}">Alumnos</a>
         {% endif %}
