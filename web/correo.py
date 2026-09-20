@@ -6,17 +6,19 @@ para las notificaciones del registro público (/registro/): aviso al
 personal de que su inscripción está en proceso, aviso al administrador
 de que hay un registro nuevo por aprobar, y aviso de aprobación.
 
-Nota: BREVO_API_KEY está vacío en .env por ahora, así que estos correos
-no se van a enviar de verdad hasta que se configure una clave real; el
-resto del flujo (cuenta creada / pendiente / aprobada en Mongo) funciona
-igual sin eso.
+Nota: el remitente es una cuenta de SENATI (1176049@senati.pe) y no un
+Gmail, porque Gmail rechaza (hard bounce) los correos que dicen venir de
+un @gmail.com pero en realidad salen de un servidor externo como Brevo.
+Las respuestas de los destinatarios siguen llegando a pasivi22@gmail.com
+via el header Reply-To.
 """
 
 import os
 
 import requests
 
-REMITENTE = {"name": "Colegio CSF", "email": "pasivi22@gmail.com"}
+REMITENTE = {"name": "Colegio CSF", "email": "1176049@senati.pe"}
+RESPONDER_A = "pasivi22@gmail.com"
 CORREO_ADMIN = "pasivi22@gmail.com"
 
 
@@ -31,6 +33,7 @@ def enviar_correo(destinatario, asunto, cuerpo):
     data = {
         "sender": REMITENTE,
         "to": [{"email": destinatario}],
+        "replyTo": {"email": RESPONDER_A},
         "subject": asunto,
         "textContent": cuerpo,
     }
