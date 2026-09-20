@@ -103,6 +103,7 @@ def _usuario_publico(usuario):
         "nombre": usuario.get("nombre"),
         "email": usuario.get("email", ""),
         "rol": usuario.get("rol"),
+        "es_director": bool(usuario.get("es_director", False)),
     }
 def _alumno_con_eventos_publico(alumno):
     return {
@@ -152,6 +153,36 @@ def api_movil_logout(request):
     if token:
         revocar_token(token)
     return JsonResponse({"ok": True})
+import os as _os_codigo_director
+
+
+@csrf_exempt
+@require_http_methods(["POST"])
+@requiere_token_movil
+def api_movil_verificar_codigo_director(request):
+    """Verifica el codigo secreto de director/a. Si coincide, marca la
+    cuenta del usuario autenticado como es_director=True de forma
+    permanente (queda guardado en Mongo, no solo en esa sesion)."""
+    try:
+        datos = json.loads(request.body or "{}")
+    except json.JSONDecodeError:
+        return JsonResponse({"error": "cuerpo invalido"}, status=400)
+
+    codigo_ingresado = (datos.get("codigo") or "").strip()
+    codigo_real = _os_codigo_director.environ.get("CODIGO_DIRECTOR", "")
+
+    if not codigo_real or codigo_ingresado != codigo_real:
+        return JsonResponse({"error": "codigo incorrecto"}, status=400)
+
+    usuario_id = request.usuario_movil["_id"]
+    _coleccion_usuarios().update_one(
+        {"_id": usuario_id},
+        {"$set": {"es_director": True}},
+    )
+    usuario_actualizado = _coleccion_usuarios().find_one({"_id": usuario_id})
+    return JsonResponse({"ok": True, "usuario": _usuario_publico(usuario_actualizado)})
+
+
 @require_http_methods(["GET"])
 @requiere_token_movil
 def api_movil_perfil(request):
