@@ -171,6 +171,10 @@ def api_movil_verificar_codigo_director(request):
     codigo_ingresado = (datos.get("codigo") or "").strip()
     codigo_real = _os_codigo_director.environ.get("CODIGO_DIRECTOR", "")
 
+    print("DEBUG CODIGO_DIRECTOR - ingresado:", repr(codigo_ingresado),
+          "| variable en Render:", repr(codigo_real),
+          "| longitud variable:", len(codigo_real))
+
     if not codigo_real or codigo_ingresado != codigo_real:
         return JsonResponse({"error": "codigo incorrecto"}, status=400)
 
