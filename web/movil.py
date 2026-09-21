@@ -661,6 +661,80 @@ def api_movil_atender_solicitud(request, solicitud_id):
     return JsonResponse({"ok": True})
 
 
+@require_http_methods(["GET"])
+@requiere_token_movil
+@requiere_director_movil
+def api_movil_registro_ml(request):
+    """Lista de alumnos aprobados junto a su estado de asistencia (para
+    el modelo de ML) en una fecha dada (por defecto, hoy). No tiene nada
+    que ver con el marcado individual de asistencia que avisa a los
+    padres -- este es un registro aparte, dedicado solo al modelo."""
+    from .registro_ml import ESTADOS_LABELS, fecha_hoy_peru, listar_registro_fecha
+
+    fecha_str = request.GET.get("fecha")
+    if fecha_str:
+        try:
+            fecha = datetime.strptime(fecha_str, "%Y-%m-%d").date()
+        except ValueError:
+            return JsonResponse({"error": "fecha inválida, use YYYY-MM-DD"}, status=400)
+    else:
+        fecha = fecha_hoy_peru()
+
+    alumnos = alumnos_aprobados()
+    alumnos_ids = [a["_id"] for a in alumnos]
+    registros = listar_registro_fecha(fecha, alumnos_ids)
+
+    resultado = []
+    for a in alumnos:
+        reg = registros.get(a["_id"])
+        resultado.append({
+            "alumno_id": str(a["_id"]),
+            "nombre": f"{a.get(\'nombre\', \'\')} {a.get(\'apellidos\', \'\')}".strip(),
+            "estado": reg["estado"] if reg else None,
+        })
+    return JsonResponse({
+        "fecha": fecha.isoformat(),
+        "alumnos": resultado,
+        "estados_disponibles": ESTADOS_LABELS,
+    })
+
+
+@csrf_exempt
+@require_http_methods(["POST"])
+@requiere_token_movil
+@requiere_director_movil
+def api_movil_marcar_registro_ml(request):
+    """Marca (o corrige) el estado de asistencia de un alumno en una
+    fecha, dentro del registro dedicado al modelo de ML."""
+    from .registro_ml import ESTADOS_VALIDOS, fecha_hoy_peru, marcar_estado_alumno
+
+    try:
+        datos = json.loads(request.body or "{}")
+    except json.JSONDecodeError:
+        return JsonResponse({"error": "JSON inválido"}, status=400)
+
+    alumno_id = (datos.get("alumno_id") or "").strip()
+    estado = (datos.get("estado") or "").strip()
+    fecha_str = (datos.get("fecha") or "").strip()
+    motivo = datos.get("motivo")
+
+    if not alumno_id or estado not in ESTADOS_VALIDOS:
+        return JsonResponse({"error": "alumno_id y un estado válido son requeridos"}, status=400)
+
+    if fecha_str:
+        try:
+            fecha = datetime.strptime(fecha_str, "%Y-%m-%d").date()
+        except ValueError:
+            return JsonResponse({"error": "fecha inválida, use YYYY-MM-DD"}, status=400)
+    else:
+        fecha = fecha_hoy_peru()
+
+    marcar_estado_alumno(
+        alumno_id, fecha, estado, motivo=motivo, marcado_por_id=request.usuario_movil["_id"],
+    )
+    return JsonResponse({"ok": True})
+
+
 def resumen_dashboard():
     """Resumen completo para la pantalla de 'Graficos y estadisticas':
     totales de hoy, la serie de los ultimos 7 dias (para las dos graficas

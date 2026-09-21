@@ -1,35 +1,38 @@
 """
 Modelo de Machine Learning para estimar el riesgo de inasistencia de cada
-alumno, a partir de su propio historial de entradas registrado en Mongo.
+alumno.
+
+Se alimenta de un registro manual y dedicado (registro_ml.py), donde el
+director marca dia a dia el estado real de cada alumno: asistio,
+no_asistio, tardanza o justifico. Esto separa por completo la fuente de
+datos del modelo de la fuente de datos operativa (el marcado individual
+con aviso push a los padres), que sigue funcionando igual pero ya no
+alimenta al modelo.
 
 Enfoque: se calculan caracteristicas de comportamiento por alumno sobre
 una ventana de los ultimos VENTANA_DIAS dias habiles (tasa de asistencia,
 racha de faltas reciente, tasa de tardanzas, tendencia), se les asigna una
-etiqueta inicial de riesgo con reglas simples -- supervision debil, tipica
-en sistemas de alerta temprana cuando todavia no existe un historial real
-de "abandono" con el que entrenar -- y se entrena un RandomForestClassifier
-de scikit-learn sobre esas caracteristicas. El modelo se reentrena en cada
-llamada (el dataset es chico, entrena en milisegundos), asi que siempre
-refleja los datos mas recientes sin necesitar guardarlo en disco.
+etiqueta inicial de riesgo con reglas simples -- supervision debil,
+tipica en sistemas de alerta temprana cuando todavia no existe un
+historial real de "abandono" con el que entrenar -- y se entrena un
+RandomForestClassifier de scikit-learn sobre esas caracteristicas. El
+modelo se reentrena en cada llamada (el dataset es chico, entrena en
+milisegundos), asi que siempre refleja los datos mas recientes sin
+necesitar guardarlo en disco. Los alumnos sin ningun dia marcado todavia
+en el registro se excluyen del resultado (no hay nada que evaluar).
 """
 from datetime import datetime, timedelta, timezone
 
 from .alumnos import alumnos_aprobados
-from .mongo import get_collection
+from .registro_ml import obtener_registros_ventana
 
 _ZONA_PERU = timezone(timedelta(hours=-5))
 
 VENTANA_DIAS = 30
-HORA_ENTRADA_ESPERADA = (7, 45)
-TOLERANCIA_TARDANZA_MIN = 10
 MINIMO_ALUMNOS_PARA_MODELO = 4
 
 RIESGO_LABELS = {"bajo": "Bajo", "medio": "Medio", "alto": "Alto"}
 ORDEN_RIESGO = {"Alto": 0, "Medio": 1, "Bajo": 2}
-
-
-def _coleccion_eventos():
-    return get_collection("eventos_alumno")
 
 
 def _dias_habiles_ventana(dias=VENTANA_DIAS):
@@ -38,15 +41,12 @@ def _dias_habiles_ventana(dias=VENTANA_DIAS):
     hoy_local = datetime.now(_ZONA_PERU).replace(hour=0, minute=0, second=0, microsecond=0)
     return [
         hoy_local - timedelta(days=atras)
-        for atras in range(dias, -1, -1)  # incluye 0 = hoy
+        for atras in range(dias, -1, -1)
         if (hoy_local - timedelta(days=atras)).weekday() < 5
     ]
 
 
 def _etiquetar_riesgo(tasa_asistencia, racha_faltas, tasa_tardanza):
-    """Etiqueta inicial de riesgo por reglas simples -- sirve como
-    'supervision debil' para entrenar el clasificador cuando todavia no
-    existe una etiqueta real de abandono con la que entrenar."""
     if tasa_asistencia < 0.70 or racha_faltas >= 3:
         return "alto"
     if tasa_asistencia < 0.85 or tasa_tardanza > 0.30:
@@ -54,47 +54,45 @@ def _etiquetar_riesgo(tasa_asistencia, racha_faltas, tasa_tardanza):
     return "bajo"
 
 
-def _features_alumno(eventos, dias_habiles, fechas_justificadas=None):
-    fechas_justificadas = fechas_justificadas or set()
-    dias_habiles = [d for d in dias_habiles if d.date() not in fechas_justificadas]
+def _features_alumno(estados_por_fecha, dias_habiles):
+    """estados_por_fecha: dict {fecha (date): estado str}, solo con los
+    dias que el director ya marco manualmente en el registro dedicado al
+    ML. Los dias sin marcar se excluyen del calculo -- no se sabe que
+    paso, y no se debe asumir ni asistencia ni falta. Los dias marcados
+    como 'justifico' tambien se excluyen (no cuentan a favor ni en
+    contra)."""
+    dias_evaluables = [
+        d for d in dias_habiles
+        if d.date() in estados_por_fecha and estados_por_fecha[d.date()] != "justifico"
+    ]
+    total_dias = len(dias_evaluables)
+    if total_dias == 0:
+        return {
+            "tasa_asistencia": 0.0,
+            "racha_faltas": 0,
+            "tasa_tardanza": 0.0,
+            "tendencia": 0.0,
+            "dias_con_dato": 0,
+        }
 
-    fechas_entrada = {}
-    for ev in eventos:
-        if ev.get("tipo") != "entrada":
-            continue
-        ts = ev["timestamp"]
-        if ts.tzinfo is None:
-            ts = ts.replace(tzinfo=timezone.utc)
-        ts_local = ts.astimezone(_ZONA_PERU)
-        fechas_entrada[ts_local.date()] = (ts_local, ev.get("tardanza"))
+    dias_asistio = sum(1 for d in dias_evaluables if estados_por_fecha[d.date()] in ("asistio", "tardanza"))
+    dias_tardanza = sum(1 for d in dias_evaluables if estados_por_fecha[d.date()] == "tardanza")
 
-    total_dias = len(dias_habiles)
-    dias_asistio = sum(1 for d in dias_habiles if d.date() in fechas_entrada)
-    tasa_asistencia = (dias_asistio / total_dias) if total_dias else 0.0
-
-    hora_e, min_e = HORA_ENTRADA_ESPERADA
-    tardanzas = 0
-    for ts_local, tardanza_explicita in fechas_entrada.values():
-        if tardanza_explicita is not None:
-            if tardanza_explicita:
-                tardanzas += 1
-        else:
-            limite = ts_local.replace(hour=hora_e, minute=min_e) + timedelta(minutes=TOLERANCIA_TARDANZA_MIN)
-            if ts_local > limite:
-                tardanzas += 1
-    tasa_tardanza = (tardanzas / dias_asistio) if dias_asistio else 0.0
+    tasa_asistencia = dias_asistio / total_dias
+    tasa_tardanza = (dias_tardanza / dias_asistio) if dias_asistio else 0.0
 
     racha_faltas = 0
-    for d in reversed(dias_habiles):
-        if d.date() in fechas_entrada:
+    for d in reversed(dias_evaluables):
+        if estados_por_fecha[d.date()] == "no_asistio":
+            racha_faltas += 1
+        else:
             break
-        racha_faltas += 1
 
     mitad = max(total_dias // 2, 1)
-    primera_mitad = dias_habiles[:mitad]
-    segunda_mitad = dias_habiles[mitad:] or dias_habiles
-    tasa_primera = sum(1 for d in primera_mitad if d.date() in fechas_entrada) / len(primera_mitad)
-    tasa_segunda = sum(1 for d in segunda_mitad if d.date() in fechas_entrada) / len(segunda_mitad)
+    primera_mitad = dias_evaluables[:mitad]
+    segunda_mitad = dias_evaluables[mitad:] or dias_evaluables
+    tasa_primera = sum(1 for d in primera_mitad if estados_por_fecha[d.date()] in ("asistio", "tardanza")) / len(primera_mitad)
+    tasa_segunda = sum(1 for d in segunda_mitad if estados_por_fecha[d.date()] in ("asistio", "tardanza")) / len(segunda_mitad)
     tendencia = tasa_segunda - tasa_primera
 
     return {
@@ -102,18 +100,19 @@ def _features_alumno(eventos, dias_habiles, fechas_justificadas=None):
         "racha_faltas": racha_faltas,
         "tasa_tardanza": tasa_tardanza,
         "tendencia": tendencia,
+        "dias_con_dato": total_dias,
     }
 
 
 def riesgo_inasistencia_alumnos(limite=10):
     """Devuelve los alumnos aprobados con su nivel de riesgo de
     inasistencia (Bajo/Medio/Alto), calculado con un RandomForestClassifier
-    de scikit-learn entrenado al vuelo con el historial de asistencia de
-    todos ellos (los ultimos VENTANA_DIAS dias habiles), ordenados de mayor
-    a menor riesgo. Devuelve una lista vacia si hay muy pocos alumnos
-    aprobados todavia para entrenar algo confiable."""
+    entrenado al vuelo con el registro manual de asistencia
+    (registro_ml), ordenados de mayor a menor riesgo. Se excluyen los
+    alumnos sin ningun dia marcado todavia. Devuelve una lista vacia si
+    hay muy pocos alumnos evaluables para entrenar algo confiable."""
     alumnos = alumnos_aprobados()
-    if len(alumnos) < MINIMO_ALUMNOS_PARA_MODELO:
+    if not alumnos:
         return []
 
     dias_habiles = _dias_habiles_ventana()
@@ -121,56 +120,25 @@ def riesgo_inasistencia_alumnos(limite=10):
         return []
 
     alumnos_ids = [a["_id"] for a in alumnos]
-    desde_utc = dias_habiles[0].astimezone(timezone.utc)
-    eventos_por_alumno = {}
-    for ev in _coleccion_eventos().find({
-        "alumno_id": {"$in": alumnos_ids},
-        "timestamp": {"$gte": desde_utc},
-    }):
-        eventos_por_alumno.setdefault(ev["alumno_id"], []).append(ev)
-
-    faltas_justificadas_por_alumno = {}
-    for fj in get_collection("faltas_justificadas").find({
-        "alumno_id": {"$in": alumnos_ids},
-        "fecha": {"$gte": desde_utc},
-    }):
-        ts_fj = fj["fecha"]
-        if ts_fj.tzinfo is None:
-            ts_fj = ts_fj.replace(tzinfo=timezone.utc)
-        fecha_local_fj = ts_fj.astimezone(_ZONA_PERU).date()
-        faltas_justificadas_por_alumno.setdefault(fj["alumno_id"], set()).add(fecha_local_fj)
+    desde = dias_habiles[0].date()
+    registros_por_alumno = obtener_registros_ventana(alumnos_ids, desde)
 
     filas = []
     for alumno in alumnos:
-        # Un alumno recien registrado no tiene historial antes de su fecha
-        # de registro -- si se le midiera con la ventana completa de
-        # VENTANA_DIAS, saldria con asistencia casi en 0% solo por falta de
-        # antiguedad, no por faltar de verdad. Se recorta la ventana a los
-        # dias habiles desde que se registro.
-        dias_habiles_alumno = dias_habiles
-        fecha_registro = alumno.get("fecha_registro")
-        if fecha_registro:
-            if fecha_registro.tzinfo is None:
-                fecha_registro = fecha_registro.replace(tzinfo=timezone.utc)
-            fecha_registro_local = fecha_registro.astimezone(_ZONA_PERU).date()
-            dias_habiles_alumno = [d for d in dias_habiles if d.date() >= fecha_registro_local]
-        if not dias_habiles_alumno:
-            dias_habiles_alumno = dias_habiles[-1:]
-
-        feats = _features_alumno(
-            eventos_por_alumno.get(alumno["_id"], []),
-            dias_habiles_alumno,
-            fechas_justificadas=faltas_justificadas_por_alumno.get(alumno["_id"]),
-        )
+        estados_por_fecha = registros_por_alumno.get(alumno["_id"], {})
+        feats = _features_alumno(estados_por_fecha, dias_habiles)
+        if feats["dias_con_dato"] == 0:
+            continue
         etiqueta = _etiquetar_riesgo(feats["tasa_asistencia"], feats["racha_faltas"], feats["tasa_tardanza"])
         filas.append((alumno, feats, etiqueta))
+
+    if len(filas) < MINIMO_ALUMNOS_PARA_MODELO:
+        return []
 
     etiquetas_presentes = {f[2] for f in filas}
     resultado = []
 
     if len(etiquetas_presentes) < 2:
-        # Sin variedad de riesgo no hay nada que un clasificador pueda
-        # aprender de verdad todavia; se muestra la etiqueta por reglas.
         for alumno, feats, etiqueta in filas:
             resultado.append({
                 "alumno": f"{alumno.get('nombre', '')} {alumno.get('apellidos', '')}".strip(),
