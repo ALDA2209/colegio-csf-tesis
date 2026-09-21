@@ -706,6 +706,9 @@ def api_movil_registro_ml(request):
 def api_movil_marcar_registro_ml(request):
     """Marca (o corrige) el estado de asistencia de un alumno en una
     fecha, dentro del registro dedicado al modelo de ML."""
+    from bson import ObjectId
+    from bson.errors import InvalidId
+
     from .registro_ml import ESTADOS_VALIDOS, fecha_hoy_peru, marcar_estado_alumno
 
     try:
@@ -713,13 +716,18 @@ def api_movil_marcar_registro_ml(request):
     except json.JSONDecodeError:
         return JsonResponse({"error": "JSON inválido"}, status=400)
 
-    alumno_id = (datos.get("alumno_id") or "").strip()
+    alumno_id_str = (datos.get("alumno_id") or "").strip()
     estado = (datos.get("estado") or "").strip()
     fecha_str = (datos.get("fecha") or "").strip()
     motivo = datos.get("motivo")
 
-    if not alumno_id or estado not in ESTADOS_VALIDOS:
+    if not alumno_id_str or estado not in ESTADOS_VALIDOS:
         return JsonResponse({"error": "alumno_id y un estado válido son requeridos"}, status=400)
+
+    try:
+        alumno_id = ObjectId(alumno_id_str)
+    except (InvalidId, TypeError):
+        return JsonResponse({"error": "alumno_id inválido"}, status=400)
 
     if fecha_str:
         try:
