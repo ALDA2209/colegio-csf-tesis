@@ -94,6 +94,10 @@ def _on_disconnect(client, userdata, flags, reason_code, properties=None):
 
 
 def _loop_bridge():
+    # Pequeña espera antes de conectar: evita competir por memoria/CPU con
+    # el resto de imports pesados justo en el arranque en frio del proceso,
+    # que es cuando mas riesgo hay de que el worker se quede sin memoria.
+    time.sleep(8)
     print(f"[mqtt-debug] creando cliente MQTT...")
     client = mqtt.Client(
         callback_api_version=mqtt.CallbackAPIVersion.VERSION2,
@@ -101,6 +105,7 @@ def _loop_bridge():
     )
     client.username_pw_set(settings.MQTT_USER, settings.MQTT_PASSWORD)
     client.tls_set()
+    client._connect_timeout = 15  # evita que connect() se quede colgado indefinidamente
     client.on_connect = _on_connect
     client.on_disconnect = _on_disconnect
     client.on_message = _on_message

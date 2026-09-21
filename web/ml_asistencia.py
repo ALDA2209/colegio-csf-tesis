@@ -14,8 +14,6 @@ refleja los datos mas recientes sin necesitar guardarlo en disco.
 """
 from datetime import datetime, timedelta, timezone
 
-from sklearn.ensemble import RandomForestClassifier
-
 from .alumnos import alumnos_aprobados
 from .mongo import get_collection
 
@@ -183,6 +181,8 @@ def riesgo_inasistencia_alumnos(limite=10):
                 "racha_faltas": feats["racha_faltas"],
             })
     else:
+        from sklearn.ensemble import RandomForestClassifier
+
         X = [[f["tasa_asistencia"], f["racha_faltas"], f["tasa_tardanza"], f["tendencia"]] for _, f, _ in filas]
         y = [etiqueta for _, _, etiqueta in filas]
 
