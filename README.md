@@ -181,3 +181,159 @@ chatbots/agentes con LLM sin programar toda la logica a mano.
 - Pendiente de decidir: si el chatbot dentro de la app Android tambien se conecta a este
   mismo flujo de Flowise (llamando directo a su API o embebiendolo en un WebView), o si el
   chatbot queda solo disponible en el panel web.
+
+
+## Modelo de Machine Learning: prediccion de riesgo de inasistencia
+
+Esta seccion documenta, con fines de sustentacion de tesis, el funcionamiento
+tecnico del modelo de aprendizaje automatico implementado en
+`web/ml_asistencia.py`, cuyo objetivo es identificar tempranamente a los
+alumnos con riesgo de inasistencia (abandono escolar por ausentismo), a
+partir de su propio historial de asistencia registrado en MongoDB Atlas.
+
+### 1. Naturaleza del problema y justificacion del enfoque
+
+El sistema no cuenta con un historial confirmado de "abandono real" (una
+etiqueta verdadera que indique si un alumno efectivamente dejo de asistir
+de forma definitiva), ya que se trata de un sistema en produccion desde
+hace poco tiempo. Por esta razon, se adopta un enfoque de **supervision
+debil (weak supervision)**: se generan etiquetas iniciales de riesgo
+mediante reglas de negocio simples y verificables, y sobre esas etiquetas
+se entrena un clasificador supervisado capaz de generalizar relaciones
+entre variables que las reglas por si solas no capturan (por ejemplo,
+combinaciones de asistencia moderada con tendencia negativa).
+
+### 2. Fuente de datos y ventana de analisis
+
+El modelo trabaja exclusivamente con datos reales de produccion, sin
+datos sinteticos ni de prueba:
+
+- Coleccion `eventos_alumno` (eventos de tipo `entrada`, con marca de
+  tiempo y bandera opcional de tardanza).
+- Coleccion `faltas_justificadas` (fechas de falta con justificacion
+  registrada por el personal administrativo).
+
+La ventana de analisis considera los ultimos **30 dias habiles**
+(`VENTANA_DIAS = 30`), es decir, de lunes a viernes, calculados en huso
+horario de Peru (UTC-5). Los dias con falta justificada se excluyen por
+completo de la ventana: no se computan ni como asistencia ni como
+inasistencia, evitando que penalicen injustamente al alumno.
+
+### 3. Ingenieria de caracteristicas (feature engineering)
+
+Por cada alumno se calculan cuatro caracteristicas numericas, extraidas
+en `_features_alumno()`:
+
+| Caracteristica     | Definicion                                                                                   |
+|---------------------|-----------------------------------------------------------------------------------------------|
+| `tasa_asistencia`   | Proporcion de dias habiles (no justificados) en los que existe un evento de entrada.          |
+| `racha_faltas`      | Numero de dias habiles consecutivos, contados hacia atras desde hoy, sin evento de entrada.   |
+| `tasa_tardanza`     | Proporcion de los dias asistidos en los que la entrada se registro como tardanza.              |
+| `tendencia`         | Diferencia entre la tasa de asistencia de la segunda mitad y la primera mitad de la ventana.  |
+
+La tardanza se determina de dos formas, segun disponibilidad del dato: si
+el evento trae explicitamente el campo `tardanza`, se usa ese valor; en
+caso contrario, se calcula comparando la hora de entrada contra la hora
+esperada (`HORA_ENTRADA_ESPERADA = 07:45`) mas una tolerancia de
+`TOLERANCIA_TARDANZA_MIN = 10` minutos.
+
+### 4. Etiquetado inicial por reglas (weak supervision)
+
+La funcion `_etiquetar_riesgo()` asigna una etiqueta preliminar de
+riesgo (`bajo`, `medio`, `alto`) segun los siguientes umbrales:
+
+- **Alto**: tasa de asistencia menor a 70%, o racha de faltas consecutivas
+  mayor o igual a 3 dias.
+- **Medio**: tasa de asistencia menor a 85%, o tasa de tardanza mayor a
+  30%.
+- **Bajo**: en cualquier otro caso.
+
+Estas etiquetas no se muestran directamente al usuario final; su funcion
+es servir como conjunto de entrenamiento para el clasificador.
+
+### 5. Modelo de clasificacion
+
+Se utiliza un **RandomForestClassifier** de scikit-learn
+(`n_estimators=100`, `max_depth=4`, `random_state=42`), un metodo de
+ensamble que combina 100 arboles de decision entrenados sobre
+submuestras distintas de los datos, y cuya prediccion final surge de la
+votacion mayoritaria entre ellos. Se eligio Random Forest por su
+robustez frente a datasets pequeños y ruidosos, su resistencia al
+sobreajuste comparado con un arbol de decision individual, y porque
+provee probabilidades de clase interpretables (`predict_proba`), utiles
+para ordenar a los alumnos por severidad del riesgo.
+
+El modelo se entrena (`fit`) y se utiliza para inferencia
+(`predict_proba`) en la misma llamada a `riesgo_inasistencia_alumnos()`.
+No se persiste en disco: se trata de un **reentrenamiento en linea
+(online)**, ejecutado en cada consulta, lo que garantiza que las
+predicciones siempre reflejen el estado mas reciente de los datos, a
+costa de no conservar "memoria" entre ejecuciones. Este diseño es
+adecuado dado el tamaño reducido del dataset (decenas de alumnos), que
+permite entrenar en milisegundos sin impacto perceptible en el tiempo de
+respuesta.
+
+### 6. Condiciones de activacion y casos de respaldo
+
+- El modelo requiere un minimo de `MINIMO_ALUMNOS_PARA_MODELO = 4`
+  alumnos aprobados para ejecutarse; de lo contrario, devuelve una lista
+  vacia.
+- Si todos los alumnos evaluados comparten la misma etiqueta de riesgo
+  (no hay variedad de clases), no existe informacion suficiente para que
+  el clasificador aprenda una relacion real, y el sistema retorna
+  directamente la etiqueta calculada por reglas, en lugar de una
+  prediccion del Random Forest.
+
+### 7. Tratamiento de alumnos recien matriculados
+
+Para evitar que un alumno recien registrado sea evaluado con una ventana
+de 30 dias en la que gran parte del periodo es anterior a su ingreso
+(lo que generaria una tasa de asistencia artificialmente baja), la
+ventana de analisis se recorta individualmente a los dias habiles
+posteriores a su `fecha_registro`. Esto asegura que cada alumno se
+evalue unicamente con datos posteriores a su incorporacion real al
+sistema.
+
+**Limitacion identificada**: si bien se ajusta el punto de inicio de la
+ventana, actualmente no existe un minimo de dias registrados por alumno
+antes de generar una prediccion. Esto implica que un alumno evaluado en
+su primer dia, sin haber marcado entrada aun, puede recibir una etiqueta
+de riesgo "Alto" basada en una sola observacion, lo cual no es
+estadisticamente representativo. Se identifica como mejora futura
+incorporar un periodo minimo de observacion antes de incluir a un
+alumno en el calculo de riesgo.
+
+### 8. Consumo del modelo (arquitectura compartida web/movil)
+
+Las predicciones se exponen a traves de la funcion
+`resumen_dashboard()` (en `web/movil.py`), consumida por dos rutas
+distintas sin duplicar logica:
+
+- `GET /api/movil/estadisticas/resumen/` -- usada por la app Android.
+- La vista del Dashboard del panel web (`web/panel.py`, que importa y
+  reutiliza directamente `resumen_dashboard()`).
+
+Esto garantiza que el panel web y la aplicacion movil muestren siempre
+el mismo resultado, calculado por la misma instancia del modelo, en el
+mismo momento.
+
+### 9. Estado actual y trabajo futuro
+
+Actualmente, el resultado del modelo se presenta de forma pasiva
+(visual) en una tarjeta del Dashboard ("Riesgo de inasistencia (IA)"),
+tanto en la app como en el panel web. No existe todavia un mecanismo de
+notificacion proactiva: el riesgo debe ser consultado manualmente por el
+personal autorizado. Como trabajo futuro se contempla:
+
+- Persistir el ultimo nivel de riesgo conocido por alumno, para detectar
+  transiciones (por ejemplo, de "Medio" a "Alto") y notificar
+  automaticamente al director mediante el sistema de notificaciones push
+  ya existente (`enviar_push_a_usuario`), evitando notificaciones
+  repetidas para un mismo estado.
+- Incorporar un minimo de dias de historial por alumno antes de emitir
+  una prediccion individual, para reducir el ruido en alumnos recien
+  matriculados.
+- Evaluar el reemplazo del reentrenamiento en cada consulta por un
+  recalculo condicionado a la llegada de nuevos eventos de asistencia
+  (o una vez al dia), dado que la asistencia de un alumno no cambia mas
+  de una vez por jornada.
