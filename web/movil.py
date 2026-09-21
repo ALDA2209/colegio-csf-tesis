@@ -43,10 +43,12 @@ from .correo import enviar_correo
 from .ml_asistencia import riesgo_inasistencia_alumnos
 from .mongo import get_collection
 from .timbre import (
+    TIPOS_VALIDOS as TIPOS_VALIDOS_TIMBRE,
     eventos_timbre_hoy_total,
     eventos_timbre_recientes,
     obtener_horarios,
     obtener_eventos_hoy,
+    registrar_evento_manual,
     serie_timbre_ultimos_7_dias,
 )
 def _coleccion_tokens():
@@ -414,6 +416,37 @@ def api_movil_eliminar_evento_alumno(request, evento_id):
     if eliminar_evento_alumno(evento_id):
         return JsonResponse({"ok": True})
     return JsonResponse({"error": "no encontrado"}, status=404)
+
+
+@require_http_methods(["GET"])
+@requiere_token_movil
+@requiere_director_movil
+def api_movil_timbre_admin(request):
+    """Datos para la seccion restringida 'Timbre': horarios actuales y
+    los toques de hoy, para la pantalla del app donde el personal puede
+    tocar el timbre manualmente."""
+    return JsonResponse({
+        "horarios": obtener_horarios(),
+        "eventos_hoy": obtener_eventos_hoy(),
+    })
+
+
+@csrf_exempt
+@require_http_methods(["POST"])
+@requiere_token_movil
+@requiere_director_movil
+def api_movil_tocar_timbre(request):
+    """El personal toca el timbre manualmente desde el app -- reemplaza
+    el boton fisico del ESP32. Body: {"tipo": "entrada"|"recreo"|"salida"}."""
+    try:
+        datos = json.loads(request.body or "{}")
+    except json.JSONDecodeError:
+        return JsonResponse({"error": "JSON invalido"}, status=400)
+    tipo = (datos.get("tipo") or "").strip()
+    if tipo not in TIPOS_VALIDOS_TIMBRE:
+        return JsonResponse({"error": "tipo invalido"}, status=400)
+    registrar_evento_manual(tipo, origen=request.usuario_movil.get("nombre", "app"))
+    return JsonResponse({"ok": True})
 
 
 def resumen_dashboard():
