@@ -689,7 +689,7 @@ def api_movil_registro_ml(request):
         reg = registros.get(a["_id"])
         resultado.append({
             "alumno_id": str(a["_id"]),
-            "nombre": f"{a.get(\'nombre\', \'\')} {a.get(\'apellidos\', \'\')}".strip(),
+            "nombre": f"{a.get('nombre', '')} {a.get('apellidos', '')}".strip(),
             "estado": reg["estado"] if reg else None,
         })
     return JsonResponse({
