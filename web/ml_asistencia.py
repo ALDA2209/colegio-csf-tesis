@@ -73,10 +73,20 @@ def _features_alumno(estados_por_fecha, dias_habiles):
             "tasa_tardanza": 0.0,
             "tendencia": 0.0,
             "dias_con_dato": 0,
+            "dias_asistio": 0,
+            "dias_no_asistio": 0,
+            "dias_tardanza": 0,
+            "dias_justifico": 0,
         }
 
     dias_asistio = sum(1 for d in dias_evaluables if estados_por_fecha[d.date()] in ("asistio", "tardanza"))
     dias_tardanza = sum(1 for d in dias_evaluables if estados_por_fecha[d.date()] == "tardanza")
+    dias_asistio_normal = sum(1 for d in dias_evaluables if estados_por_fecha[d.date()] == "asistio")
+    dias_no_asistio = sum(1 for d in dias_evaluables if estados_por_fecha[d.date()] == "no_asistio")
+    dias_justifico = sum(
+        1 for d in dias_habiles
+        if d.date() in estados_por_fecha and estados_por_fecha[d.date()] == "justifico"
+    )
 
     tasa_asistencia = dias_asistio / total_dias
     tasa_tardanza = (dias_tardanza / dias_asistio) if dias_asistio else 0.0
@@ -101,6 +111,10 @@ def _features_alumno(estados_por_fecha, dias_habiles):
         "tasa_tardanza": tasa_tardanza,
         "tendencia": tendencia,
         "dias_con_dato": total_dias,
+        "dias_asistio": dias_asistio_normal,
+        "dias_no_asistio": dias_no_asistio,
+        "dias_tardanza": dias_tardanza,
+        "dias_justifico": dias_justifico,
     }
 
 
@@ -147,8 +161,12 @@ def riesgo_inasistencia_alumnos(limite=10):
                 "prob_alto": 1.0 if etiqueta == "alto" else 0.0,
                 "tasa_asistencia": round(feats["tasa_asistencia"] * 100, 1),
                 "racha_faltas": feats["racha_faltas"],
-            "tasa_tardanza": round(feats["tasa_tardanza"] * 100, 1),
+                "tasa_tardanza": round(feats["tasa_tardanza"] * 100, 1),
                 "dias_con_dato": feats["dias_con_dato"],
+                "dias_asistio": feats["dias_asistio"],
+                "dias_no_asistio": feats["dias_no_asistio"],
+                "dias_tardanza": feats["dias_tardanza"],
+                "dias_justifico": feats["dias_justifico"],
             })
     else:
         from sklearn.ensemble import RandomForestClassifier
@@ -172,8 +190,12 @@ def riesgo_inasistencia_alumnos(limite=10):
                 "prob_alto": round(prob_alto, 2),
                 "tasa_asistencia": round(feats["tasa_asistencia"] * 100, 1),
                 "racha_faltas": feats["racha_faltas"],
-            "tasa_tardanza": round(feats["tasa_tardanza"] * 100, 1),
+                "tasa_tardanza": round(feats["tasa_tardanza"] * 100, 1),
                 "dias_con_dato": feats["dias_con_dato"],
+                "dias_asistio": feats["dias_asistio"],
+                "dias_no_asistio": feats["dias_no_asistio"],
+                "dias_tardanza": feats["dias_tardanza"],
+                "dias_justifico": feats["dias_justifico"],
             })
 
     resultado.sort(key=lambda r: (ORDEN_RIESGO[r["riesgo"]], -r["prob_alto"]))
