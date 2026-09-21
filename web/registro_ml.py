@@ -37,11 +37,33 @@ def _fecha_a_str(fecha):
     return fecha.isoformat() if hasattr(fecha, "isoformat") else str(fecha)
 
 
+def _dia_habil_anterior(fecha):
+    """Retrocede un dia (saltandose sabado y domingo)."""
+    anterior = fecha - timedelta(days=1)
+    while anterior.weekday() >= 5:  # 5=sabado, 6=domingo
+        anterior -= timedelta(days=1)
+    return anterior
+
+
 def marcar_estado_alumno(alumno_id, fecha, estado, motivo=None, marcado_por_id=None):
     if estado not in ESTADOS_VALIDOS:
         raise ValueError("estado inválido")
-    fecha_str = _fecha_a_str(fecha)
-    _coleccion().update_one(
+
+    coleccion = _coleccion()
+    fecha_destino = fecha
+    fecha_str = _fecha_a_str(fecha_destino)
+
+    # Si ya existe un registro para este alumno en esa fecha, no se pisa:
+    # se retrocede al dia habil mas cercano que todavia este libre y se
+    # guarda ahi. Asi, marcar al mismo alumno varias veces en un mismo
+    # dia real va llenando dias distintos de historial (util para probar
+    # el modelo sin esperar dias reales) en vez de perder las marcas
+    # anteriores. Nunca sobreescribe un dato que ya existe.
+    while coleccion.find_one({"alumno_id": alumno_id, "fecha": fecha_str}) is not None:
+        fecha_destino = _dia_habil_anterior(fecha_destino)
+        fecha_str = _fecha_a_str(fecha_destino)
+
+    coleccion.update_one(
         {"alumno_id": alumno_id, "fecha": fecha_str},
         {
             "$set": {
