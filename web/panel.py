@@ -43,7 +43,9 @@ def panel_login(request):
     if request.method == "POST":
         username = request.POST.get("username", "").strip()
         password = request.POST.get("password", "")
-        usuario, motivo = autenticar(username, password)
+        resultado = autenticar(username, password)
+        usuario = resultado if isinstance(resultado, dict) else None
+        motivo = resultado if not isinstance(resultado, dict) else None
         if usuario:
             iniciar_sesion(request, usuario)
             return redirect("panel_inicio")
