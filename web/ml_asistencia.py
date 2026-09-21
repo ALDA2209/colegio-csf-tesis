@@ -148,6 +148,7 @@ def riesgo_inasistencia_alumnos(limite=10):
                 "tasa_asistencia": round(feats["tasa_asistencia"] * 100, 1),
                 "racha_faltas": feats["racha_faltas"],
             "tasa_tardanza": round(feats["tasa_tardanza"] * 100, 1),
+                "dias_con_dato": feats["dias_con_dato"],
             })
     else:
         from sklearn.ensemble import RandomForestClassifier
@@ -172,6 +173,7 @@ def riesgo_inasistencia_alumnos(limite=10):
                 "tasa_asistencia": round(feats["tasa_asistencia"] * 100, 1),
                 "racha_faltas": feats["racha_faltas"],
             "tasa_tardanza": round(feats["tasa_tardanza"] * 100, 1),
+                "dias_con_dato": feats["dias_con_dato"],
             })
 
     resultado.sort(key=lambda r: (ORDEN_RIESGO[r["riesgo"]], -r["prob_alto"]))
