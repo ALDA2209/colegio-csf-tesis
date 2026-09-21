@@ -28,10 +28,12 @@
     </a>
   </div>
   <div class="col-md-3">
-    <div class="card card-metric p-3">
-      <div class="text-muted small">Timbre / Alertas ML</div>
-      <div class="valor" style="font-size:1rem; color:#888;">Próximamente</div>
-    </div>
+    <a href="{% url 'panel_registro_ml' %}" class="text-decoration-none text-reset">
+      <div class="card card-metric p-3">
+        <div class="text-muted small">Alumnos en riesgo (ML)</div>
+        <div class="valor">{{ en_riesgo_ml }}</div>
+      </div>
+    </a>
   </div>
 </div>
 

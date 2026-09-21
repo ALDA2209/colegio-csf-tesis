@@ -18,6 +18,7 @@ from .auth import (
     usuario_rol,
 )
 from .correo import enviar_correo
+from .ml_asistencia import riesgo_inasistencia_alumnos
 from .movil import resumen_dashboard
 from .notificaciones import enviar_push_a_usuario
 from .solicitudes import (
@@ -105,6 +106,8 @@ def panel_inicio(request):
 
     solicitudes = listar_solicitudes()
     pendientes_registro = listar_registros_pendientes()
+    riesgo_alumnos = riesgo_inasistencia_alumnos()
+    en_riesgo_ml = sum(1 for r in riesgo_alumnos if r["riesgo"] in ("Alto", "Medio"))
 
     contexto = {
         "usuario_nombre": usuario_actual(request),
@@ -112,6 +115,7 @@ def panel_inicio(request):
         "total": len(solicitudes),
         "total_pendientes_registro": len(pendientes_registro),
         "eventos_hoy": obtener_eventos_hoy(),
+        "en_riesgo_ml": en_riesgo_ml,
     }
     return render(request, "panel/inicio.html", contexto)
 

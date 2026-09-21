@@ -338,7 +338,8 @@
 
       var detalle = document.createElement('span');
       detalle.className = 'risk-detalle';
-      detalle.textContent = r.tasa_asistencia + '% asistencia · racha ' + r.racha_faltas;
+      var etiquetaDiasR = r.dias_con_dato === 1 ? 'dia registrado' : 'dias registrados';
+      detalle.textContent = r.dias_con_dato + ' ' + etiquetaDiasR + ' · Asistió ' + r.dias_asistio + ' · No asistió ' + r.dias_no_asistio + ' · Tardanza ' + r.dias_tardanza;
 
       item.appendChild(badge);
       item.appendChild(nombre);
