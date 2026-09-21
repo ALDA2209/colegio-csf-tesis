@@ -737,10 +737,10 @@ def api_movil_marcar_registro_ml(request):
     else:
         fecha = fecha_hoy_peru()
 
-    marcar_estado_alumno(
+    fecha_guardado = marcar_estado_alumno(
         alumno_id, fecha, estado, motivo=motivo, marcado_por_id=request.usuario_movil["_id"],
     )
-    return JsonResponse({"ok": True})
+    return JsonResponse({"ok": True, "fecha_guardado": fecha_guardado})
 
 
 def resumen_dashboard():

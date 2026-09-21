@@ -77,6 +77,7 @@ def marcar_estado_alumno(alumno_id, fecha, estado, motivo=None, marcado_por_id=N
         },
         upsert=True,
     )
+    return fecha_str
 
 
 def listar_registro_fecha(fecha, alumnos_ids):
