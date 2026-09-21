@@ -19,10 +19,12 @@ from functools import wraps
 from bson import ObjectId
 from django.http import JsonResponse
 from django.views.decorators.csrf import csrf_exempt
+from django.urls import reverse
 from django.views.decorators.http import require_http_methods
 from .alumnos import (
     TIPOS_VALIDOS,
     alumnos_aprobados,
+    alumnos_de_padre,
     alumnos_pendientes,
     alumnos_que_marcaron_entrada_hoy,
     aprobar_alumno,
@@ -38,7 +40,14 @@ from .alumnos import (
     rechazar_alumno,
     serie_asistencias_ultimos_7_dias,
 )
-from .auth import autenticar
+from .auth import (
+    aprobar_registro,
+    autenticar,
+    listar_historial_matriculas,
+    listar_registros_pendientes,
+    rechazar_registro,
+    registrar_historial_matricula,
+)
 from .correo import enviar_correo
 from .ml_asistencia import riesgo_inasistencia_alumnos
 from .mongo import get_collection
@@ -446,6 +455,136 @@ def api_movil_tocar_timbre(request):
     if tipo not in TIPOS_VALIDOS_TIMBRE:
         return JsonResponse({"error": "tipo invalido"}, status=400)
     registrar_evento_manual(tipo, origen=request.usuario_movil.get("nombre", "app"))
+    return JsonResponse({"ok": True})
+
+
+_MOTIVO_RECHAZO_CHOICES_MOVIL = [
+    ("cupos_llenos", "No hay cupos disponibles para esta edad por el momento"),
+    ("documentacion", "La documentacion enviada esta incompleta o no es valida"),
+    ("edad", "La edad del nino/a no corresponde a los programas que ofrecemos"),
+    ("otro", "Tu registro no pudo ser aprobado con los datos enviados"),
+]
+_MOTIVO_RECHAZO_TEXTOS_MOVIL = dict(_MOTIVO_RECHAZO_CHOICES_MOVIL)
+
+
+def _hijos_pendientes_de(usuario):
+    if usuario.get("rol") != "familia":
+        return [], []
+    hijos = alumnos_de_padre(usuario["_id"])
+    pendientes = [h for h in hijos if h.get("estado") == "pendiente"]
+    nombres = [f"{h.get('nombre', '')} {h.get('apellidos', '')}".strip() for h in pendientes]
+    return nombres, pendientes
+
+
+@require_http_methods(["GET"])
+@requiere_token_movil
+@requiere_director_movil
+def api_movil_matriculas_admin(request):
+    """Datos para la seccion restringida 'Matriculas': registros de
+    cuentas (personal o familia) pendientes de aprobacion, e historial de
+    decisiones tomadas -- igual que el panel web."""
+    pendientes = listar_registros_pendientes()
+    resultado_pendientes = []
+    for p in pendientes:
+        item = {
+            "id": str(p["_id"]),
+            "nombre": p.get("nombre", ""),
+            "rol": p.get("rol", ""),
+            "username": p.get("username", ""),
+            "dni": p.get("dni", ""),
+            "email": p.get("email", ""),
+            "fecha_registro": p["fecha_registro"].isoformat() if p.get("fecha_registro") else "",
+            "hijos": [],
+        }
+        if p.get("rol") == "familia":
+            item["hijos"] = [
+                {"nombre": h.get("nombre", ""), "apellidos": h.get("apellidos", ""), "edad": h.get("edad")}
+                for h in alumnos_de_padre(p["_id"])
+            ]
+        resultado_pendientes.append(item)
+
+    historial = listar_historial_matriculas()
+    resultado_historial = [
+        {
+            "id": str(h["_id"]),
+            "nombre": h.get("nombre", ""),
+            "rol": h.get("rol", ""),
+            "decision": h.get("decision", ""),
+            "motivo": h.get("motivo", ""),
+            "hijos": h.get("hijos", []),
+            "fecha": h["fecha"].isoformat() if h.get("fecha") else "",
+        }
+        for h in historial
+    ]
+
+    return JsonResponse({
+        "pendientes": resultado_pendientes,
+        "historial": resultado_historial,
+        "motivos_rechazo": [{"clave": c, "texto": t} for c, t in _MOTIVO_RECHAZO_CHOICES_MOVIL],
+    })
+
+
+@csrf_exempt
+@require_http_methods(["POST"])
+@requiere_token_movil
+@requiere_director_movil
+def api_movil_aprobar_registro(request, usuario_id):
+    usuario = aprobar_registro(usuario_id)
+    if not usuario:
+        return JsonResponse({"error": "no encontrado"}, status=404)
+    nombres_hijos, hijos_pendientes = _hijos_pendientes_de(usuario)
+    for hijo in hijos_pendientes:
+        aprobar_alumno(hijo["_id"])
+
+    registrar_historial_matricula(usuario, "aprobado", hijos=nombres_hijos)
+
+    if usuario.get("email"):
+        link = request.build_absolute_uri(reverse("confirmar_correo", args=[usuario["token_confirmacion"]]))
+        cuerpo = "Hola " + usuario.get("nombre", "") + ",\n\nTu registro fue aprobado por la institucion."
+        if nombres_hijos:
+            cuerpo += " La matricula de " + ", ".join(nombres_hijos) + " tambien quedo confirmada."
+        cuerpo += (
+            "\n\nPara activar tu cuenta, confirma tu correo electronico entrando a este link:\n\n"
+            + link
+            + "\n\nDespues de confirmarlo ya podras iniciar sesion con tu usuario y contrasena"
+            + (" y ver los registros de entrada/salida de tu hijo/a." if nombres_hijos else ".")
+        )
+        enviar_correo(usuario["email"], "Tu registro fue aprobado - confirma tu correo", cuerpo)
+
+    return JsonResponse({"ok": True})
+
+
+@csrf_exempt
+@require_http_methods(["POST"])
+@requiere_token_movil
+@requiere_director_movil
+def api_movil_rechazar_registro(request, usuario_id):
+    try:
+        datos = json.loads(request.body or "{}")
+    except json.JSONDecodeError:
+        return JsonResponse({"error": "JSON invalido"}, status=400)
+    motivo_clave = (datos.get("motivo_clave") or "").strip()
+    motivo_texto = _MOTIVO_RECHAZO_TEXTOS_MOVIL.get(motivo_clave, _MOTIVO_RECHAZO_TEXTOS_MOVIL["otro"])
+
+    usuario = rechazar_registro(usuario_id)
+    if not usuario:
+        return JsonResponse({"error": "no encontrado"}, status=404)
+    nombres_hijos, hijos_pendientes = _hijos_pendientes_de(usuario)
+    for hijo in hijos_pendientes:
+        rechazar_alumno(hijo["_id"])
+
+    registrar_historial_matricula(usuario, "rechazado", motivo=motivo_texto, hijos=nombres_hijos)
+
+    if usuario.get("email"):
+        cuerpo = (
+            "Hola " + usuario.get("nombre", "") +
+            ",\n\nLamentamos informarte que tu registro en el sistema no pudo ser aprobado: " + motivo_texto
+        )
+        if nombres_hijos:
+            cuerpo += " (incluyendo el de " + ", ".join(nombres_hijos) + ")"
+        cuerpo += ".\n\nPor favor acercate a la institucion (o escribenos desde la seccion de Contacto de nuestra pagina web) para resolverlo."
+        enviar_correo(usuario["email"], "Sobre tu registro - IEI Cuna Jardin Carlos Showing Ferrari", cuerpo)
+
     return JsonResponse({"ok": True})
 
 
