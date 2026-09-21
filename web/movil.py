@@ -23,15 +23,23 @@ from django.views.decorators.http import require_http_methods
 from .alumnos import (
     TIPOS_VALIDOS,
     alumnos_aprobados,
+    alumnos_pendientes,
     alumnos_que_marcaron_entrada_hoy,
+    aprobar_alumno,
+    editar_alumno,
+    editar_evento_alumno,
+    eliminar_alumno,
+    eliminar_evento_alumno,
     eventos_hoy_de_alumno,
     eventos_recientes_alumnos,
     hijos_con_eventos_de_hoy,
     justificar_falta_alumno,
     marcar_evento_alumno,
+    rechazar_alumno,
     serie_asistencias_ultimos_7_dias,
 )
 from .auth import autenticar
+from .correo import enviar_correo
 from .ml_asistencia import riesgo_inasistencia_alumnos
 from .mongo import get_collection
 from .timbre import (
@@ -94,6 +102,18 @@ def requiere_personal_movil(vista):
             return JsonResponse({"error": "no autorizado"}, status=403)
         return vista(request, *args, **kwargs)
     return envoltura
+def requiere_director_movil(vista):
+    """Decorador extra: exige que el usuario tenga es_director=True.
+    Protege las secciones restringidas del app (Alumnos, Timbre,
+    Matriculas, Asuntos) directamente en el servidor, para que nadie
+    pueda llamar a estos endpoints sin haber ingresado el codigo de
+    director en el app."""
+    @wraps(vista)
+    def envoltura(request, *args, **kwargs):
+        if not request.usuario_movil.get("es_director"):
+            return JsonResponse({"error": "no autorizado"}, status=403)
+        return vista(request, *args, **kwargs)
+    return envoltura
 def _usuario_publico(usuario):
     """Versión del documento de usuario segura para devolver por API
     (sin password_hash ni tokens)."""
@@ -113,6 +133,21 @@ def _alumno_con_eventos_publico(alumno):
         "edad": alumno.get("edad"),
         "eventos_hoy": eventos_hoy_de_alumno(alumno["_id"]),
     }
+def _alumno_pendiente_publico(alumno):
+    return {
+        "id": str(alumno["_id"]),
+        "nombre": alumno.get("nombre", ""),
+        "apellidos": alumno.get("apellidos", ""),
+        "edad": alumno.get("edad"),
+        "padre_nombre": alumno.get("padre_nombre", ""),
+    }
+def _correo_del_padre_alumno(padre_id):
+    if not padre_id:
+        return None, None
+    padre = _coleccion_usuarios().find_one({"_id": padre_id})
+    if not padre or not padre.get("email"):
+        return None, None
+    return padre.get("nombre", ""), padre["email"]
 @csrf_exempt
 @require_http_methods(["POST"])
 def api_movil_login(request):
@@ -259,6 +294,128 @@ def api_movil_justificar_falta_alumno(request, alumno_id):
     except Exception:
         return JsonResponse({"error": "no se pudo justificar la falta"}, status=400)
     return JsonResponse({"ok": True})
+
+
+@require_http_methods(["GET"])
+@requiere_token_movil
+@requiere_director_movil
+def api_movil_alumnos_admin(request):
+    """Lista completa para la seccion restringida 'Alumnos': pendientes
+    de aprobacion y aprobados con sus eventos de hoy -- para
+    aprobar/rechazar/editar/eliminar desde el app, igual que en el panel
+    web."""
+    pendientes = alumnos_pendientes()
+    aprobados = alumnos_aprobados()
+    return JsonResponse({
+        "pendientes": [_alumno_pendiente_publico(a) for a in pendientes],
+        "aprobados": [_alumno_con_eventos_publico(a) for a in aprobados],
+    })
+
+
+@csrf_exempt
+@require_http_methods(["POST"])
+@requiere_token_movil
+@requiere_director_movil
+def api_movil_aprobar_alumno(request, alumno_id):
+    alumno = aprobar_alumno(alumno_id)
+    if not alumno:
+        return JsonResponse({"error": "no encontrado"}, status=404)
+    nombre_padre, email_padre = _correo_del_padre_alumno(alumno.get("padre_id"))
+    if email_padre:
+        enviar_correo(
+            email_padre,
+            "Matricula confirmada - IEI Cuna Jardin Carlos Showing Ferrari",
+            "Hola " + (nombre_padre or "") + ",\n\nLa matricula de tu hijo/a " +
+            alumno.get("nombre", "") + " " + alumno.get("apellidos", "") +
+            " ha sido confirmada exitosamente.\n\nYa puedes ver sus registros de "
+            "entrada y salida desde el panel (\"Mis hijos\") y desde la aplicacion "
+            "movil.",
+        )
+    return JsonResponse({"ok": True})
+
+
+@csrf_exempt
+@require_http_methods(["POST"])
+@requiere_token_movil
+@requiere_director_movil
+def api_movil_rechazar_alumno(request, alumno_id):
+    alumno = rechazar_alumno(alumno_id)
+    if not alumno:
+        return JsonResponse({"error": "no encontrado"}, status=404)
+    nombre_padre, email_padre = _correo_del_padre_alumno(alumno.get("padre_id"))
+    if email_padre:
+        enviar_correo(
+            email_padre,
+            "Sobre el registro de tu hijo/a - IEI Cuna Jardin Carlos Showing Ferrari",
+            "Hola " + (nombre_padre or "") + ",\n\nNo pudimos confirmar el registro de " +
+            alumno.get("nombre", "") + " " + alumno.get("apellidos", "") + " con los "
+            "datos que nos enviaste.\n\nPor favor acercate a la institucion (o "
+            "escribenos desde la seccion de Contacto de nuestra pagina web) para "
+            "resolverlo.",
+        )
+    return JsonResponse({"ok": True})
+
+
+@csrf_exempt
+@require_http_methods(["POST"])
+@requiere_token_movil
+@requiere_director_movil
+def api_movil_editar_alumno(request, alumno_id):
+    try:
+        datos = json.loads(request.body or "{}")
+    except json.JSONDecodeError:
+        return JsonResponse({"error": "JSON invalido"}, status=400)
+    nombre = (datos.get("nombre") or "").strip()
+    apellidos = (datos.get("apellidos") or "").strip()
+    edad = datos.get("edad")
+    if not nombre or not apellidos:
+        return JsonResponse({"error": "nombre y apellidos son requeridos"}, status=400)
+    alumno = editar_alumno(alumno_id, nombre, apellidos, edad)
+    if not alumno:
+        return JsonResponse({"error": "no encontrado"}, status=404)
+    return JsonResponse({"ok": True})
+
+
+@csrf_exempt
+@require_http_methods(["POST"])
+@requiere_token_movil
+@requiere_director_movil
+def api_movil_eliminar_alumno(request, alumno_id):
+    if eliminar_alumno(alumno_id):
+        return JsonResponse({"ok": True})
+    return JsonResponse({"error": "no encontrado"}, status=404)
+
+
+@csrf_exempt
+@require_http_methods(["POST"])
+@requiere_token_movil
+@requiere_director_movil
+def api_movil_editar_evento_alumno(request, evento_id):
+    try:
+        datos = json.loads(request.body or "{}")
+    except json.JSONDecodeError:
+        return JsonResponse({"error": "JSON invalido"}, status=400)
+    tipo = datos.get("tipo")
+    hora = datos.get("hora")
+    try:
+        evento = editar_evento_alumno(evento_id, tipo, hora)
+    except ValueError:
+        return JsonResponse({"error": "datos invalidos: revisa tipo y hora (HH:MM)"}, status=400)
+    if not evento:
+        return JsonResponse({"error": "no encontrado"}, status=404)
+    return JsonResponse({"ok": True})
+
+
+@csrf_exempt
+@require_http_methods(["POST"])
+@requiere_token_movil
+@requiere_director_movil
+def api_movil_eliminar_evento_alumno(request, evento_id):
+    if eliminar_evento_alumno(evento_id):
+        return JsonResponse({"ok": True})
+    return JsonResponse({"error": "no encontrado"}, status=404)
+
+
 def resumen_dashboard():
     """Resumen completo para la pantalla de 'Graficos y estadisticas':
     totales de hoy, la serie de los ultimos 7 dias (para las dos graficas
