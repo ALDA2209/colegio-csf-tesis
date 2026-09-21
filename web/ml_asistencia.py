@@ -147,6 +147,7 @@ def riesgo_inasistencia_alumnos(limite=10):
                 "prob_alto": 1.0 if etiqueta == "alto" else 0.0,
                 "tasa_asistencia": round(feats["tasa_asistencia"] * 100, 1),
                 "racha_faltas": feats["racha_faltas"],
+            "tasa_tardanza": round(feats["tasa_tardanza"] * 100, 1),
             })
     else:
         from sklearn.ensemble import RandomForestClassifier
@@ -170,7 +171,9 @@ def riesgo_inasistencia_alumnos(limite=10):
                 "prob_alto": round(prob_alto, 2),
                 "tasa_asistencia": round(feats["tasa_asistencia"] * 100, 1),
                 "racha_faltas": feats["racha_faltas"],
+            "tasa_tardanza": round(feats["tasa_tardanza"] * 100, 1),
             })
 
     resultado.sort(key=lambda r: (ORDEN_RIESGO[r["riesgo"]], -r["prob_alto"]))
+    resultado = [r for r in resultado if r["riesgo"].strip().lower() != "bajo"]
     return resultado[:limite]
