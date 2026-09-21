@@ -51,6 +51,16 @@ from .auth import (
 from .correo import enviar_correo
 from .ml_asistencia import riesgo_inasistencia_alumnos
 from .mongo import get_collection
+from .notificaciones import enviar_push_a_usuario
+from .solicitudes import (
+    ASUNTO_LABELS,
+    RESPUESTA_CHOICES,
+    RESPUESTA_TEXTOS,
+    buscar_usuario_familia_por_correo,
+    listar_solicitudes,
+    marcar_atendida,
+    obtener_solicitud,
+)
 from .timbre import (
     TIPOS_VALIDOS as TIPOS_VALIDOS_TIMBRE,
     eventos_timbre_hoy_total,
@@ -584,6 +594,69 @@ def api_movil_rechazar_registro(request, usuario_id):
             cuerpo += " (incluyendo el de " + ", ".join(nombres_hijos) + ")"
         cuerpo += ".\n\nPor favor acercate a la institucion (o escribenos desde la seccion de Contacto de nuestra pagina web) para resolverlo."
         enviar_correo(usuario["email"], "Sobre tu registro - IEI Cuna Jardin Carlos Showing Ferrari", cuerpo)
+
+    return JsonResponse({"ok": True})
+
+
+@require_http_methods(["GET"])
+@requiere_token_movil
+@requiere_director_movil
+def api_movil_asuntos_admin(request):
+    """Datos para la seccion restringida 'Asuntos': solicitudes de
+    contacto recibidas desde la web publica, con su estado."""
+    solicitudes = listar_solicitudes()
+    resultado = []
+    for s in solicitudes:
+        resultado.append({
+            "id": str(s["_id"]),
+            "nombre": s.get("nombre", ""),
+            "apellido": s.get("apellido", ""),
+            "email": s.get("email", ""),
+            "telefono": s.get("telefono", ""),
+            "nombre_nino": s.get("nombre_nino", ""),
+            "edad": s.get("edad", ""),
+            "asunto_label": ASUNTO_LABELS.get(s.get("asunto"), s.get("asunto")),
+            "mensaje": s.get("mensaje", ""),
+            "fecha_creacion": s["fecha_creacion"].isoformat() if s.get("fecha_creacion") else "",
+            "atendida": bool(s.get("atendida")),
+            "respuesta": s.get("respuesta", ""),
+            "fecha_visita": s.get("fecha_visita", ""),
+        })
+    return JsonResponse({
+        "solicitudes": resultado,
+        "respuesta_choices": [{"clave": c, "texto": t} for c, t in RESPUESTA_CHOICES],
+    })
+
+
+@csrf_exempt
+@require_http_methods(["POST"])
+@requiere_token_movil
+@requiere_director_movil
+def api_movil_atender_solicitud(request, solicitud_id):
+    """El personal marca una solicitud de contacto como atendida, con una
+    respuesta predefinida y opcionalmente una fecha de visita propuesta.
+    Body: {"respuesta_clave": "...", "fecha_visita": "YYYY-MM-DD"}."""
+    try:
+        datos = json.loads(request.body or "{}")
+    except json.JSONDecodeError:
+        return JsonResponse({"error": "JSON invalido"}, status=400)
+    respuesta_clave = (datos.get("respuesta_clave") or "").strip()
+    respuesta = RESPUESTA_TEXTOS.get(respuesta_clave, "")
+    fecha_visita = (datos.get("fecha_visita") or "").strip()
+    solicitud = obtener_solicitud(solicitud_id)
+    if not solicitud:
+        return JsonResponse({"error": "no encontrada"}, status=404)
+
+    marcar_atendida(solicitud_id, atendida=True, respuesta=respuesta, fecha_visita=fecha_visita)
+
+    if solicitud.get("email"):
+        cuerpo = respuesta or "Tu solicitud fue atendida por la institucion."
+        if fecha_visita:
+            cuerpo += "\n\nFecha propuesta: " + fecha_visita
+        usuario_familia = buscar_usuario_familia_por_correo(solicitud["email"])
+        if usuario_familia:
+            enviar_push_a_usuario(usuario_familia["_id"], "Respuesta a tu solicitud", cuerpo)
+        enviar_correo(solicitud["email"], "Respuesta a tu solicitud - IEI Cuna Jardin Carlos Showing Ferrari", cuerpo)
 
     return JsonResponse({"ok": True})
 
