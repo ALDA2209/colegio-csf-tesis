@@ -139,7 +139,9 @@
         {% if usuario_rol == 'personal' %}
           <a href="{% url 'panel_matriculas' %}" class="panel-link {% if request.resolver_match.url_name == 'panel_matriculas' %}active{% endif %}">Matriculas</a>
           <a href="{% url 'panel_asuntos' %}" class="panel-link {% if request.resolver_match.url_name == 'panel_asuntos' %}active{% endif %}">Asuntos</a>
+          {% if es_director %}
           <a href="{% url 'panel_registro_ml' %}" class="panel-link {% if request.resolver_match.url_name == 'panel_registro_ml' %}active{% endif %}">Registro ML</a>
+          {% endif %}
           <a href="{% url 'panel_dashboard' %}" class="panel-link {% if request.resolver_match.url_name == 'panel_dashboard' %}active{% endif %}">Dashboard</a>
         {% endif %}
       </nav>

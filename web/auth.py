@@ -1,3 +1,4 @@
+from django.contrib import messages
 """
 Login del personal — colección Mongo "usuarios".
 
@@ -150,6 +151,7 @@ def iniciar_sesion(request, usuario):
     request.session[SESSION_KEY] = str(usuario["_id"])
     request.session["usuario_nombre"] = usuario.get("nombre", usuario["username"])
     request.session["usuario_rol"] = usuario.get("rol", "personal")
+    request.session["usuario_es_director"] = bool(usuario.get("es_director"))
 
 
 def cerrar_sesion(request):
@@ -179,6 +181,26 @@ def requiere_login(vista):
     def envoltura(request, *args, **kwargs):
         if SESSION_KEY not in request.session:
             return redirect(f"{reverse('panel_login')}?siguiente={request.path}")
+        return vista(request, *args, **kwargs)
+
+
+def usuario_es_director(request):
+    if SESSION_KEY not in request.session:
+        return False
+    return bool(request.session.get("usuario_es_director"))
+
+
+def requiere_director(vista):
+    """Como requiere_login, pero ademas exige es_director=True. Protege
+    Registro ML en el panel web, igual que requiere_director_movil lo
+    hace en el celular."""
+    @wraps(vista)
+    def envoltura(request, *args, **kwargs):
+        if SESSION_KEY not in request.session:
+            return redirect(f"{reverse('panel_login')}?siguiente={request.path}")
+        if not request.session.get("usuario_es_director"):
+            messages.error(request, "Esta seccion es solo para el director.")
+            return redirect("panel_inicio")
         return vista(request, *args, **kwargs)
 
     return envoltura

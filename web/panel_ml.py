@@ -7,7 +7,7 @@ from django.contrib import messages
 from django.shortcuts import redirect, render
 
 from .alumnos import alumnos_aprobados
-from .auth import requiere_login, usuario_actual, usuario_id_actual
+from .auth import requiere_director, usuario_actual, usuario_id_actual
 from .registro_ml import (
     ESTADOS_LABELS,
     ESTADOS_VALIDOS,
@@ -17,7 +17,7 @@ from .registro_ml import (
 )
 
 
-@requiere_login
+@requiere_director
 def panel_registro_ml(request):
     if request.method == "POST":
         alumno_id_str = request.POST.get("alumno_id", "").strip()
