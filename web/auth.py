@@ -182,6 +182,7 @@ def requiere_login(vista):
         if SESSION_KEY not in request.session:
             return redirect(f"{reverse('panel_login')}?siguiente={request.path}")
         return vista(request, *args, **kwargs)
+    return envoltura
 
 
 def usuario_es_director(request):
