@@ -15,7 +15,6 @@ urlpatterns = [
     path('programas/jardin4/', views.jardin4, name='jardin4'),
     path('programas/jardin5/', views.jardin5, name='jardin5'),
     path('galeria/', views.galeria, name='galeria'),
-    path('docentes/', views.docentes, name='docentes'),
     path('contacto/', views.contacto, name='contacto'),
     path('registro/', views.registro, name='registro'),
     path('confirmar-correo/<str:token>/', views.confirmar_correo_vista, name='confirmar_correo'),
