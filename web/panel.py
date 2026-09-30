@@ -102,7 +102,9 @@ def panel_dashboard_datos(request):
 @requiere_login
 def panel_inicio(request):
     if usuario_rol(request) == "familia":
-        return render(request, "panel/inicio_familia.html", {})
+        return render(request, "panel/inicio_familia.html", {
+            "usuario_nombre": usuario_actual(request),
+        })
 
     solicitudes = listar_solicitudes()
     pendientes_registro = listar_registros_pendientes()
