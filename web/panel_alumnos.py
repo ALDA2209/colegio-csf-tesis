@@ -4,6 +4,10 @@ adicional, que el personal apruebe/rechace esos registros, corrija o
 elimine los datos de un alumno matriculado, y corrija o elimine un
 registro de entrada/salida marcado por error desde el celular.
 """
+from datetime import datetime
+
+from bson import ObjectId
+from bson.errors import InvalidId
 from django.contrib import messages
 from django.shortcuts import redirect, render
 from .alumnos import (
@@ -17,7 +21,9 @@ from .alumnos import (
     eliminar_alumno,
     eliminar_evento_alumno,
     eventos_hoy_de_alumno,
+    listar_justificaciones_de_padre,
     rechazar_alumno,
+    solicitar_justificacion_falta,
 )
 from .auth import requiere_login, usuario_actual, usuario_id_actual, usuario_rol
 from .correo import enviar_correo
@@ -32,6 +38,28 @@ def _correo_del_padre(padre_id):
 @requiere_login
 def panel_mis_hijos(request):
     if request.method == "POST":
+        accion = request.POST.get("accion", "agregar_hijo")
+        if accion == "solicitar_justificacion":
+            padre_id = usuario_id_actual(request)
+            alumno_id_str = request.POST.get("alumno_id", "").strip()
+            fecha_str = request.POST.get("fecha", "").strip()
+            motivo = request.POST.get("motivo", "").strip()
+            hijos_ids = {
+                str(h["_id"]) for h in alumnos_de_padre(padre_id)
+                if h.get("estado") == "aprobado"
+            }
+            if alumno_id_str not in hijos_ids:
+                messages.error(request, "No puedes solicitar justificación para ese alumno.")
+                return redirect("panel_mis_hijos")
+            try:
+                alumno_id = ObjectId(alumno_id_str)
+                fecha_local = datetime.strptime(fecha_str, "%Y-%m-%d").date()
+            except (InvalidId, ValueError, TypeError):
+                messages.error(request, "Fecha inválida.")
+                return redirect("panel_mis_hijos")
+            solicitar_justificacion_falta(alumno_id, fecha_local, motivo=motivo, padre_id=padre_id)
+            messages.success(request, "Tu solicitud fue enviada. El colegio la revisará pronto.")
+            return redirect("panel_mis_hijos")
         nombre = request.POST.get("nombre", "").strip()
         apellidos = request.POST.get("apellidos", "").strip()
         edad = request.POST.get("edad", "").strip()
@@ -44,14 +72,19 @@ def panel_mis_hijos(request):
         else:
             messages.error(request, "Completa nombre, apellidos y edad del alumno.")
         return redirect("panel_mis_hijos")
-    hijos = alumnos_de_padre(usuario_id_actual(request))
+    padre_id = usuario_id_actual(request)
+    hijos = alumnos_de_padre(padre_id)
     for h in hijos:
         h["id"] = str(h["_id"])
         if h.get("estado") == "aprobado":
             h["eventos_hoy"] = eventos_hoy_de_alumno(h["_id"])
+    hijos_aprobados = [h for h in hijos if h.get("estado") == "aprobado"]
+    mis_justificaciones = listar_justificaciones_de_padre(padre_id)
     return render(request, "panel/mis_hijos.html", {
         "usuario_nombre": usuario_actual(request),
         "hijos": hijos,
+        "hijos_aprobados": hijos_aprobados,
+        "mis_justificaciones": mis_justificaciones,
     })
 @requiere_login
 def panel_alumnos(request):

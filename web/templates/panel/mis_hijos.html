@@ -48,6 +48,86 @@
     {% endfor %}
 
     <div class="card card-metric p-4 mt-4">
+      <button class="btn w-100 d-flex justify-content-between align-items-center" type="button" data-bs-toggle="collapse" data-bs-target="#formSolicitarJustificacion" aria-expanded="false" aria-controls="formSolicitarJustificacion" style="background:none; border:none; padding:0; text-align:left;">
+  <span id="justifToggleLabel" style="color: var(--azul); font-weight:800; font-size:1.05rem;">+ Solicitar justificación de falta</span>
+  <span style="color:#9a9484; font-size:0.85rem;">Mostrar</span>
+</button>
+<div class="collapse mt-3" id="formSolicitarJustificacion">
+      {% if hijos_aprobados %}
+      <form method="post">
+        {% csrf_token %}
+        <input type="hidden" name="accion" value="solicitar_justificacion">
+        <div class="mb-3">
+          <label class="form-label">Hijo/a</label>
+          <select name="alumno_id" class="form-select" required>
+            <option value="">Selecciona un hijo/a</option>
+            {% for h in hijos_aprobados %}
+            <option value="{{ h.id }}">{{ h.nombre }} {{ h.apellidos }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Fecha de la falta</label>
+          <input type="date" name="fecha" class="form-control" required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Motivo</label>
+          <input type="text" name="motivo" class="form-control" placeholder="Ej: estuvo enfermo, cita médica, viaje familiar...">
+        </div>
+        <button type="submit" class="btn" style="background: var(--oro); color: var(--oro-oscuro); font-weight:700;">
+          Enviar solicitud
+        </button>
+      </form>
+      <p class="text-muted mt-3 mb-0" style="font-size:0.8rem;">
+        El colegio revisará tu solicitud y te avisaremos cuando sea aprobada o rechazada.
+      </p>
+      {% else %}
+      <p class="text-muted mb-0" style="font-size:0.85rem;">
+        Todavía no tienes ningún hijo/a aprobado por el colegio para poder solicitar una justificación.
+      </p>
+      {% endif %}
+</div>
+<script>
+(function(){
+  var col = document.getElementById('formSolicitarJustificacion');
+  var label = document.getElementById('justifToggleLabel');
+  if (col && label) {
+    col.addEventListener('shown.bs.collapse', function(){ label.textContent = 'Solicitar justificación de falta'; });
+    col.addEventListener('hidden.bs.collapse', function(){ label.textContent = '+ Solicitar justificación de falta'; });
+  }
+})();
+</script>
+    </div>
+
+    {% if mis_justificaciones %}
+    <div class="card card-metric p-4 mt-4">
+      <h5 class="mb-3" style="color: var(--azul); font-weight:800;">Mis solicitudes de justificación</h5>
+      <ul class="list-group list-group-flush">
+        {% for j in mis_justificaciones %}
+        <li class="list-group-item px-0">
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              <div style="font-weight:600;">{{ j.alumno_nombre }} &mdash; {{ j.fecha|date:"d/m/Y" }}</div>
+              {% if j.motivo %}<div class="text-muted" style="font-size:0.85rem;">{{ j.motivo }}</div>{% endif %}
+            </div>
+            {% if j.estado == 'pendiente' %}
+              <span class="badge badge-pendiente">Pendiente</span>
+            {% elif j.estado == 'aprobado' %}
+              <span class="badge badge-atendida">Aprobado</span>
+            {% else %}
+              <span class="badge" style="background:#f8d7da; color:#721c24;">Rechazado</span>
+            {% endif %}
+          </div>
+          {% if j.estado == 'rechazado' and j.motivo_rechazo %}
+          <div class="text-muted mt-1" style="font-size:0.8rem;">Motivo del colegio: {{ j.motivo_rechazo }}</div>
+          {% endif %}
+        </li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% endif %}
+
+    <div class="card card-metric p-4 mt-4">
       <button class="btn w-100 d-flex justify-content-between align-items-center" type="button" data-bs-toggle="collapse" data-bs-target="#formAgregarHijo" aria-expanded="false" aria-controls="formAgregarHijo" style="background:none; border:none; padding:0; text-align:left;">
   <span id="hijoToggleLabel" style="color: var(--azul); font-weight:800; font-size:1.05rem;">+ Agregar otro hijo/a</span>
   <span style="color:#9a9484; font-size:0.85rem;">Mostrar</span>
@@ -55,6 +135,7 @@
 <div class="collapse mt-3" id="formAgregarHijo">
       <form method="post">
         {% csrf_token %}
+        <input type="hidden" name="accion" value="agregar_hijo">
         <div class="mb-3">
           <label class="form-label">Nombre</label>
           <input type="text" name="nombre" class="form-control" required>

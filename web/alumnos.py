@@ -236,6 +236,24 @@ def listar_solicitudes_pendientes():
         _coleccion_faltas_justificadas().find({"estado": "pendiente"}).sort("creado", 1)
     )
     return _con_nombres_justificacion(documentos)
+def listar_justificaciones_de_padre(padre_id, limite=100):
+    """Todas las solicitudes de justificacion hechas por este padre
+    (pendientes, aprobadas o rechazadas), de la mas reciente a la mas
+    antigua."""
+    from bson.errors import InvalidId
+    try:
+        padre_oid = ObjectId(padre_id) if padre_id else None
+    except (InvalidId, ValueError, TypeError):
+        return []
+    if not padre_oid:
+        return []
+    documentos = list(
+        _coleccion_faltas_justificadas()
+        .find({"solicitado_por": padre_oid})
+        .sort("creado", -1)
+        .limit(limite)
+    )
+    return _con_nombres_justificacion(documentos)
 def listar_faltas_justificadas(limite=200):
     """Faltas ya resueltas (aprobadas o rechazadas), de la mas reciente a
     la mas antigua -- para el historial del panel. Los documentos
