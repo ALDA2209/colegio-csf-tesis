@@ -156,6 +156,37 @@ def justificar_falta_alumno(alumno_id, fecha_local, motivo="", marcado_por_id=No
     }
     _coleccion_faltas_justificadas().insert_one(documento)
     return documento
+def listar_faltas_justificadas(limite=200):
+    """Todas las faltas justificadas registradas, de la mas reciente a la
+    mas antigua, con el nombre del alumno y de quien la marco ya
+    resueltos -- para mostrarlas en el panel."""
+    documentos = list(
+        _coleccion_faltas_justificadas().find().sort("creado", -1).limit(limite)
+    )
+    if not documentos:
+        return []
+    alumnos_ids = {d["alumno_id"] for d in documentos}
+    alumnos = {a["_id"]: a for a in _coleccion_alumnos().find({"_id": {"$in": list(alumnos_ids)}})}
+    marcado_por_ids = {d["marcado_por"] for d in documentos if d.get("marcado_por")}
+    usuarios = {}
+    if marcado_por_ids:
+        usuarios = {u["_id"]: u for u in get_collection("usuarios").find({"_id": {"$in": list(marcado_por_ids)}})}
+    resultado = []
+    for d in documentos:
+        alumno = alumnos.get(d["alumno_id"])
+        marcado_por = usuarios.get(d.get("marcado_por")) if d.get("marcado_por") else None
+        fecha_utc = d["fecha"]
+        if fecha_utc.tzinfo is None:
+            fecha_utc = fecha_utc.replace(tzinfo=timezone.utc)
+        fecha_local = fecha_utc.astimezone(_ZONA_PERU)
+        resultado.append({
+            "id": str(d["_id"]),
+            "alumno_nombre": f"{alumno.get('nombre', '')} {alumno.get('apellidos', '')}".strip() if alumno else "(alumno eliminado)",
+            "fecha": fecha_local.date(),
+            "motivo": d.get("motivo", ""),
+            "marcado_por_nombre": marcado_por.get("nombre", "") if marcado_por else "",
+        })
+    return resultado
 def _notificar_evento_alumno(alumno_id, tipo):
     """Le avisa al padre/madre del alumno, por push, que se marco una
     entrada o salida. Si algo falla (padre sin token, Firebase caido,

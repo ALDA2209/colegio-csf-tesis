@@ -1,0 +1,71 @@
+{% extends 'panel/base_panel.html' %}
+{% block title %}Justificaciones{% endblock %}
+{% block content %}
+
+<h4 class="mb-3" style="color: var(--azul); font-weight:800;">Justificaciones</h4>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-3">
+    <div class="card card-metric p-3">
+      <div class="text-muted small">Faltas justificadas</div>
+      <div class="valor">{{ total }}</div>
+    </div>
+  </div>
+</div>
+
+<div class="card card-metric p-3 mb-4">
+  <h5 class="mb-3" style="color: var(--azul); font-weight:800;">Justificar una falta</h5>
+  <form method="post" class="row g-2 align-items-end">
+    {% csrf_token %}
+    <div class="col-md-4">
+      <label class="form-label small">Alumno</label>
+      <select name="alumno_id" class="form-select form-select-sm" required>
+        <option value="">Selecciona un alumno</option>
+        {% for a in alumnos %}
+        <option value="{{ a.id }}">{{ a.nombre }} {{ a.apellidos }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-3">
+      <label class="form-label small">Fecha de la falta</label>
+      <input type="date" name="fecha" class="form-control form-control-sm" required>
+    </div>
+    <div class="col-md-4">
+      <label class="form-label small">Motivo</label>
+      <input type="text" name="motivo" class="form-control form-control-sm" placeholder="Ej: estuvo enfermo, cita médica, viaje familiar...">
+    </div>
+    <div class="col-md-1">
+      <button class="btn btn-sm btn-outline-success w-100">Guardar</button>
+    </div>
+  </form>
+</div>
+
+<div class="card card-metric p-3">
+  <h5 class="mb-3" style="color: var(--azul); font-weight:800;">Historial de faltas justificadas</h5>
+  <div class="table-responsive">
+    <table class="table align-middle">
+      <thead>
+        <tr>
+          <th>Alumno</th>
+          <th>Fecha de la falta</th>
+          <th>Motivo</th>
+          <th>Justificado por</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for j in justificaciones %}
+        <tr>
+          <td>{{ j.alumno_nombre }}</td>
+          <td>{{ j.fecha|date:"d/m/Y" }}</td>
+          <td>{{ j.motivo|default:"—" }}</td>
+          <td>{{ j.marcado_por_nombre|default:"—" }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="4" class="text-center text-muted py-4">Todavía no hay faltas justificadas.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% endblock %}
