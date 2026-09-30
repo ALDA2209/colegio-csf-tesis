@@ -7,6 +7,12 @@
 <div class="row g-3 mb-4">
   <div class="col-md-3">
     <div class="card card-metric p-3">
+      <div class="text-muted small">Solicitudes pendientes</div>
+      <div class="valor">{{ total_pendientes }}</div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card card-metric p-3">
       <div class="text-muted small">Faltas justificadas</div>
       <div class="valor">{{ total }}</div>
     </div>
@@ -14,9 +20,54 @@
 </div>
 
 <div class="card card-metric p-3 mb-4">
-  <h5 class="mb-3" style="color: var(--azul); font-weight:800;">Justificar una falta</h5>
+  <h5 class="mb-3" style="color: var(--azul); font-weight:800;">Solicitudes pendientes</h5>
+  <div class="table-responsive">
+    <table class="table align-middle">
+      <thead>
+        <tr>
+          <th>Alumno</th>
+          <th>Fecha de la falta</th>
+          <th>Motivo</th>
+          <th>Solicitado por</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in pendientes %}
+        <tr>
+          <td>{{ p.alumno_nombre }}</td>
+          <td>{{ p.fecha|date:"d/m/Y" }}</td>
+          <td>{{ p.motivo|default:"—" }}</td>
+          <td>{{ p.solicitado_por_nombre|default:"—" }}</td>
+          <td class="text-end">
+            <form method="post" class="d-inline">
+              {% csrf_token %}
+              <input type="hidden" name="accion" value="aprobar">
+              <input type="hidden" name="justificacion_id" value="{{ p.id }}">
+              <button class="btn btn-sm btn-outline-success">Aprobar</button>
+            </form>
+            <form method="post" class="d-inline">
+              {% csrf_token %}
+              <input type="hidden" name="accion" value="rechazar">
+              <input type="hidden" name="justificacion_id" value="{{ p.id }}">
+              <button class="btn btn-sm btn-outline-danger">Rechazar</button>
+            </form>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5" class="text-center text-muted py-4">No hay solicitudes pendientes.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="card card-metric p-3 mb-4">
+  <h5 class="mb-3" style="color: var(--azul); font-weight:800;">Justificar una falta directamente</h5>
+  <p class="text-muted small mb-3">Usa esto solo si el padre avisó por otro medio (teléfono, en persona) y no hizo la solicitud desde la app.</p>
   <form method="post" class="row g-2 align-items-end">
     {% csrf_token %}
+    <input type="hidden" name="accion" value="crear">
     <div class="col-md-4">
       <label class="form-label small">Alumno</label>
       <select name="alumno_id" class="form-select form-select-sm" required>
@@ -49,7 +100,8 @@
           <th>Alumno</th>
           <th>Fecha de la falta</th>
           <th>Motivo</th>
-          <th>Justificado por</th>
+          <th>Estado</th>
+          <th>Resuelto por</th>
         </tr>
       </thead>
       <tbody>
@@ -58,10 +110,17 @@
           <td>{{ j.alumno_nombre }}</td>
           <td>{{ j.fecha|date:"d/m/Y" }}</td>
           <td>{{ j.motivo|default:"—" }}</td>
+          <td>
+            {% if j.estado == "rechazado" %}
+              <span class="badge text-bg-danger">Rechazado</span>
+            {% else %}
+              <span class="badge text-bg-success">Aprobado</span>
+            {% endif %}
+          </td>
           <td>{{ j.marcado_por_nombre|default:"—" }}</td>
         </tr>
         {% empty %}
-        <tr><td colspan="4" class="text-center text-muted py-4">Todavía no hay faltas justificadas.</td></tr>
+        <tr><td colspan="5" class="text-center text-muted py-4">Todavía no hay faltas justificadas.</td></tr>
         {% endfor %}
       </tbody>
     </table>

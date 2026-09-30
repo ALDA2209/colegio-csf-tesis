@@ -141,40 +141,21 @@ def _coleccion_faltas_justificadas():
     return get_collection("faltas_justificadas")
 
 
-def justificar_falta_alumno(alumno_id, fecha_local, motivo="", marcado_por_id=None):
-    """Registra que la falta de un alumno en una fecha especifica esta
-    justificada (con permiso) -- el modelo de riesgo de inasistencia no
-    cuenta esa fecha como falta, es como si no existiera para el calculo.
-    `fecha_local` es un date() en hora de Peru."""
-    momento_local = datetime.combine(fecha_local, datetime.min.time(), tzinfo=_ZONA_PERU)
-    documento = {
-        "alumno_id": ObjectId(alumno_id),
-        "fecha": momento_local.astimezone(timezone.utc),
-        "motivo": (motivo or "").strip(),
-        "marcado_por": ObjectId(marcado_por_id) if marcado_por_id else None,
-        "creado": datetime.now(timezone.utc),
-    }
-    _coleccion_faltas_justificadas().insert_one(documento)
-    return documento
-def listar_faltas_justificadas(limite=200):
-    """Todas las faltas justificadas registradas, de la mas reciente a la
-    mas antigua, con el nombre del alumno y de quien la marco ya
-    resueltos -- para mostrarlas en el panel."""
-    documentos = list(
-        _coleccion_faltas_justificadas().find().sort("creado", -1).limit(limite)
-    )
+def _con_nombres_justificacion(documentos):
     if not documentos:
         return []
     alumnos_ids = {d["alumno_id"] for d in documentos}
     alumnos = {a["_id"]: a for a in _coleccion_alumnos().find({"_id": {"$in": list(alumnos_ids)}})}
-    marcado_por_ids = {d["marcado_por"] for d in documentos if d.get("marcado_por")}
+    personas_ids = {d["marcado_por"] for d in documentos if d.get("marcado_por")}
+    personas_ids |= {d["solicitado_por"] for d in documentos if d.get("solicitado_por")}
     usuarios = {}
-    if marcado_por_ids:
-        usuarios = {u["_id"]: u for u in get_collection("usuarios").find({"_id": {"$in": list(marcado_por_ids)}})}
+    if personas_ids:
+        usuarios = {u["_id"]: u for u in get_collection("usuarios").find({"_id": {"$in": list(personas_ids)}})}
     resultado = []
     for d in documentos:
         alumno = alumnos.get(d["alumno_id"])
         marcado_por = usuarios.get(d.get("marcado_por")) if d.get("marcado_por") else None
+        solicitado_por = usuarios.get(d.get("solicitado_por")) if d.get("solicitado_por") else None
         fecha_utc = d["fecha"]
         if fecha_utc.tzinfo is None:
             fecha_utc = fecha_utc.replace(tzinfo=timezone.utc)
@@ -184,9 +165,89 @@ def listar_faltas_justificadas(limite=200):
             "alumno_nombre": f"{alumno.get('nombre', '')} {alumno.get('apellidos', '')}".strip() if alumno else "(alumno eliminado)",
             "fecha": fecha_local.date(),
             "motivo": d.get("motivo", ""),
+            "estado": d.get("estado", "aprobado"),
+            "motivo_rechazo": d.get("motivo_rechazo", ""),
             "marcado_por_nombre": marcado_por.get("nombre", "") if marcado_por else "",
+            "solicitado_por_nombre": solicitado_por.get("nombre", "") if solicitado_por else "",
         })
     return resultado
+def justificar_falta_alumno(alumno_id, fecha_local, motivo="", marcado_por_id=None):
+    """El personal registra directamente que la falta de un alumno en una
+    fecha especifica esta justificada (con permiso), sin pasar por una
+    solicitud -- para cuando el padre avisa por otro medio (telefono, en
+    persona) y no lo pidio desde la app. Queda aprobada de una vez.
+    `fecha_local` es un date() en hora de Peru."""
+    momento_local = datetime.combine(fecha_local, datetime.min.time(), tzinfo=_ZONA_PERU)
+    ahora = datetime.now(timezone.utc)
+    documento = {
+        "alumno_id": ObjectId(alumno_id),
+        "fecha": momento_local.astimezone(timezone.utc),
+        "motivo": (motivo or "").strip(),
+        "estado": "aprobado",
+        "solicitado_por": None,
+        "marcado_por": ObjectId(marcado_por_id) if marcado_por_id else None,
+        "fecha_revision": ahora,
+        "creado": ahora,
+    }
+    _coleccion_faltas_justificadas().insert_one(documento)
+    return documento
+def solicitar_justificacion_falta(alumno_id, fecha_local, motivo="", padre_id=None):
+    """El padre solicita que se justifique la falta de su hijo en una
+    fecha especifica. Queda pendiente hasta que el personal la apruebe o
+    rechace desde el panel."""
+    momento_local = datetime.combine(fecha_local, datetime.min.time(), tzinfo=_ZONA_PERU)
+    documento = {
+        "alumno_id": ObjectId(alumno_id),
+        "fecha": momento_local.astimezone(timezone.utc),
+        "motivo": (motivo or "").strip(),
+        "estado": "pendiente",
+        "solicitado_por": ObjectId(padre_id) if padre_id else None,
+        "marcado_por": None,
+        "creado": datetime.now(timezone.utc),
+    }
+    _coleccion_faltas_justificadas().insert_one(documento)
+    return documento
+def aprobar_justificacion(justificacion_id, personal_id=None):
+    """El personal aprueba una solicitud de justificacion pendiente."""
+    _coleccion_faltas_justificadas().update_one(
+        {"_id": ObjectId(justificacion_id)},
+        {"$set": {
+            "estado": "aprobado",
+            "marcado_por": ObjectId(personal_id) if personal_id else None,
+            "fecha_revision": datetime.now(timezone.utc),
+        }},
+    )
+def rechazar_justificacion(justificacion_id, personal_id=None, motivo_rechazo=""):
+    """El personal rechaza una solicitud de justificacion pendiente."""
+    _coleccion_faltas_justificadas().update_one(
+        {"_id": ObjectId(justificacion_id)},
+        {"$set": {
+            "estado": "rechazado",
+            "marcado_por": ObjectId(personal_id) if personal_id else None,
+            "motivo_rechazo": (motivo_rechazo or "").strip(),
+            "fecha_revision": datetime.now(timezone.utc),
+        }},
+    )
+def listar_solicitudes_pendientes():
+    """Solicitudes de justificacion hechas por el padre que aun no han
+    sido revisadas por el personal, de la mas antigua a la mas reciente
+    (para atenderlas en orden)."""
+    documentos = list(
+        _coleccion_faltas_justificadas().find({"estado": "pendiente"}).sort("creado", 1)
+    )
+    return _con_nombres_justificacion(documentos)
+def listar_faltas_justificadas(limite=200):
+    """Faltas ya resueltas (aprobadas o rechazadas), de la mas reciente a
+    la mas antigua -- para el historial del panel. Los documentos
+    antiguos sin campo 'estado' (del flujo anterior, donde el personal
+    marcaba directo) se cuentan como aprobados."""
+    documentos = list(
+        _coleccion_faltas_justificadas()
+        .find({"estado": {"$ne": "pendiente"}})
+        .sort("creado", -1)
+        .limit(limite)
+    )
+    return _con_nombres_justificacion(documentos)
 def _notificar_evento_alumno(alumno_id, tipo):
     """Le avisa al padre/madre del alumno, por push, que se marco una
     entrada o salida. Si algo falla (padre sin token, Firebase caido,
