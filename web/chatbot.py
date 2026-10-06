@@ -14,7 +14,9 @@ import urllib.error
 from django.conf import settings
 
 LIMITE_SEGUNDOS = 25
-MODELO = "gemini-3.6-flash"
+# Se prueban en orden: si el primero esta saturado (HTTP 503) se intenta
+# con el siguiente, en vez de dejar al padre/apoderado sin respuesta.
+MODELOS = ["gemini-3.8-flash", "gemini-3.7-flash"]
 
 CONTEXTO_COLEGIO = """
 Eres el asistente virtual de la IEI Cuna Jardin "Carlos Showing Ferrari",
