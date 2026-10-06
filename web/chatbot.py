@@ -13,10 +13,11 @@ import urllib.error
 
 from django.conf import settings
 
-LIMITE_SEGUNDOS = 25
-# Se prueban en orden: si el primero esta saturado (HTTP 503) se intenta
-# con el siguiente, en vez de dejar al padre/apoderado sin respuesta.
-MODELOS = ["gemini-3.8-flash", "gemini-3.7-flash"]
+LIMITE_SEGUNDOS = 10
+# Se prueban en orden: si uno falla se intenta con el siguiente, en vez
+# de dejar al padre/apoderado sin respuesta. El ultimo es un modelo "pro"
+# (capacidad separada de los "flash") por si estos estan saturados.
+MODELOS = ["gemini-3.8-flash", "gemini-3.7-flash", "gemini-3.1-pro-preview"]
 
 CONTEXTO_COLEGIO = """
 Eres el asistente virtual de la IEI Cuna Jardin "Carlos Showing Ferrari",
@@ -48,6 +49,32 @@ PLANTILLA_PREGUNTA = """{contexto}
 Pregunta del padre/apoderado:
 {pregunta}"""
 
+# Respuestas basicas sin IA, por si Gemini no esta disponible -- red de
+# seguridad para que el chat nunca se vea totalmente roto (por ejemplo,
+# durante una presentacion en vivo).
+RESPALDO_LOCAL = [
+    (("nombre", "como se llama", "cual es el nombre"),
+     "El colegio se llama IEI Cuna Jardin \"Carlos Showing Ferrari\"."),
+    (("donde", "ubicacion", "direccion", "queda"),
+     "Estamos en Huanuco, Peru."),
+    (("nivel", "edad", "edades", "cuna", "jardin"),
+     "Atendemos los niveles de Cuna y Jardin (educacion inicial)."),
+    (("app", "aplicacion", "celular", "movil"),
+     "Contamos con la app movil ColegioCSF, donde los padres ven el "
+     "registro de entrada/salida de sus hijos, notificaciones y estadisticas."),
+    (("timbre", "horario", "entrada", "salida"),
+     "El colegio usa un sistema de timbre automatizado para marcar los "
+     "horarios de entrada y salida."),
+]
+
+
+def _respuesta_local(pregunta):
+    texto_p = pregunta.lower()
+    for palabras_clave, respuesta in RESPALDO_LOCAL:
+        if any(palabra in texto_p for palabra in palabras_clave):
+            return respuesta
+    return None
+
 
 def responder_pregunta(pregunta: str) -> str:
     """Devuelve la respuesta del chatbot institucional a una pregunta de un padre."""
@@ -57,6 +84,9 @@ def responder_pregunta(pregunta: str) -> str:
 
     api_key = settings.GEMINI_API_KEY
     if not api_key:
+        respaldo = _respuesta_local(pregunta)
+        if respaldo:
+            return respaldo
         return (
             "El asistente no esta disponible en este momento. "
             "Por favor comunicate directamente con el colegio."
@@ -68,7 +98,7 @@ def responder_pregunta(pregunta: str) -> str:
     }).encode("utf-8")
 
     import time
-    for indice, modelo in enumerate(MODELOS):
+    for modelo in MODELOS:
         url = f"https://generativelanguage.googleapis.com/v1beta/models/{modelo}:generateContent?key={api_key}"
         peticion = urllib.request.Request(
             url,
@@ -88,27 +118,20 @@ def responder_pregunta(pregunta: str) -> str:
                     .get("parts", [{}])[0]
                     .get("text", "")
                 ).strip()
-                return texto or "No pude generar una respuesta, intenta reformular tu pregunta."
+                if texto:
+                    return texto
         except urllib.error.HTTPError as error:
             duracion = time.time() - inicio
             cuerpo_error = error.read().decode("utf-8", errors="replace")
-            print(f"[chatbot-debug] Gemini ({modelo}) fallo tras {duracion:.2f}s: HTTP {error.code}: {cuerpo_error[:500]}")
-            hay_otro_modelo = indice < len(MODELOS) - 1
-            if error.code == 503 and hay_otro_modelo:
-                continue
-            return (
-                "Ocurrio un problema al consultar al asistente. "
-                "Intenta de nuevo en unos minutos."
-            )
+            print(f"[chatbot-debug] Gemini ({modelo}) fallo tras {duracion:.2f}s: HTTP {error.code}: {cuerpo_error[:300]}")
         except Exception as error:
             duracion = time.time() - inicio
             print(f"[chatbot-debug] Gemini ({modelo}) fallo tras {duracion:.2f}s: {type(error).__name__}: {error}")
-            return (
-                "El asistente esta tardando mas de lo normal. "
-                "Intenta de nuevo en unos minutos."
-            )
 
+    respaldo = _respuesta_local(pregunta)
+    if respaldo:
+        return respaldo
     return (
-        "El asistente esta muy ocupado en este momento. "
-        "Intenta de nuevo en unos minutos."
+        "El asistente esta ocupado en este momento. "
+        "Intenta de nuevo en unos minutos, o escribenos desde la seccion de Contacto."
     )
