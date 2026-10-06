@@ -61,43 +61,52 @@ def responder_pregunta(pregunta: str) -> str:
         )
 
     prompt = PLANTILLA_PREGUNTA.format(contexto=CONTEXTO_COLEGIO, pregunta=pregunta)
-    url = f"https://generativelanguage.googleapis.com/v1beta/models/{MODELO}:generateContent?key={api_key}"
     cuerpo = json.dumps({
         "contents": [{"parts": [{"text": prompt}]}],
     }).encode("utf-8")
-    peticion = urllib.request.Request(
-        url,
-        data=cuerpo,
-        headers={"Content-Type": "application/json"},
-        method="POST",
-    )
 
     import time
-    inicio = time.time()
-    try:
-        with urllib.request.urlopen(peticion, timeout=LIMITE_SEGUNDOS) as resp:
+    for indice, modelo in enumerate(MODELOS):
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{modelo}:generateContent?key={api_key}"
+        peticion = urllib.request.Request(
+            url,
+            data=cuerpo,
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        inicio = time.time()
+        try:
+            with urllib.request.urlopen(peticion, timeout=LIMITE_SEGUNDOS) as resp:
+                duracion = time.time() - inicio
+                datos = json.loads(resp.read().decode("utf-8"))
+                print(f"[chatbot-debug] Gemini ({modelo}) respondio OK en {duracion:.2f}s")
+                texto = (
+                    datos.get("candidates", [{}])[0]
+                    .get("content", {})
+                    .get("parts", [{}])[0]
+                    .get("text", "")
+                ).strip()
+                return texto or "No pude generar una respuesta, intenta reformular tu pregunta."
+        except urllib.error.HTTPError as error:
             duracion = time.time() - inicio
-            datos = json.loads(resp.read().decode("utf-8"))
-            print(f"[chatbot-debug] Gemini (HTTP directo) respondio OK en {duracion:.2f}s")
-            texto = (
-                datos.get("candidates", [{}])[0]
-                .get("content", {})
-                .get("parts", [{}])[0]
-                .get("text", "")
-            ).strip()
-            return texto or "No pude generar una respuesta, intenta reformular tu pregunta."
-    except urllib.error.HTTPError as error:
-        duracion = time.time() - inicio
-        cuerpo_error = error.read().decode("utf-8", errors="replace")
-        print(f"[chatbot-debug] Gemini (HTTP directo) fallo tras {duracion:.2f}s: HTTP {error.code}: {cuerpo_error[:500]}")
-        return (
-            "Ocurrio un problema al consultar al asistente. "
-            "Intenta de nuevo en unos minutos."
-        )
-    except Exception as error:
-        duracion = time.time() - inicio
-        print(f"[chatbot-debug] Gemini (HTTP directo) fallo tras {duracion:.2f}s: {type(error).__name__}: {error}")
-        return (
-            "El asistente esta tardando mas de lo normal. "
-            "Intenta de nuevo en unos minutos."
-        )
+            cuerpo_error = error.read().decode("utf-8", errors="replace")
+            print(f"[chatbot-debug] Gemini ({modelo}) fallo tras {duracion:.2f}s: HTTP {error.code}: {cuerpo_error[:500]}")
+            hay_otro_modelo = indice < len(MODELOS) - 1
+            if error.code == 503 and hay_otro_modelo:
+                continue
+            return (
+                "Ocurrio un problema al consultar al asistente. "
+                "Intenta de nuevo en unos minutos."
+            )
+        except Exception as error:
+            duracion = time.time() - inicio
+            print(f"[chatbot-debug] Gemini ({modelo}) fallo tras {duracion:.2f}s: {type(error).__name__}: {error}")
+            return (
+                "El asistente esta tardando mas de lo normal. "
+                "Intenta de nuevo en unos minutos."
+            )
+
+    return (
+        "El asistente esta muy ocupado en este momento. "
+        "Intenta de nuevo en unos minutos."
+    )
