@@ -34,9 +34,16 @@ Reglas:
   consultar directamente con el colegio.
 
 Informacion general del colegio (usa esto como base):
-- Nombre: IEI Cuna Jardin "Carlos Showing Ferrari".
-- Ubicacion: Huanuco, Peru.
-- Niveles: Cuna y Jardin (educacion inicial).
+- Nombre: IEI Cuna Jardin N. 001 "Dr. Carlos Showing Ferrari".
+- Ubicacion: Jr. Huallayco N. 518, Huanuco, Peru.
+- Niveles: Cuna y Jardin (educacion inicial), fundado en 1965, inicio
+  actividades en 1966.
+- Historia: lleva el nombre del Dr. Carlos Showing Ferrari, entonces
+  senador de la Republica, quien dono el terreno donde funciona hasta
+  hoy. Tambien se le conoce como "Jardin de Ninos El Piloto", por haber
+  sido centro piloto de nuevas metodologias para el nivel de Educacion
+  Inicial en la region.
+- Horario: entrada 07:45 am, recreo 10:00 am, salida 12:00 pm.
 - Cuenta con una app movil (ColegioCSF) donde los padres ven el
   registro de entrada/salida de sus hijos, notificaciones y
   estadisticas.
@@ -49,12 +56,37 @@ PLANTILLA_PREGUNTA = """{contexto}
 Pregunta del padre/apoderado:
 {pregunta}"""
 
+def _respuesta_horario():
+    """Horario real (desde Mongo si hay datos, si no los valores por
+    defecto de web/timbre.py) -- para no dar una respuesta generica
+    cuando preguntan por el horario."""
+    try:
+        from .timbre import obtener_horarios
+        horarios = obtener_horarios()
+    except Exception as error:
+        print(f"[chatbot-debug] obtener_horarios fallo: {type(error).__name__}: {error}")
+        horarios = {"entrada": "07:45", "recreo": "10:00", "salida": "12:00"}
+    return (
+        f"El horario es: entrada {horarios.get('entrada', '07:45')} am, "
+        f"recreo {horarios.get('recreo', '10:00')} am y "
+        f"salida {horarios.get('salida', '12:00')} pm."
+    )
+
+
 # Respuestas basicas sin IA, por si Gemini no esta disponible -- red de
 # seguridad para que el chat nunca se vea totalmente roto (por ejemplo,
 # durante una presentacion en vivo).
 RESPALDO_LOCAL = [
     (("nombre", "como se llama", "cual es el nombre"),
      "El colegio se llama IEI Cuna Jardin \"Carlos Showing Ferrari\"."),
+    (("historia", "carlos showing", "quien fue", "fundo", "fundacion",
+      "fundado", "desde cuando", "aniversario", "piloto"),
+     "El colegio fue fundado en 1965 e inicio actividades en 1966. Lleva "
+     "el nombre del Dr. Carlos Showing Ferrari, quien en ese entonces era "
+     "senador de la Republica y dono el terreno donde funciona hasta hoy. "
+     "Tambien se le conoce como 'Jardin de Ninos El Piloto', por haber "
+     "sido centro piloto de nuevas metodologias para el nivel de "
+     "Educacion Inicial en la region."),
     (("donde", "ubicacion", "direccion", "queda"),
      "Estamos en Huanuco, Peru."),
     (("nivel", "edad", "edades", "cuna", "jardin"),
@@ -62,7 +94,9 @@ RESPALDO_LOCAL = [
     (("app", "aplicacion", "celular", "movil"),
      "Contamos con la app movil ColegioCSF, donde los padres ven el "
      "registro de entrada/salida de sus hijos, notificaciones y estadisticas."),
-    (("timbre", "horario", "entrada", "salida"),
+    (("horario", "entrada", "salida", "recreo", "a que hora"),
+     _respuesta_horario),
+    (("timbre",),
      "El colegio usa un sistema de timbre automatizado para marcar los "
      "horarios de entrada y salida."),
 ]
@@ -72,6 +106,13 @@ def _respuesta_local(pregunta):
     texto_p = pregunta.lower()
     for palabras_clave, respuesta in RESPALDO_LOCAL:
         if any(palabra in texto_p for palabra in palabras_clave):
+            if callable(respuesta):
+                try:
+                    return respuesta()
+                except Exception as error:
+                    print(f"[chatbot-debug] respaldo local dinamico fallo: {type(error).__name__}: {error}")
+                    return ("El horario de entrada es 07:45 am, el recreo "
+                            "10:00 am y la salida 12:00 pm.")
             return respuesta
     return None
 

@@ -19,7 +19,7 @@ TIPOS_VALIDOS = {"entrada", "recreo", "salida"}
 HORARIOS_POR_DEFECTO = {
     "entrada": "07:45",
     "recreo": "10:00",
-    "salida": "13:00",
+    "salida": "12:00",
 }
 # Zona horaria de Perú (UTC-5, sin horario de verano) — la usamos para
 # saber qué cuenta como "hoy" y para mostrar la hora local de cada evento.
