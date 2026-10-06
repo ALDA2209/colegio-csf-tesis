@@ -58,6 +58,9 @@
       .panel-main { padding: 20px 16px; }
       .panel-sidebar { width: 264px; }
     }
+    @media (min-width: 992px) {
+      .panel-sidebar { position: sticky; top: 0; height: 100vh; overflow-y: auto; }
+    }
 
     [data-theme="dark"] body { background: #0a1530; }
     [data-theme="dark"] .panel-main { color: #eef1fa; }
