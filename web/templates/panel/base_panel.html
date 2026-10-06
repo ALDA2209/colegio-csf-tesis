@@ -43,6 +43,25 @@
       border-radius:10px; padding:14px 16px; }
     .panel-today-label { font-size:11px; font-weight:800; letter-spacing:.08em; color:var(--oro); margin-bottom:4px; }
     .panel-today-date { font-size:13.5px; font-weight:700; color:#fff; }
+
+    .panel-chatbot-bubble { position:fixed; right:22px; bottom:22px; width:56px; height:56px; border-radius:50%;
+      background:var(--oro); color:var(--azul); display:flex; align-items:center; justify-content:center;
+      font-size:24px; font-weight:800; cursor:pointer; box-shadow:0 4px 14px rgba(0,0,0,.25); z-index:1040; border:none; }
+    .panel-chatbot-box { position:fixed; right:22px; bottom:88px; width:320px; max-width:calc(100vw - 32px);
+      height:420px; max-height:calc(100vh - 120px); background:var(--azul); color:#fff; border-radius:14px;
+      box-shadow:0 8px 28px rgba(0,0,0,.3); z-index:1040; display:none; flex-direction:column; overflow:hidden; }
+    .panel-chatbot-header { display:flex; align-items:center; justify-content:space-between; padding:14px 16px;
+      background:rgba(255,255,255,.06); font-weight:800; font-size:14px; }
+    .panel-chatbot-close { background:none; border:none; color:#fff; font-size:20px; line-height:1; cursor:pointer; }
+    .panel-chatbot-mensajes { flex:1; overflow-y:auto; padding:14px 16px; display:flex; flex-direction:column; gap:10px; }
+    .panel-chatbot-msg { font-size:13.5px; line-height:1.4; padding:8px 12px; border-radius:10px; max-width:85%; }
+    .panel-chatbot-msg-bot { background:rgba(255,255,255,.08); align-self:flex-start; }
+    .panel-chatbot-msg-user { background:var(--oro); color:var(--azul); font-weight:600; align-self:flex-end; }
+    .panel-chatbot-form { display:flex; gap:8px; padding:12px; border-top:1px solid rgba(255,255,255,.12); }
+    .panel-chatbot-input { flex:1; border-radius:8px; border:1px solid rgba(255,255,255,.2); background:rgba(255,255,255,.06);
+      color:#fff; padding:8px 10px; font-size:13.5px; }
+    .panel-chatbot-send { background:var(--oro); color:var(--azul); border:none; border-radius:8px; padding:0 14px;
+      font-weight:800; font-size:13px; cursor:pointer; }
     .panel-sidebar-footer { border-top:1px solid rgba(255,255,255,.12); padding-top:16px; margin-top:16px; }
     .panel-footer-link { display:block; color:rgba(255,255,255,.6); font-size:12.5px; text-decoration:none; margin-bottom:14px; }
     .panel-user { display:flex; align-items:center; justify-content:space-between; gap:8px; }
@@ -213,12 +232,74 @@
   }
 })();
 </script>
-  <script type="module">
-    import Chatbot from "https://cdn.jsdelivr.net/npm/flowise-embed/dist/web.js"
-    Chatbot.init({
-      chatflowid: "TU-ID-REAL-AQUI",
-      apiHost: "https://cloud.flowiseai.com",
-    })
+  <div id="panelChatbotBubble" class="panel-chatbot-bubble" title="Asistente CSF">?</div>
+  <div id="panelChatbotBox" class="panel-chatbot-box">
+    <div class="panel-chatbot-header">
+      <span>Asistente CSF</span>
+      <button type="button" id="panelChatbotClose" class="panel-chatbot-close" aria-label="Cerrar">&times;</button>
+    </div>
+    <div id="panelChatbotMensajes" class="panel-chatbot-mensajes">
+      <div class="panel-chatbot-msg panel-chatbot-msg-bot">Hola, soy el asistente del colegio. ¿En qué te ayudo?</div>
+    </div>
+    <form id="panelChatbotForm" class="panel-chatbot-form">
+      {% csrf_token %}
+      <input type="text" id="panelChatbotInput" class="panel-chatbot-input" placeholder="Escribe tu pregunta..." autocomplete="off">
+      <button type="submit" class="panel-chatbot-send">Enviar</button>
+    </form>
+  </div>
+  <script>
+  (function(){
+    var bubble = document.getElementById('panelChatbotBubble');
+    var box = document.getElementById('panelChatbotBox');
+    var cerrar = document.getElementById('panelChatbotClose');
+    var form = document.getElementById('panelChatbotForm');
+    var input = document.getElementById('panelChatbotInput');
+    var mensajes = document.getElementById('panelChatbotMensajes');
+    if (!bubble || !box || !form) { return; }
+
+    function agregarMensaje(texto, esBot) {
+      var div = document.createElement('div');
+      div.className = 'panel-chatbot-msg ' + (esBot ? 'panel-chatbot-msg-bot' : 'panel-chatbot-msg-user');
+      div.textContent = texto;
+      mensajes.appendChild(div);
+      mensajes.scrollTop = mensajes.scrollHeight;
+      return div;
+    }
+
+    bubble.addEventListener('click', function(){
+      var abierto = box.style.display === 'flex';
+      box.style.display = abierto ? 'none' : 'flex';
+      if (!abierto) { input.focus(); }
+    });
+    cerrar.addEventListener('click', function(){ box.style.display = 'none'; });
+
+    form.addEventListener('submit', function(ev){
+      ev.preventDefault();
+      var pregunta = input.value.trim();
+      if (!pregunta) { return; }
+      agregarMensaje(pregunta, false);
+      input.value = '';
+      input.disabled = true;
+      var pensando = agregarMensaje('Escribiendo...', true);
+      var token = form.querySelector('[name=csrfmiddlewaretoken]').value;
+
+      fetch('{% url "panel_chatbot" %}', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-CSRFToken': token },
+        body: JSON.stringify({ mensaje: pregunta }),
+      })
+        .then(function(resp){ return resp.json(); })
+        .then(function(datos){
+          pensando.remove();
+          agregarMensaje(datos.respuesta || 'No pude responder, intenta de nuevo.', true);
+        })
+        .catch(function(){
+          pensando.remove();
+          agregarMensaje('Hubo un problema de conexion. Intenta de nuevo en un momento.', true);
+        })
+        .finally(function(){ input.disabled = false; input.focus(); });
+    });
+  })();
   </script>
 <script>
 (function(){

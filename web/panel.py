@@ -2,6 +2,7 @@ from django.contrib import messages
 from django.http import JsonResponse
 from django.shortcuts import redirect, render
 from django.urls import reverse
+from django.views.decorators.http import require_http_methods
 
 from .alumnos import alumnos_de_padre, aprobar_alumno, rechazar_alumno
 from .auth import (
@@ -252,3 +253,21 @@ def panel_rechazar_registro(request, usuario_id):
                 enviar_correo(usuario["email"], "Sobre tu registro - IEI Cuna Jardín Carlos Showing Ferrari", cuerpo)
         messages.success(request, "Registro rechazado (junto con su hijo/a, si aplica) y se notificó por correo.")
     return redirect("panel_matriculas")
+
+
+@requiere_login
+@require_http_methods(["POST"])
+def panel_chatbot(request):
+    # Asistente institucional (FAQ) para el panel web.
+    # Usa la misma logica que ya usa el app movil (ver movil.api_movil_chatbot).
+    import json
+    try:
+        datos = json.loads(request.body or "{}")
+    except json.JSONDecodeError:
+        return JsonResponse({"error": "JSON invalido"}, status=400)
+    pregunta = (datos.get("mensaje") or "").strip()
+    if not pregunta:
+        return JsonResponse({"error": "mensaje requerido"}, status=400)
+    from .chatbot import responder_pregunta
+    respuesta = responder_pregunta(pregunta)
+    return JsonResponse({"respuesta": respuesta})
