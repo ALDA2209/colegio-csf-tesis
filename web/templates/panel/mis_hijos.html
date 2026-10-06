@@ -129,7 +129,7 @@
 
     <div class="card card-metric p-4 mt-4">
       <button class="btn w-100 d-flex justify-content-between align-items-center" type="button" data-bs-toggle="collapse" data-bs-target="#formAgregarHijo" aria-expanded="false" aria-controls="formAgregarHijo" style="background:none; border:none; padding:0; text-align:left;">
-  <span id="hijoToggleLabel" style="color: var(--azul); font-weight:800; font-size:1.05rem;">+ Agregar otro hijo/a</span>
+  <span id="hijoToggleLabel" style="color: var(--azul); font-weight:800; font-size:1.05rem;">+ Solicitar matrícula de otro hijo/a</span>
   <span style="color:#9a9484; font-size:0.85rem;">Mostrar</span>
 </button>
 <div class="collapse mt-3" id="formAgregarHijo">
@@ -149,7 +149,7 @@
           <input type="number" name="edad" class="form-control" min="0" max="5" required>
         </div>
         <button type="submit" class="btn" style="background: var(--oro); color: var(--oro-oscuro); font-weight:700;">
-          Agregar
+          Solicitar matrícula
         </button>
       </form>
       <p class="text-muted mt-3 mb-0" style="font-size:0.8rem;">
@@ -160,8 +160,8 @@
   var col = document.getElementById('formAgregarHijo');
   var label = document.getElementById('hijoToggleLabel');
   if (col && label) {
-    col.addEventListener('shown.bs.collapse', function(){ label.textContent = 'Agregar otro hijo/a'; });
-    col.addEventListener('hidden.bs.collapse', function(){ label.textContent = '+ Agregar otro hijo/a'; });
+    col.addEventListener('shown.bs.collapse', function(){ label.textContent = 'Solicitar matrícula de otro hijo/a'; });
+    col.addEventListener('hidden.bs.collapse', function(){ label.textContent = '+ Solicitar matrícula de otro hijo/a'; });
   }
 })();
 </script>
