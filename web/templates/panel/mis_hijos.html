@@ -14,6 +14,33 @@
     border: none;
     border-left: 4px solid var(--oro);
   }
+  .btn-volver {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 600;
+    font-size: 0.88rem;
+    padding: 7px 14px;
+    border-radius: 999px;
+    border: 1px solid rgba(13, 42, 97, .15);
+    background: rgba(13, 42, 97, .04);
+    color: var(--azul);
+    text-decoration: none;
+    transition: background .15s ease, border-color .15s ease;
+  }
+  .btn-volver:hover {
+    background: rgba(13, 42, 97, .08);
+    border-color: rgba(13, 42, 97, .25);
+  }
+  [data-theme="dark"] .btn-volver {
+    border-color: rgba(255,255,255,.15);
+    background: rgba(255,255,255,.04);
+    color: #eef1fa;
+  }
+  [data-theme="dark"] .btn-volver:hover {
+    background: rgba(255,255,255,.08);
+    border-color: rgba(255,255,255,.25);
+  }
 </style>
 {% endblock %}
 {% block content %}
@@ -23,7 +50,10 @@
 
     <div class="d-flex justify-content-between align-items-center mb-3">
       <h4 class="mb-0" style="color: var(--azul); font-weight:800;">Información familiar</h4>
-      <a href="{% url 'panel_inicio' %}" class="text-decoration-none" style="color: var(--azul);">&larr; Volver</a>
+      <a href="{% url 'panel_inicio' %}" class="btn-volver">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+          <span>Volver</span>
+        </a>
     </div>
 
     {% for h in hijos %}
