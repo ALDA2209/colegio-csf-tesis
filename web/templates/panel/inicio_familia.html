@@ -2,59 +2,6 @@
 {% block title %}Bienvenido{% endblock %}
 {% block extra_css %}
 <style>
-  .dash-chart-title {
-    color: var(--azul);
-    font-weight: 700;
-    font-size: 1.05rem;
-    margin-bottom: 1.1rem;
-  }
-  [data-theme="dark"] .dash-chart-title { color: var(--oro); }
-  .dash-bars {
-    display: flex;
-    align-items: flex-end;
-    gap: 14px;
-    height: 130px;
-  }
-  .dash-bar-col {
-    flex: 1;
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: flex-end;
-    height: 100%;
-    gap: 8px;
-  }
-  .dash-bar-value {
-    font-size: .85rem;
-    font-weight: 700;
-    color: var(--azul);
-    font-variant-numeric: tabular-nums;
-  }
-  [data-theme="dark"] .dash-bar-value { color: #eef1fa; }
-  .dash-bar-track {
-    width: 100%;
-    max-width: 34px;
-    flex: 1;
-    display: flex;
-    align-items: flex-end;
-    background: rgba(13, 42, 97, .06);
-    border-radius: 4px 4px 0 0;
-  }
-  [data-theme="dark"] .dash-bar-track { background: rgba(255,255,255,.07); }
-  .dash-bar {
-    width: 100%;
-    min-height: 3px;
-    border-radius: 4px 4px 0 0;
-    transition: height .5s ease;
-  }
-  .dash-bar-date {
-    font-size: .8rem;
-    font-weight: 600;
-    color: #6c757d;
-    text-transform: capitalize;
-  }
-  [data-theme="dark"] .dash-bar-date { color: rgba(238,241,250,.6); }
   .horario-tile {
     text-align: center;
     padding: .75rem .5rem;
@@ -190,11 +137,6 @@
       </a>
     </div>
 
-    <div class="card card-metric p-4">
-      <div class="dash-chart-title">Actividad del timbre -- ultimos 7 dias</div>
-      <div class="dash-bars" id="inicioBarsTimbre" role="img" aria-label="Grafico de barras de toques de timbre de los ultimos 7 dias"></div>
-    </div>
-
   </div>
 
   <div class="col-lg-4">
@@ -222,58 +164,5 @@
 
   </div>
 </div>
-
-{{ serie_timbre|json_script:"serie-timbre-data" }}
-<script>
-(function () {
-  var DIAS_SEMANA = ["Dom", "Lun", "Mar", "Mie", "Jue", "Vie", "Sab"];
-  var COLOR_TIMBRE = "#F2A6C2";
-
-  function formatearDiaSemana(fechaIso) {
-    var partes = fechaIso.split("-");
-    var fecha = new Date(Date.UTC(+partes[0], +partes[1] - 1, +partes[2]));
-    return DIAS_SEMANA[fecha.getUTCDay()];
-  }
-
-  function renderBars(contenedorId, serie, color) {
-    var cont = document.getElementById(contenedorId);
-    if (!cont) return;
-    var max = 1;
-    (serie || []).forEach(function (p) { if (p.total > max) max = p.total; });
-    cont.innerHTML = "";
-    (serie || []).forEach(function (p) {
-      var col = document.createElement("div");
-      col.className = "dash-bar-col";
-
-      var valor = document.createElement("div");
-      valor.className = "dash-bar-value";
-      valor.textContent = p.total;
-
-      var track = document.createElement("div");
-      track.className = "dash-bar-track";
-      var barra = document.createElement("div");
-      barra.className = "dash-bar";
-      var pct = p.total > 0 ? Math.max((p.total / max) * 100, 4) : 1;
-      barra.style.height = pct + "%";
-      barra.style.background = color;
-      barra.title = p.fecha + ": " + p.total;
-      track.appendChild(barra);
-
-      var etiqueta = document.createElement("div");
-      etiqueta.className = "dash-bar-date";
-      etiqueta.textContent = formatearDiaSemana(p.fecha);
-
-      col.appendChild(valor);
-      col.appendChild(track);
-      col.appendChild(etiqueta);
-      cont.appendChild(col);
-    });
-  }
-
-  var datosEl = document.getElementById("serie-timbre-data");
-  var serieTimbre = datosEl ? JSON.parse(datosEl.textContent) : [];
-  renderBars("inicioBarsTimbre", serieTimbre, COLOR_TIMBRE);
-})();
-</script>
 
 {% endblock %}
