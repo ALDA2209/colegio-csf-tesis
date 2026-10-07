@@ -65,6 +65,26 @@
     margin-bottom: 20px;
     width: fit-content;
   }
+  .login-back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: rgba(255,255,255,.8);
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    padding: 9px 14px;
+    background: rgba(255,255,255,.08);
+    border: 1px solid rgba(255,255,255,.15);
+    border-radius: 999px;
+    margin-bottom: 28px;
+    transition: background .15s ease, border-color .15s ease, color .15s ease;
+  }
+  .login-back-link:hover {
+    background: rgba(255,255,255,.14);
+    border-color: rgba(255,255,255,.25);
+    color: #fff;
+  }
   .login-form-side {
     flex: 1 1 46%;
     min-width: 320px;
@@ -138,6 +158,10 @@
 
 <div class="login-breakout">
   <div class="login-side">
+    <a href="{% url 'inicio' %}" class="login-back-link">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+      <span>Volver al sitio web</span>
+    </a>
     <span class="tag">Panel de gestión</span>
     <img src="{% static 'web/img/logo.png' %}" alt="Logo CSF">
     <h2>IEI Cuna Jardín Carlos Showing Ferrari</h2>
