@@ -60,24 +60,6 @@
     padding: .5em .95em;
     border-radius: 999px;
   }
-  .btn-ver-familia {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    font-weight: 600;
-    font-size: .92rem;
-    padding: .7rem 1rem;
-    border-radius: 10px;
-    border: 1.5px solid var(--azul);
-    color: var(--azul);
-    background: transparent;
-    text-decoration: none;
-    transition: background .15s ease, color .15s ease;
-  }
-  .btn-ver-familia:hover { background: var(--azul); color: #fff; }
-  [data-theme="dark"] .btn-ver-familia { border-color: var(--oro); color: var(--oro); }
-  [data-theme="dark"] .btn-ver-familia:hover { background: var(--oro); color: var(--oro-oscuro); }
   .panel-side-icon {
     width: 46px;
     height: 46px;
@@ -131,10 +113,6 @@
       {% empty %}
       <p class="text-muted mb-0">Todavia no tienes hijos registrados.</p>
       {% endfor %}
-      <a href="{% url 'panel_mis_hijos' %}" class="btn-ver-familia mt-4">
-        <span>Ver informacion familiar completa</span>
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
-      </a>
     </div>
 
   </div>
