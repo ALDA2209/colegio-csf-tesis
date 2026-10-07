@@ -1,5 +1,21 @@
 {% extends 'panel/base_panel.html' %}
 {% block title %}Información familiar{% endblock %}
+{% block extra_css %}
+<style>
+  .card-metric {
+    border: none;
+    border-left: 4px solid var(--oro);
+    border-radius: 10px;
+    box-shadow: 0 1px 8px rgba(13,27,62,0.07);
+  }
+  [data-theme="dark"] .panel-main .card-metric {
+    background: rgba(255,255,255,.04);
+    box-shadow: none;
+    border: none;
+    border-left: 4px solid var(--oro);
+  }
+</style>
+{% endblock %}
 {% block content %}
 
 <div class="row justify-content-center">
