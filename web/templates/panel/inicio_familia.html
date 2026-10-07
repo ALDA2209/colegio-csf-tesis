@@ -1,27 +1,217 @@
 {% extends 'panel/base_panel.html' %}
 {% block title %}Bienvenido{% endblock %}
+{% block extra_css %}
+<style>
+  .dash-chart-title {
+    color: var(--azul);
+    font-weight: 700;
+    font-size: 1rem;
+    margin-bottom: 1rem;
+  }
+  [data-theme="dark"] .dash-chart-title { color: var(--oro); }
+  .dash-bars {
+    display: flex;
+    align-items: flex-end;
+    gap: 10px;
+    height: 120px;
+  }
+  .dash-bar-col {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    height: 100%;
+    gap: 6px;
+  }
+  .dash-bar-value {
+    font-size: .72rem;
+    font-weight: 700;
+    color: var(--azul);
+    font-variant-numeric: tabular-nums;
+  }
+  [data-theme="dark"] .dash-bar-value { color: #eef1fa; }
+  .dash-bar-track {
+    width: 100%;
+    max-width: 34px;
+    flex: 1;
+    display: flex;
+    align-items: flex-end;
+  }
+  .dash-bar {
+    width: 100%;
+    min-height: 3px;
+    border-radius: 4px 4px 0 0;
+    transition: height .5s ease;
+  }
+  .dash-bar-date {
+    font-size: .68rem;
+    color: #6c757d;
+    text-transform: capitalize;
+  }
+  [data-theme="dark"] .dash-bar-date { color: rgba(238,241,250,.6); }
+  .horario-tile {
+    text-align: center;
+    padding: .75rem .5rem;
+  }
+  .horario-tile-label {
+    font-size: .75rem;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+    color: #6c757d;
+    margin-bottom: .25rem;
+  }
+  .horario-tile-value {
+    font-size: 1.3rem;
+    font-weight: 800;
+    color: var(--azul);
+  }
+  [data-theme="dark"] .horario-tile-value { color: var(--oro); }
+  .hijo-card-mini {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+</style>
+{% endblock %}
 {% block content %}
 
-<div class="row justify-content-center">
-  <div class="col-md-8 col-lg-6">
-    <div class="card card-metric p-4 mt-5 text-center">
-      <div style="font-size:56px;">👋</div>
-      <h3 class="mt-2 mb-2" style="color: var(--azul); font-weight:800;">
-        ¡Hola, {{ usuario_nombre }}!
-      </h3>
+<div class="row g-3">
+  <div class="col-lg-8">
+
+    <div class="card card-metric p-4 mb-3">
+      <h4 class="mb-1" style="color: var(--azul); font-weight:800;">
+        Hola, {{ usuario_nombre }}!
+      </h4>
       <p class="text-muted mb-0">
-        Tu cuenta ya está activa. Desde el menú de la izquierda puedes ver a tus hijos
-        registrados y el horario del timbre de la institución.
+        Este es tu panel de familia. Aqui ves a tus hijos registrados, el
+        horario del colegio y puedes preguntarle al asistente virtual.
       </p>
     </div>
 
-    <div class="card card-metric p-4 mt-3 text-center">
+    <div class="card card-metric p-4 mb-3">
+      <h5 class="mb-3" style="color: var(--azul); font-weight:800;">Mis hijos</h5>
+      {% for h in hijos %}
+      <div class="hijo-card-mini py-2 {% if not forloop.last %}border-bottom{% endif %}">
+        <div>
+          <div style="font-weight:600;">{{ h.nombre }} {{ h.apellidos }}</div>
+          <div class="text-muted" style="font-size:0.85rem;">
+            {% if h.edad %}Edad: {{ h.edad }}{% endif %}
+          </div>
+        </div>
+        {% if h.estado == 'pendiente' %}
+          <span class="badge bg-warning text-dark">Pendiente de aprobacion</span>
+        {% elif h.estado == 'aprobado' %}
+          <span class="badge bg-success">Aprobado</span>
+        {% else %}
+          <span class="badge bg-secondary">{{ h.estado }}</span>
+        {% endif %}
+      </div>
+      {% empty %}
+      <p class="text-muted mb-0">Todavia no tienes hijos registrados.</p>
+      {% endfor %}
+      <a href="{% url 'panel_mis_hijos' %}" class="btn btn-sm btn-outline-secondary mt-3">
+        Ver informacion familiar completa
+      </a>
+    </div>
+
+    <div class="card card-metric p-3">
+      <div class="dash-chart-title">Actividad del timbre -- ultimos 7 dias</div>
+      <div class="dash-bars" id="inicioBarsTimbre" role="img" aria-label="Grafico de barras de toques de timbre de los ultimos 7 dias"></div>
+    </div>
+
+  </div>
+
+  <div class="col-lg-4">
+
+    <div class="card card-metric p-3 mb-3">
+      <div class="dash-chart-title">Horario de hoy</div>
+      <div class="row g-2">
+        <div class="col-4 horario-tile">
+          <div class="horario-tile-label">Entrada</div>
+          <div class="horario-tile-value">{{ horarios.entrada }}</div>
+        </div>
+        <div class="col-4 horario-tile">
+          <div class="horario-tile-label">Recreo</div>
+          <div class="horario-tile-value">{{ horarios.recreo }}</div>
+        </div>
+        <div class="col-4 horario-tile">
+          <div class="horario-tile-label">Salida</div>
+          <div class="horario-tile-value">{{ horarios.salida }}</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card card-metric p-4 mb-3 text-center">
+      <h6 class="mt-2 mb-2" style="color: var(--azul); font-weight:800;">Tienes una duda?</h6>
       <p class="text-muted mb-0" style="font-size:0.9rem;">
-        Si necesitas algo, puedes escribirnos desde la sección de
-        <a href="/contacto/">Contacto</a> de nuestra página principal.
+        Preguntale al asistente virtual desde el boton dorado en la
+        esquina inferior derecha.
       </p>
     </div>
+
+    <div class="card card-metric p-4 text-center">
+      <p class="text-muted mb-0" style="font-size:0.9rem;">
+        Si necesitas algo mas, puedes escribirnos desde la seccion de
+        <a href="/contacto/">Contacto</a> de nuestra pagina principal.
+      </p>
+    </div>
+
   </div>
 </div>
+
+{{ serie_timbre|json_script:"serie-timbre-data" }}
+<script>
+(function () {
+  var DIAS_SEMANA = ["Dom", "Lun", "Mar", "Mie", "Jue", "Vie", "Sab"];
+  var COLOR_TIMBRE = "#F2A6C2";
+
+  function formatearDiaSemana(fechaIso) {
+    var partes = fechaIso.split("-");
+    var fecha = new Date(Date.UTC(+partes[0], +partes[1] - 1, +partes[2]));
+    return DIAS_SEMANA[fecha.getUTCDay()];
+  }
+
+  function renderBars(contenedorId, serie, color) {
+    var cont = document.getElementById(contenedorId);
+    if (!cont) return;
+    var max = 1;
+    (serie || []).forEach(function (p) { if (p.total > max) max = p.total; });
+    cont.innerHTML = "";
+    (serie || []).forEach(function (p) {
+      var col = document.createElement("div");
+      col.className = "dash-bar-col";
+
+      var valor = document.createElement("div");
+      valor.className = "dash-bar-value";
+      valor.textContent = p.total;
+
+      var track = document.createElement("div");
+      track.className = "dash-bar-track";
+      var barra = document.createElement("div");
+      barra.className = "dash-bar";
+      var pct = p.total > 0 ? Math.max((p.total / max) * 100, 4) : 1;
+      barra.style.height = pct + "%";
+      barra.style.background = color;
+      barra.title = p.fecha + ": " + p.total;
+      track.appendChild(barra);
+
+      var etiqueta = document.createElement("div");
+      etiqueta.className = "dash-bar-date";
+      etiqueta.textContent = formatearDiaSemana(p.fecha);
+
+      col.appendChild(valor);
+      col.appendChild(track);
+      col.appendChild(etiqueta);
+      cont.appendChild(col);
+    });
+  }
+
+  var datosEl = document.getElementById("serie-timbre-data");
+  var serieTimbre = datosEl ? JSON.parse(datosEl.textContent) : [];
+  renderBars("inicioBarsTimbre", serieTimbre, COLOR_TIMBRE);
+})();
+</script>
 
 {% endblock %}

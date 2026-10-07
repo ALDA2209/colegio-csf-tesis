@@ -16,6 +16,7 @@ from .auth import (
     registrar_historial_matricula,
     requiere_login,
     usuario_actual,
+    usuario_id_actual,
     usuario_rol,
 )
 from .correo import enviar_correo
@@ -37,6 +38,7 @@ from .timbre import (
     obtener_eventos_hoy,
     obtener_horarios,
     registrar_evento_manual,
+    serie_timbre_ultimos_7_dias,
 )
 
 
@@ -103,8 +105,12 @@ def panel_dashboard_datos(request):
 @requiere_login
 def panel_inicio(request):
     if usuario_rol(request) == "familia":
+        hijos = alumnos_de_padre(usuario_id_actual(request))
         return render(request, "panel/inicio_familia.html", {
             "usuario_nombre": usuario_actual(request),
+            "hijos": hijos,
+            "horarios": obtener_horarios(),
+            "serie_timbre": serie_timbre_ultimos_7_dias(),
         })
 
     solicitudes = listar_solicitudes()
