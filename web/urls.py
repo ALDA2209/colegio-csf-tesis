@@ -28,7 +28,6 @@ urlpatterns = [
     path('panel/dashboard/', panel.panel_dashboard, name='panel_dashboard'),
     path('panel/dashboard/datos/', panel.panel_dashboard_datos, name='panel_dashboard_datos'),
     path('panel/chatbot/', panel.panel_chatbot, name='panel_chatbot'),
-    path('panel/asistente/', panel.panel_asistente, name='panel_asistente'),
     path('panel/registro-ml/', panel_ml.panel_registro_ml, name='panel_registro_ml'),
     path('panel/matriculas/', panel.panel_matriculas, name='panel_matriculas'),
     path('panel/asuntos/', panel.panel_asuntos, name='panel_asuntos'),

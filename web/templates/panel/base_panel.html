@@ -170,7 +170,6 @@
           <a href="{% url 'panel_justificaciones' %}" class="panel-link panel-link-sub {% if request.resolver_match.url_name == 'panel_justificaciones' %}active{% endif %}">&#8618; Justificaciones</a>
         {% endif %}
         <a href="{% url 'panel_timbre' %}" class="panel-link {% if request.resolver_match.url_name == 'panel_timbre' %}active{% endif %}">Timbre</a>
-        <a href="{% url 'panel_asistente' %}" class="panel-link {% if request.resolver_match.url_name == 'panel_asistente' %}active{% endif %}">Asistente</a>
         {% if usuario_rol == 'personal' %}
           <a href="{% url 'panel_matriculas' %}" class="panel-link {% if request.resolver_match.url_name == 'panel_matriculas' %}active{% endif %}">Matriculas</a>
           <a href="{% url 'panel_asuntos' %}" class="panel-link {% if request.resolver_match.url_name == 'panel_asuntos' %}active{% endif %}">Asuntos</a>

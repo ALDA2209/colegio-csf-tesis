@@ -130,13 +130,6 @@ def panel_inicio(request):
 
 
 @requiere_login
-def panel_asistente(request):
-    return render(request, "panel/asistente.html", {
-        "usuario_nombre": usuario_actual(request),
-    })
-
-
-@requiere_login
 def panel_matriculas(request):
     if usuario_rol(request) != "personal":
         return redirect("panel_inicio")
