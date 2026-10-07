@@ -116,8 +116,9 @@ Autenticacion: header `Authorization: Bearer <token>` (obtenido en
 - `GET /api/movil/estadisticas/resumen/` -- dashboard completo (series 7
   dias, actividad reciente, riesgo de inasistencia por ML)
 - `POST /api/movil/fcm-token/` -- registrar token de notificaciones push
-- `POST /api/movil/chatbot/` -- chatbot institucional (via Gemini) --
-  **actualmente reportado como no funcional, pendiente de revisar**
+- `POST /api/movil/chatbot/` -- chatbot institucional (via Gemini, 3
+  modelos en cascada + respaldo local) -- diagnosticado y corregido,
+  funcionando en produccion.
 
 **Secciones restringidas (requieren `es_director: true`):**
 
@@ -138,8 +139,11 @@ ya usaba el panel web (mismas funciones de `alumnos.py`, `timbre.py`,
 
 ## Estado actual / pendientes conocidos
 
-- El **chatbot** (`web/chatbot.py`, usa Gemini) fue mencionado por el
-  dueno como "no funciona bien todavia" -- pendiente de diagnosticar.
+- El **chatbot** (`web/chatbot.py`): diagnosticado -- el problema eran
+  errores 503 intermitentes de Gemini y cuota agotada en un modelo.
+  Corregido con cascada de 3 modelos (`gemini-3.7-flash`,
+  `gemini-3.8-flash`, `gemini-3.1-pro-preview`, en ese orden) y
+  respaldo local si los tres fallan. Mismo backend para web y app.
 - Hay registros de prueba en Mongo de sesiones de testing anteriores
   (nombres como "PRUEBA MANUAL BORRAR", "PRUEBA TERMINAL") que se
   ofrecieron limpiar pero sigue pendiente.
@@ -153,35 +157,6 @@ El codigo de la app Android esta en un repositorio separado:
 `ALDA2209/ColegioCSF_APP`. Tiene su propio README con el detalle de esa
 parte. Ambos proyectos comparten la misma base de datos MongoDB Atlas y
 se comunican exclusivamente via la API descrita arriba.
-
-
-## Actualizacion (chatbot): migracion a Flowise
-
-Se decidio reemplazar la implementacion actual del chatbot (`web/chatbot.py` + Gemini)
-por **Flowise** (https://flowiseai.com), una plataforma low-code para armar flujos de
-chatbots/agentes con LLM sin programar toda la logica a mano.
-
-- El flujo se administra en Flowise Cloud (`cloud.flowiseai.com`), dentro del proyecto "TESIS-1".
-- La integracion se hace embebiendo el widget oficial `flowise-embed` (via CDN jsDelivr),
-  apuntando al `chatflowid` del flujo propio y a `apiHost: https://cloud.flowiseai.com`.
-  Ejemplo del snippet de embed:
-
-```html
-  <script type="module">
-    import Chatbot from "https://cdn.jsdelivr.net/npm/flowise-embed/dist/web.js"
-    Chatbot.init({
-      chatflowid: "<id-del-chatflow>",
-      apiHost: "https://cloud.flowiseai.com",
-    })
-  </script>
-```
-
-- Pendiente: retirar o dejar en desuso la logica actual en `web/chatbot.py` y su endpoint
-  asociado en `movil.py` una vez que Flowise este embebido y funcionando en el panel web.
-- Pendiente de decidir: si el chatbot dentro de la app Android tambien se conecta a este
-  mismo flujo de Flowise (llamando directo a su API o embebiendolo en un WebView), o si el
-  chatbot queda solo disponible en el panel web.
-
 
 ## Modelo de Machine Learning: prediccion de riesgo de inasistencia
 

@@ -17,7 +17,7 @@ LIMITE_SEGUNDOS = 10
 # Se prueban en orden: si uno falla se intenta con el siguiente, en vez
 # de dejar al padre/apoderado sin respuesta. El ultimo es un modelo "pro"
 # (capacidad separada de los "flash") por si estos estan saturados.
-MODELOS = ["gemini-3.8-flash", "gemini-3.7-flash", "gemini-3.1-pro-preview"]
+MODELOS = ["gemini-3.7-flash", "gemini-3.8-flash", "gemini-3.1-pro-preview"]
 
 CONTEXTO_COLEGIO = """
 Eres el asistente virtual de la IEI Cuna Jardin "Carlos Showing Ferrari",
