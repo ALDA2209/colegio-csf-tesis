@@ -64,11 +64,17 @@
     .panel-chatbot-send { background:var(--oro); color:var(--azul); border:none; border-radius:8px; padding:0 14px;
       font-weight:800; font-size:13px; cursor:pointer; }
     .panel-sidebar-footer { border-top:1px solid rgba(255,255,255,.12); padding-top:16px; margin-top:16px; margin-bottom:14px; }
-    .panel-footer-link { display:block; color:rgba(255,255,255,.6); font-size:15.5px; text-decoration:none; margin-bottom:16px; padding:4px 0; }
-    .panel-user { display:flex; align-items:center; justify-content:space-between; gap:8px; }
-    .panel-user-name { font-size:12.5px; color:rgba(255,255,255,.85); font-weight:600;
-      overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:130px; }
-    .panel-btn-salir { background: var(--oro); color: var(--oro-oscuro); font-weight:700; border:none; flex-shrink:0; }
+    .panel-footer-link { display:flex; align-items:center; gap:8px; color:rgba(255,255,255,.75); font-size:14px; font-weight:600; text-decoration:none; margin-bottom:14px; padding:4px 0; transition: color .15s ease; }
+    .panel-footer-link:hover { color:#fff; }
+    .panel-footer-link svg { flex-shrink:0; }
+    .panel-user-card { display:flex; align-items:center; gap:10px; background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.1); border-radius:10px; padding:9px 11px; }
+    .panel-user-avatar { width:34px; height:34px; border-radius:50%; background:var(--oro); color:var(--oro-oscuro); display:flex; align-items:center; justify-content:center; font-weight:800; font-size:14px; flex-shrink:0; }
+    .panel-user-info { display:flex; flex-direction:column; min-width:0; flex:1; }
+    .panel-user-name { font-size:13px; color:#fff; font-weight:700;
+      overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .panel-user-role { font-size:11px; color:rgba(255,255,255,.55); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .panel-btn-salir { display:flex; align-items:center; justify-content:center; width:30px; height:30px; border-radius:8px; background:rgba(255,255,255,.08); color:rgba(255,255,255,.75); flex-shrink:0; transition: background .15s ease, color .15s ease; }
+    .panel-btn-salir:hover { background:var(--oro); color:var(--oro-oscuro); }
     .panel-main { flex:1; min-width:0; padding: 32px 36px; }
     .panel-topbar { display:flex; align-items:center; gap:12px; background:var(--azul); color:#fff; padding:12px 16px; }
     .panel-toggle { background:transparent; border:1px solid rgba(255,255,255,.3); color:#fff; }
@@ -201,10 +207,19 @@
         })();
       </script>
       <div class="panel-sidebar-footer">
-        <a href="{% url 'inicio' %}" class="panel-footer-link">&larr; Volver al sitio</a>
-        <div class="panel-user">
-          <span class="panel-user-name">{{ usuario_nombre }}</span>
-          <a class="btn btn-sm panel-btn-salir" href="{% url 'panel_logout' %}">Salir</a>
+        <a href="{% url 'inicio' %}" class="panel-footer-link">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+          <span>Volver al sitio</span>
+        </a>
+        <div class="panel-user-card">
+          <div class="panel-user-avatar">{{ usuario_nombre|first|upper }}</div>
+          <div class="panel-user-info">
+            <span class="panel-user-name">{{ usuario_nombre }}</span>
+            <span class="panel-user-role">{% if usuario_rol == 'familia' %}Familia{% else %}Personal del colegio{% endif %}</span>
+          </div>
+          <a class="panel-btn-salir" href="{% url 'panel_logout' %}" title="Salir" aria-label="Salir">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+          </a>
         </div>
       </div>
     </div>
