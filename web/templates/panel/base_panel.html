@@ -26,11 +26,11 @@
     .panel-sidebar { width: 264px; flex-shrink: 0; background: var(--azul); }
     .panel-sidebar-inner { display:flex; flex-direction:column; height:100%; padding: 26px 20px;
       background: var(--azul); color: #fff; }
-    .panel-brand { display:flex; align-items:center; gap:14px; margin-bottom:34px; }
+    .panel-brand { display:flex; align-items:center; gap:14px; margin-bottom:34px; flex-shrink:0; }
     .panel-brand img { height:54px; }
     .panel-brand-title { font-weight:800; font-size:17.5px; line-height:1.3; }
     .panel-brand-sub { font-size:12px; color:rgba(255,255,255,.6); }
-    .panel-nav-links { display:flex; flex-direction:column; gap:clamp(9px, calc(9px + (100vh - 700px) * 0.07), 32px); flex:1; padding-top:14px; }
+    .panel-nav-links { display:flex; flex-direction:column; gap:clamp(9px, calc(9px + (100vh - 700px) * 0.07), 32px); flex:1; padding-top:14px; overflow-y:auto; min-height:0; }
     .panel-link { display:flex; align-items:center; gap:10px; padding:13px 16px; border-radius:8px;
       color:rgba(255,255,255,.78); text-decoration:none; font-weight:600; font-size:15.5px;
       transition: background .15s ease, color .15s ease; }
@@ -63,7 +63,7 @@
       color:#fff; padding:8px 10px; font-size:13.5px; }
     .panel-chatbot-send { background:var(--oro); color:var(--azul); border:none; border-radius:8px; padding:0 14px;
       font-weight:800; font-size:13px; cursor:pointer; }
-    .panel-sidebar-footer { border-top:1px solid rgba(255,255,255,.12); padding-top:16px; margin-top:16px; margin-bottom:14px; }
+    .panel-sidebar-footer { border-top:1px solid rgba(255,255,255,.12); padding-top:16px; margin-top:16px; margin-bottom:14px; flex-shrink:0; }
     .panel-footer-link { display:flex; align-items:center; gap:8px; color:rgba(255,255,255,.8); font-size:13.5px; font-weight:600; text-decoration:none; margin-bottom:12px; padding:9px 11px; background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.09); border-radius:10px; transition: background .15s ease, color .15s ease, border-color .15s ease; }
     .panel-footer-link:hover { background:rgba(255,255,255,.09); color:#fff; border-color:rgba(255,255,255,.16); }
     .panel-footer-link svg { flex-shrink:0; }
@@ -85,7 +85,7 @@
       .panel-sidebar { width: 264px; }
     }
     @media (min-width: 992px) {
-      .panel-sidebar { position: sticky; top: 0; height: 100vh; overflow-y: auto; }
+      .panel-sidebar { position: sticky; top: 0; height: 100vh; overflow: hidden; }
     }
 
     [data-theme="dark"] body { background: #0a1530; }
