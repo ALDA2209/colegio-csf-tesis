@@ -28,6 +28,7 @@ from .alumnos import (
     alumnos_pendientes,
     alumnos_que_marcaron_entrada_hoy,
     aprobar_alumno,
+    crear_alumno,
     editar_alumno,
     editar_evento_alumno,
     eliminar_alumno,
@@ -36,9 +37,11 @@ from .alumnos import (
     eventos_recientes_alumnos,
     hijos_con_eventos_de_hoy,
     justificar_falta_alumno,
+    listar_justificaciones_de_padre,
     marcar_evento_alumno,
     rechazar_alumno,
     serie_asistencias_ultimos_7_dias,
+    solicitar_justificacion_falta,
 )
 from .auth import (
     aprobar_registro,
@@ -259,6 +262,104 @@ def api_movil_dashboard(request):
     if usuario.get("rol") == "familia":
         datos["hijos"] = hijos_con_eventos_de_hoy(usuario["_id"])
     return JsonResponse(datos)
+@require_http_methods(["GET"])
+@requiere_token_movil
+def api_movil_mis_hijos(request):
+    """Datos para la pantalla 'Informacion familiar' de la app movil (rol
+    familia): sus hijos (en cualquier estado) y sus solicitudes de
+    justificacion de falta -- mismo contenido que panel_mis_hijos en la
+    web, en formato JSON."""
+    padre_id = request.usuario_movil["_id"]
+    hijos = alumnos_de_padre(padre_id)
+    resultado_hijos = []
+    for h in hijos:
+        item = {
+            "id": str(h["_id"]),
+            "nombre": h.get("nombre", ""),
+            "apellidos": h.get("apellidos", ""),
+            "edad": h.get("edad"),
+            "estado": h.get("estado", "pendiente"),
+        }
+        if h.get("estado") == "aprobado":
+            item["eventos_hoy"] = eventos_hoy_de_alumno(h["_id"])
+        resultado_hijos.append(item)
+
+    justificaciones = listar_justificaciones_de_padre(padre_id)
+    resultado_justificaciones = [
+        {
+            "id": j["id"],
+            "alumno_nombre": j["alumno_nombre"],
+            "fecha": j["fecha"].isoformat(),
+            "motivo": j["motivo"],
+            "estado": j["estado"],
+            "motivo_rechazo": j["motivo_rechazo"],
+        }
+        for j in justificaciones
+    ]
+
+    return JsonResponse({
+        "hijos": resultado_hijos,
+        "justificaciones": resultado_justificaciones,
+    })
+
+
+@csrf_exempt
+@require_http_methods(["POST"])
+@requiere_token_movil
+def api_movil_solicitar_justificacion(request):
+    """El padre solicita, desde la app, que se justifique la falta de su
+    hijo/a en una fecha especifica. Queda pendiente hasta que el personal
+    la apruebe o rechace desde el panel. Body: {"alumno_id": "...",
+    "fecha": "YYYY-MM-DD", "motivo": "..."}."""
+    try:
+        datos = json.loads(request.body or "{}")
+    except json.JSONDecodeError:
+        return JsonResponse({"error": "JSON invalido"}, status=400)
+
+    padre_id = request.usuario_movil["_id"]
+    alumno_id_str = (datos.get("alumno_id") or "").strip()
+    fecha_str = (datos.get("fecha") or "").strip()
+    motivo = datos.get("motivo", "")
+
+    hijos_ids = {
+        str(h["_id"]) for h in alumnos_de_padre(padre_id)
+        if h.get("estado") == "aprobado"
+    }
+    if alumno_id_str not in hijos_ids:
+        return JsonResponse({"error": "no puedes solicitar justificacion para ese alumno"}, status=400)
+
+    try:
+        fecha_local = datetime.strptime(fecha_str, "%Y-%m-%d").date()
+    except ValueError:
+        return JsonResponse({"error": "fecha invalida, formato esperado YYYY-MM-DD"}, status=400)
+
+    solicitar_justificacion_falta(alumno_id_str, fecha_local, motivo=motivo, padre_id=padre_id)
+    return JsonResponse({"ok": True})
+
+
+@csrf_exempt
+@require_http_methods(["POST"])
+@requiere_token_movil
+def api_movil_solicitar_matricula_hijo(request):
+    """El padre agrega, desde la app, a un hijo/a adicional. Queda
+    pendiente de aprobacion del personal, igual que '+ Agregar hijo/a' en
+    el panel web. Body: {"nombre": "...", "apellidos": "...", "edad": 3}."""
+    try:
+        datos = json.loads(request.body or "{}")
+    except json.JSONDecodeError:
+        return JsonResponse({"error": "JSON invalido"}, status=400)
+
+    nombre = (datos.get("nombre") or "").strip()
+    apellidos = (datos.get("apellidos") or "").strip()
+    edad = datos.get("edad")
+
+    if not nombre or not apellidos or edad in (None, ""):
+        return JsonResponse({"error": "nombre, apellidos y edad son requeridos"}, status=400)
+
+    crear_alumno(request.usuario_movil["_id"], nombre, apellidos, edad)
+    return JsonResponse({"ok": True})
+
+
 @require_http_methods(["GET"])
 @requiere_token_movil
 @requiere_personal_movil
