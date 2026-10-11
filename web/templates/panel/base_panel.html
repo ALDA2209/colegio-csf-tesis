@@ -207,6 +207,13 @@
     .panel-link-icon { width: 27px; height: 27px; border-radius: 8px; background: rgba(255,255,255,.07); color: rgba(255,255,255,.72); display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: background .15s ease, color .15s ease; }
     .panel-nav-links .panel-link:hover .panel-link-icon,
     .panel-nav-links .panel-link.active .panel-link-icon { background: var(--oro); color: var(--azul); }
+    /* ---- Logo, volver al sitio y salir: mismo efecto de vida ---- */
+    .panel-sidebar img { filter: drop-shadow(0 6px 14px rgba(245,200,0,.25)); }
+    .panel-link-icon-sm { width: 22px; height: 22px; }
+    .panel-footer-link:hover .panel-link-icon,
+    .panel-footer-link:focus-visible .panel-link-icon { background: var(--oro); color: var(--azul); }
+    .panel-sidebar-footer .panel-btn-salir { box-shadow: 0 3px 10px rgba(0,0,0,.18); transition: background .15s ease, color .15s ease, box-shadow .15s ease, transform .15s ease; }
+    .panel-sidebar-footer .panel-btn-salir:hover { background: var(--oro); color: var(--azul); box-shadow: 0 6px 16px rgba(245,200,0,.35); transform: translateY(-1px); }
   </style>
   {% block extra_css %}{% endblock %}
 </head>
@@ -270,7 +277,7 @@
       </script>
       <div class="panel-sidebar-footer">
         <a href="{% url 'inicio' %}" class="panel-footer-link">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+          <span class="panel-link-icon panel-link-icon-sm"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg></span>
           <span>Volver al sitio</span>
         </a>
         <div class="panel-user-card">
