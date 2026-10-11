@@ -214,6 +214,11 @@
     .panel-footer-link:focus-visible .panel-link-icon { background: var(--oro); color: var(--azul); }
     .panel-sidebar-footer .panel-btn-salir { box-shadow: 0 3px 10px rgba(0,0,0,.18); transition: background .15s ease, color .15s ease, box-shadow .15s ease, transform .15s ease; }
     .panel-sidebar-footer .panel-btn-salir:hover { background: var(--oro); color: var(--azul); box-shadow: 0 6px 16px rgba(245,200,0,.35); transform: translateY(-1px); }
+    /* ---- Ajustes: logo con mas sombra, avatar con sombra, Volver/Salir dorado siempre ---- */
+    .panel-sidebar img { filter: drop-shadow(0 8px 18px rgba(245,200,0,.55)); }
+    .panel-user-card .panel-user-avatar { box-shadow: 0 5px 14px rgba(245,200,0,.4); }
+    .panel-footer-link .panel-link-icon { background: var(--oro); color: var(--azul); }
+    .panel-sidebar-footer .panel-btn-salir { background: var(--oro); color: var(--azul); }
   </style>
   {% block extra_css %}{% endblock %}
 </head>
