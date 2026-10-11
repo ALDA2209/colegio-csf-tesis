@@ -150,7 +150,7 @@
     </div>
     <div class="al-stat k-naranja">
       <div class="al-stat-ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15 14"></polyline></svg></div>
-      <div><div class="al-stat-lab">Pendientes de aprobación</div><div class="al-stat-val">{{ pendientes|length }}</div></div>
+      <div><div class="al-stat-lab">Sin registro hoy</div><div class="al-stat-val" id="alSinRegistro">—</div></div>
     </div>
     <div class="al-stat k-verde">
       <div class="al-stat-ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg></div>
@@ -277,7 +277,7 @@
 (function(){
   var filas = document.querySelectorAll('#alLista .al-row');
   var cont = document.getElementById('alConRegistro');
-  if (cont) { var n = 0; filas.forEach(function(f){ if (f.dataset.reg === '1') n++; }); cont.textContent = n; }
+  if (cont) { var n = 0; filas.forEach(function(f){ if (f.dataset.reg === '1') n++; }); cont.textContent = n; var sr = document.getElementById('alSinRegistro'); if (sr) sr.textContent = filas.length - n; }
   var q = document.getElementById('alBuscar'), vacio = document.getElementById('alVacio');
   if (!q) return;
   function norm(t){ return (t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''); }
