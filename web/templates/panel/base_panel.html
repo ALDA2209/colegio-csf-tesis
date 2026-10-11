@@ -241,6 +241,16 @@
     .panel-nav-links .panel-sublink.active { color: #fff; font-weight: 800; background: rgba(245,200,0,.16); }
     .panel-sublink .panel-link-icon { width: 22px; height: 22px; border-radius: 7px; }
     .panel-sublink .panel-link-icon svg { width: 13px; height: 13px; }
+    /* ---- Menu: barra de desplazamiento fina y discreta ---- */
+    .panel-nav-links { padding-right: 2px; }
+    .panel-nav-links::-webkit-scrollbar { width: 6px; }
+    .panel-nav-links::-webkit-scrollbar-track { background: transparent; }
+    .panel-nav-links::-webkit-scrollbar-thumb { background: rgba(255,255,255,.18); border-radius: 999px; }
+    .panel-nav-links::-webkit-scrollbar-thumb:hover { background: rgba(245,200,0,.75); }
+    .panel-nav-links::-webkit-scrollbar-button { display: none; width: 0; height: 0; }
+    @supports not selector(::-webkit-scrollbar) {
+      .panel-nav-links { scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.22) transparent; }
+    }
   </style>
   {% block extra_css %}{% endblock %}
 </head>
@@ -272,9 +282,9 @@
           <div class="panel-group">
             <div class="panel-group-head">
               <a href="{% url 'panel_alumnos' %}" class="panel-link {% if request.resolver_match.url_name == 'panel_alumnos' %}active{% endif %}"><span class="panel-link-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg></span>Alumnos</a>
-              <button type="button" class="panel-group-toggle{% if request.resolver_match.url_name == 'panel_alumnos' or request.resolver_match.url_name == 'panel_justificaciones' or request.resolver_match.url_name == 'panel_matriculas' or request.resolver_match.url_name == 'panel_asuntos' or request.resolver_match.url_name == 'panel_registro_ml' or request.resolver_match.url_name == 'panel_riesgo_inasistencia' or request.resolver_match.url_name == 'panel_editar_alumno' or request.resolver_match.url_name == 'panel_editar_evento_alumno' %}{% else %} collapsed{% endif %}" data-bs-toggle="collapse" data-bs-target="#panelSubAlumnos" aria-expanded="{% if request.resolver_match.url_name == 'panel_alumnos' or request.resolver_match.url_name == 'panel_justificaciones' or request.resolver_match.url_name == 'panel_matriculas' or request.resolver_match.url_name == 'panel_asuntos' or request.resolver_match.url_name == 'panel_registro_ml' or request.resolver_match.url_name == 'panel_riesgo_inasistencia' or request.resolver_match.url_name == 'panel_editar_alumno' or request.resolver_match.url_name == 'panel_editar_evento_alumno' %}true{% else %}false{% endif %}" aria-controls="panelSubAlumnos" aria-label="Mostrar u ocultar las secciones de Alumnos"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></button>
+              <button type="button" class="panel-group-toggle" data-bs-toggle="collapse" data-bs-target="#panelSubAlumnos" aria-expanded="true" aria-controls="panelSubAlumnos" aria-label="Mostrar u ocultar las secciones de Alumnos"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></button>
             </div>
-            <div class="collapse{% if request.resolver_match.url_name == 'panel_alumnos' or request.resolver_match.url_name == 'panel_justificaciones' or request.resolver_match.url_name == 'panel_matriculas' or request.resolver_match.url_name == 'panel_asuntos' or request.resolver_match.url_name == 'panel_registro_ml' or request.resolver_match.url_name == 'panel_riesgo_inasistencia' or request.resolver_match.url_name == 'panel_editar_alumno' or request.resolver_match.url_name == 'panel_editar_evento_alumno' %} show{% endif %}" id="panelSubAlumnos">
+            <div class="collapse show" id="panelSubAlumnos">
               <div class="panel-subnav">
                 <a href="{% url 'panel_justificaciones' %}" class="panel-link panel-sublink {% if request.resolver_match.url_name == 'panel_justificaciones' %}active{% endif %}"><span class="panel-link-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"></path><rect x="9" y="3" width="6" height="4" rx="1"></rect><path d="m9 14 2 2 4-4"></path></svg></span>Justificaciones</a>
                 {% if usuario_rol == 'personal' %}
