@@ -862,6 +862,7 @@ def resumen_dashboard():
     registros = registros[:20]
     for r in registros:
         r.pop("_timestamp_orden", None)
+    riesgo_completo = riesgo_inasistencia_alumnos(limite=None)
     return {
         "total_alumnos": total_alumnos,
         "asistencias_hoy": asistencias_hoy,
@@ -869,7 +870,11 @@ def resumen_dashboard():
         "serie_asistencias": serie_asistencias,
         "serie_timbre": serie_timbre,
         "registros": registros,
-        "riesgo_alumnos": riesgo_inasistencia_alumnos(),
+        "riesgo_alumnos": riesgo_completo[:10],
+        "riesgo_resumen": {
+            "alto": sum(1 for r in riesgo_completo if r["riesgo"] == "Alto"),
+            "medio": sum(1 for r in riesgo_completo if r["riesgo"] == "Medio"),
+        },
     }
 
 

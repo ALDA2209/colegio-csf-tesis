@@ -112,40 +112,21 @@
 
   .dash-header-actions .btn { font-size: .8rem; }
 
-  .risk-item {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-  }
-  .risk-alumno { font-weight: 600; }
-  .risk-detalle {
-    font-size: .78rem;
-    color: #6c757d;
-    white-space: nowrap;
-    margin-left: auto;
-  }
-  [data-theme="dark"] .risk-detalle { color: rgba(238,241,250,.6); }
-  .risk-badge {
-    font-size: .68rem;
-    font-weight: 700;
-    padding: .3rem .6rem;
-    border-radius: 20px;
-    white-space: nowrap;
-    flex-shrink: 0;
-  }
-  .risk-badge-alto { background: #f8d7da; color: #842029; }
-  .risk-badge-medio { background: #fff3cd; color: #7a5a00; }
-  .risk-badge-bajo { background: #d1e7dd; color: #0f5132; }
-  [data-theme="dark"] .risk-badge-alto { background: rgba(220,53,69,.22); color: #ff8a94; }
-  [data-theme="dark"] .risk-badge-medio { background: rgba(255,193,7,.2); color: #ffd45e; }
-  [data-theme="dark"] .risk-badge-bajo { background: rgba(25,135,84,.22); color: #6fd39a; }
+  .dash-donut-wrap { display: flex; align-items: center; gap: 22px; flex-wrap: wrap; }
+  .dash-donut { position: relative; width: 140px; height: 140px; border-radius: 50%; flex-shrink: 0; transition: background .5s ease; }
+  .dash-donut-hole { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 92px; height: 92px; border-radius: 50%; background: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  [data-theme="dark"] .dash-donut-hole { background: #12224a; }
+  .dash-donut-total { font-size: 1.5rem; font-weight: 800; color: var(--azul); font-variant-numeric: tabular-nums; line-height: 1; }
+  [data-theme="dark"] .dash-donut-total { color: var(--oro); }
+  .dash-donut-total-label { font-size: .64rem; color: #6c757d; text-transform: uppercase; letter-spacing: .03em; margin-top: 2px; }
+  [data-theme="dark"] .dash-donut-total-label { color: rgba(238,241,250,.6); }
+  .dash-donut-legend { display: flex; flex-direction: column; gap: 10px; flex: 1; min-width: 140px; }
+  .dash-donut-legend-item { display: flex; align-items: center; gap: 10px; }
+  .dash-donut-dot { width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; }
+  .dash-donut-legend-label { font-weight: 600; flex-grow: 1; }
+  .dash-donut-legend-value { font-weight: 700; color: var(--azul); font-variant-numeric: tabular-nums; }
+  [data-theme="dark"] .dash-donut-legend-value { color: var(--oro); }
 
-  .risk-nota {
-    font-size: .75rem;
-    color: #6c757d;
-    margin-top: .5rem;
-  }
-  [data-theme="dark"] .risk-nota { color: rgba(238,241,250,.6); }
 </style>
 {% endblock %}
 {% block content %}
@@ -176,16 +157,42 @@
 </div>
 
 <div class="row g-3 mb-3">
-  <div class="col-md-6">
-    <div class="card card-metric p-3">
+  <div class="col-md-6 col-xl-4">
+    <div class="card card-metric p-3 h-100">
       <div class="dash-chart-title">Asistencias &mdash; últimos 7 días</div>
       <div class="dash-bars" id="dashBarsAsistencias" role="img" aria-label="Gráfico de barras de asistencias de los últimos 7 días"></div>
     </div>
   </div>
-  <div class="col-md-6">
-    <div class="card card-metric p-3">
+  <div class="col-md-6 col-xl-4">
+    <div class="card card-metric p-3 h-100">
       <div class="dash-chart-title">Timbre &mdash; últimos 7 días</div>
       <div class="dash-bars" id="dashBarsTimbre" role="img" aria-label="Gráfico de barras de toques de timbre de los últimos 7 días"></div>
+    </div>
+  </div>
+  <div class="col-md-12 col-xl-4">
+    <div class="card card-metric p-3 h-100">
+      <div class="dash-chart-title">Riesgo de inasistencia</div>
+      <div class="dash-donut-wrap" id="dashDonutWrap" style="display:none;">
+        <div class="dash-donut" id="dashDonut" role="img" aria-label="Alumnos en riesgo alto y medio">
+          <div class="dash-donut-hole">
+            <span class="dash-donut-total" id="dashDonutTotal">0</span>
+            <span class="dash-donut-total-label">en riesgo</span>
+          </div>
+        </div>
+        <div class="dash-donut-legend">
+          <div class="dash-donut-legend-item">
+            <span class="dash-donut-dot" id="dashDonutDotAlto"></span>
+            <span class="dash-donut-legend-label">Riesgo alto</span>
+            <span class="dash-donut-legend-value" id="dashDonutAlto">0</span>
+          </div>
+          <div class="dash-donut-legend-item">
+            <span class="dash-donut-dot" id="dashDonutDotMedio"></span>
+            <span class="dash-donut-legend-label">Riesgo medio</span>
+            <span class="dash-donut-legend-value" id="dashDonutMedio">0</span>
+          </div>
+        </div>
+      </div>
+      <div class="text-muted" id="dashDonutVacio" style="font-size:.88rem;">Sin alumnos en riesgo por ahora.</div>
     </div>
   </div>
 </div>
@@ -203,19 +210,13 @@
   </ul>
 </div>
 
-<div class="card card-metric p-3 mt-3">
-  <div class="dash-chart-title">Riesgo de inasistencia &mdash; Machine Learning</div>
-  <ul class="list-group list-group-flush" id="dashRiesgoList" role="img" aria-label="Alumnos ordenados por riesgo de inasistencia calculado por un modelo de Machine Learning">
-    <li class="list-group-item text-muted text-center">Cargando...</li>
-  </ul>
-  <div class="risk-nota" id="dashRiesgoNota"></div>
-</div>
-
 {{ datos_iniciales|json_script:"dashboard-data-inicial" }}
 <script>
 (function () {
   var COLOR_ASISTENCIAS = '#F5C800';
   var COLOR_TIMBRE = '#F2A6C2';
+  var COLOR_RIESGO_ALTO = '#dc3545';
+  var COLOR_RIESGO_MEDIO = '#F5C800';
   var LIMITE_FEED_CORTO = 6;
   var URL_DATOS = "{% url 'panel_dashboard_datos' %}";
 
@@ -307,49 +308,29 @@
     });
   }
 
-  function pintarRiesgo(lista) {
-    var cont = document.getElementById('dashRiesgoList');
-    var nota = document.getElementById('dashRiesgoNota');
-    if (!cont) return;
-    cont.innerHTML = '';
-
-    if (!lista || lista.length === 0) {
-      var vacio = document.createElement('li');
-      vacio.className = 'list-group-item text-muted text-center';
-      vacio.textContent = 'Aún no hay suficientes alumnos aprobados para calcular el riesgo (se necesitan al menos 4).';
-      cont.appendChild(vacio);
-      if (nota) nota.textContent = '';
+  function pintarDona(resumen) {
+    var wrap = document.getElementById('dashDonutWrap');
+    var vacio = document.getElementById('dashDonutVacio');
+    var dona = document.getElementById('dashDonut');
+    if (!wrap || !dona) return;
+    var alto = resumen ? (+resumen.alto || 0) : 0;
+    var medio = resumen ? (+resumen.medio || 0) : 0;
+    var total = alto + medio;
+    if (total === 0) {
+      wrap.style.display = 'none';
+      if (vacio) vacio.style.display = '';
       return;
     }
-
-    var clasePorRiesgo = { Alto: 'risk-badge-alto', Medio: 'risk-badge-medio', Bajo: 'risk-badge-bajo' };
-
-    lista.forEach(function (r) {
-      var item = document.createElement('li');
-      item.className = 'list-group-item risk-item';
-
-      var badge = document.createElement('span');
-      badge.className = 'risk-badge ' + (clasePorRiesgo[r.riesgo] || 'risk-badge-medio');
-      badge.textContent = r.riesgo;
-
-      var nombre = document.createElement('span');
-      nombre.className = 'risk-alumno';
-      nombre.textContent = r.alumno;
-
-      var detalle = document.createElement('span');
-      detalle.className = 'risk-detalle';
-      var etiquetaDiasR = r.dias_con_dato === 1 ? 'dia registrado' : 'dias registrados';
-      detalle.textContent = r.dias_con_dato + ' ' + etiquetaDiasR + ' · Asistió ' + r.dias_asistio + ' · No asistió ' + r.dias_no_asistio + ' · Tardanza ' + r.dias_tardanza;
-
-      item.appendChild(badge);
-      item.appendChild(nombre);
-      item.appendChild(detalle);
-      cont.appendChild(item);
-    });
-
-    if (nota) {
-      nota.textContent = 'Calculado con un modelo de Machine Learning (Random Forest) entrenado con el historial de asistencia de cada alumno.';
-    }
+    wrap.style.display = 'flex';
+    if (vacio) vacio.style.display = 'none';
+    var pAlto = (alto / total) * 100;
+    dona.style.background = 'conic-gradient(' + COLOR_RIESGO_ALTO + ' 0 ' + pAlto + '%, ' + COLOR_RIESGO_MEDIO + ' ' + pAlto + '% 100%)';
+    document.getElementById('dashDonutTotal').textContent = total;
+    document.getElementById('dashDonutAlto').textContent = alto;
+    document.getElementById('dashDonutMedio').textContent = medio;
+    document.getElementById('dashDonutDotAlto').style.background = COLOR_RIESGO_ALTO;
+    document.getElementById('dashDonutDotMedio').style.background = COLOR_RIESGO_MEDIO;
+    dona.setAttribute('aria-label', 'Alumnos en riesgo: ' + alto + ' alto, ' + medio + ' medio');
   }
 
   function renderDashboard(datos) {
@@ -366,7 +347,7 @@
     ultimosRegistros = datos.registros || [];
     pintarFeed();
 
-    pintarRiesgo(datos.riesgo_alumnos);
+    pintarDona(datos.riesgo_resumen);
   }
 
   function actualizarDesdeServidor() {

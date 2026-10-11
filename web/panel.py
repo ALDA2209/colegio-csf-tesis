@@ -133,7 +133,7 @@ def panel_inicio(request):
 
     solicitudes = listar_solicitudes()
     pendientes_registro = listar_registros_pendientes()
-    riesgo_alumnos = riesgo_inasistencia_alumnos()
+    riesgo_alumnos = riesgo_inasistencia_alumnos(limite=None)
     en_riesgo_ml = sum(1 for r in riesgo_alumnos if r["riesgo"] in ("Alto", "Medio"))
 
     contexto = {
