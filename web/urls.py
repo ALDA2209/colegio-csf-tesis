@@ -27,6 +27,7 @@ urlpatterns = [
     path('panel/timbre/tocar/<str:tipo>/', panel.panel_tocar_timbre, name='panel_tocar_timbre'),
     path('panel/dashboard/', panel.panel_dashboard, name='panel_dashboard'),
     path('panel/dashboard/datos/', panel.panel_dashboard_datos, name='panel_dashboard_datos'),
+    path('panel/riesgo-inasistencia/', panel.panel_riesgo_inasistencia, name='panel_riesgo_inasistencia'),
     path('panel/chatbot/', panel.panel_chatbot, name='panel_chatbot'),
     path('panel/registro-ml/', panel_ml.panel_registro_ml, name='panel_registro_ml'),
     path('panel/matriculas/', panel.panel_matriculas, name='panel_matriculas'),

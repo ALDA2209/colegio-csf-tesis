@@ -103,6 +103,24 @@ def panel_dashboard_datos(request):
 
 
 @requiere_login
+def panel_riesgo_inasistencia(request):
+    if usuario_rol(request) != "personal":
+        return redirect("panel_inicio")
+
+    riesgo_alumnos = riesgo_inasistencia_alumnos(limite=None)
+    total_alto = sum(1 for r in riesgo_alumnos if r["riesgo"] == "Alto")
+    total_medio = sum(1 for r in riesgo_alumnos if r["riesgo"] == "Medio")
+
+    contexto = {
+        "usuario_nombre": usuario_actual(request),
+        "riesgo_alumnos": riesgo_alumnos,
+        "total_alto": total_alto,
+        "total_medio": total_medio,
+    }
+    return render(request, "panel/riesgo_inasistencia.html", contexto)
+
+
+@requiere_login
 def panel_inicio(request):
     if usuario_rol(request) == "familia":
         hijos = alumnos_de_padre(usuario_id_actual(request))

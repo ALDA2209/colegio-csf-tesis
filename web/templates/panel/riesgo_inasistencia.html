@@ -1,0 +1,65 @@
+{% extends 'panel/base_panel.html' %}
+{% block title %}Riesgo de inasistencia{% endblock %}
+{% block extra_css %}
+<style>
+  .risk-item { display: flex; align-items: center; gap: 12px; }
+  .risk-alumno { font-weight: 600; }
+  .risk-detalle { font-size: .78rem; color: #6c757d; white-space: nowrap; margin-left: auto; }
+  [data-theme="dark"] .risk-detalle { color: rgba(238,241,250,.6); }
+  .risk-badge { font-size: .68rem; font-weight: 700; padding: .3rem .6rem; border-radius: 20px; white-space: nowrap; flex-shrink: 0; }
+  .risk-badge-alto { background: #f8d7da; color: #842029; }
+  .risk-badge-medio { background: #fff3cd; color: #7a5a00; }
+  [data-theme="dark"] .risk-badge-alto { background: rgba(220,53,69,.22); color: #ff8a94; }
+  [data-theme="dark"] .risk-badge-medio { background: rgba(255,193,7,.2); color: #ffd45e; }
+  .risk-nota { font-size: .75rem; color: #6c757d; margin-top: .5rem; }
+  [data-theme="dark"] .risk-nota { color: rgba(238,241,250,.6); }
+</style>
+{% endblock %}
+{% block content %}
+
+<div class="page-header">
+  <div>
+    <div class="eyebrow">Machine Learning</div>
+    <h1 class="page-title">Riesgo de inasistencia</h1>
+    <p class="page-subtitle">Alumnos que el modelo identifica con riesgo de inasistencia, de mayor a menor</p>
+  </div>
+  <a href="{% url 'panel_inicio' %}" class="clock-chip text-decoration-none">&larr; Volver a Inicio</a>
+</div>
+
+<div class="stats-grid" style="grid-template-columns: repeat(2, 1fr); max-width: 480px;">
+  <div class="stat-card" style="--accent:#dc3545; --accent-shadow: rgba(220,53,69,.22);">
+    <div class="stat-icon" style="background:#dc3545; color:#fff; --icon-shadow: rgba(220,53,69,.35);">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+    </div>
+    <div><div class="stat-label">Riesgo alto</div><div class="stat-value">{{ total_alto }}</div></div>
+  </div>
+  <div class="stat-card" style="--accent:#F5C800; --accent-shadow: rgba(245,200,0,.28);">
+    <div class="stat-icon" style="background:#d97706; color:#fff; --icon-shadow: rgba(217,119,6,.4);">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+    </div>
+    <div><div class="stat-label">Riesgo medio</div><div class="stat-value">{{ total_medio }}</div></div>
+  </div>
+</div>
+
+<div class="panel-card mt-3">
+  <h5 class="panel-card-title"><span class="panel-card-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg></span>Lista completa</h5>
+  {% if riesgo_alumnos %}
+    <ul class="list-group list-group-flush mt-2">
+      {% for r in riesgo_alumnos %}
+      <li class="list-group-item risk-item">
+        <span class="risk-badge {% if r.riesgo == 'Alto' %}risk-badge-alto{% else %}risk-badge-medio{% endif %}">{{ r.riesgo }}</span>
+        <span class="risk-alumno">{{ r.alumno }}</span>
+        <span class="risk-detalle">{{ r.dias_con_dato }} {% if r.dias_con_dato == 1 %}día registrado{% else %}días registrados{% endif %} &middot; Asistió {{ r.dias_asistio }} &middot; No asistió {{ r.dias_no_asistio }} &middot; Tardanza {{ r.dias_tardanza }}</span>
+      </li>
+      {% endfor %}
+    </ul>
+    <div class="risk-nota">Calculado con un modelo de Machine Learning (Random Forest) entrenado con el historial de asistencia de cada alumno.</div>
+  {% else %}
+    <div class="empty-state">
+      <div class="empty-state-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg></div>
+      <div class="empty-state-text">Aún no hay suficientes alumnos aprobados con registro para calcular el riesgo (se necesitan al menos 4).</div>
+    </div>
+  {% endif %}
+</div>
+
+{% endblock %}
