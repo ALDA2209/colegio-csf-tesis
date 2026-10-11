@@ -1,123 +1,294 @@
 {% extends 'panel/base_panel.html' %}
 {% block title %}Alumnos{% endblock %}
 {% block content %}
-<div class="d-flex justify-content-between align-items-center mb-3">
-  <h4 class="mb-0" style="color: var(--azul); font-weight:800;">Alumnos</h4>
-  <a href="{% url 'panel_inicio' %}" class="text-decoration-none" style="color: var(--azul);">&larr; Volver</a>
-</div>
-{% if pendientes %}
-<div class="card card-metric p-3 mb-4">
-  <h5 class="mb-3" style="color: var(--azul); font-weight:800;">Pendientes de aprobación</h5>
-  <div class="table-responsive">
-    <table class="table align-middle">
-      <thead>
-        <tr>
-          <th>Fecha</th>
-          <th>Alumno</th>
-          <th>Edad</th>
-          <th>Padre/Madre</th>
-          <th></th>
-        </tr>
-      </thead>
-      <tbody>
-        {% for a in pendientes %}
-        <tr>
-          <td class="text-nowrap">{{ a.fecha_registro|date:"d/m/Y H:i" }}</td>
-          <td>{{ a.nombre }} {{ a.apellidos }}</td>
-          <td>{{ a.edad|default:"—" }}</td>
-          <td>{{ a.padre_nombre }}</td>
-          <td class="d-flex gap-2">
-            <form method="post" action="{% url 'panel_aprobar_alumno' a.id %}">
+<style>
+  /* ===== Alumnos: diseno moderno con la paleta CSF ===== */
+  .al-page {
+    --c-azul: var(--azul, #0D1B3E);
+    --c-azul-medio: var(--azul-medio, #12224A);
+    --c-azul-vivo: var(--azul-vivo, #2447C4);
+    --c-oro: var(--oro, #F5C800);
+    --c-oro-osc: var(--oro-oscuro, #6B4A00);
+    --c-verde: var(--verde, #16A34A);
+    --c-naranja: var(--naranja, #D97706);
+    --c-rojo: var(--rojo, #DC2626);
+    --c-gris: var(--gris, #6B7280);
+    --c-borde: rgba(13,27,62,.09);
+  }
+  /* fondo con tinte sutil (para que las tarjetas blancas resalten) */
+  body { background:
+      radial-gradient(900px 420px at 100% -5%, rgba(245,200,0,.13), transparent 60%),
+      radial-gradient(800px 420px at -5% 105%, rgba(36,71,196,.10), transparent 60%),
+      #f4f5f9; background-attachment: fixed; }
+
+  .al-head { display:flex; align-items:flex-end; justify-content:space-between; gap:16px; flex-wrap:wrap; margin-bottom:22px; }
+  .al-title { font-family:'Plus Jakarta Sans','Nunito',sans-serif; font-size:32px; font-weight:800; letter-spacing:-.012em; color:var(--c-azul); margin:0; }
+  .al-sub { font-size:14px; color:var(--c-gris); margin:6px 0 0; }
+  .al-back { display:inline-flex; align-items:center; gap:8px; font-weight:700; font-size:13.5px; color:var(--c-azul); text-decoration:none; background:#fff; border:1px solid var(--c-borde); padding:8px 16px 8px 10px; border-radius:999px; box-shadow:0 1px 3px rgba(13,27,62,.05),0 3px 10px rgba(13,27,62,.05); margin-right:56px; }
+  .al-back span { width:24px; height:24px; border-radius:50%; background:var(--c-oro); color:var(--c-azul); display:flex; align-items:center; justify-content:center; }
+
+  /* tarjetas de resumen */
+  .al-stats { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin-bottom:22px; }
+  @media (max-width:760px){ .al-stats{ grid-template-columns:1fr; } }
+  .al-stat { position:relative; overflow:hidden; display:flex; align-items:center; gap:16px; background:linear-gradient(165deg,#fff,#fbfbfd); border:1px solid var(--c-borde); border-radius:18px; padding:18px 22px; box-shadow:0 1px 3px rgba(13,27,62,.05),0 3px 10px rgba(13,27,62,.05); transition:transform .15s ease, box-shadow .15s ease; }
+  .al-stat::before { content:""; position:absolute; top:0; left:0; right:0; height:3px; background:var(--k); }
+  .al-stat:hover { transform:translateY(-3px); box-shadow:0 16px 32px var(--ks); }
+  .al-stat-ico { width:46px; height:46px; border-radius:14px; background:var(--k); color:#fff; display:flex; align-items:center; justify-content:center; flex-shrink:0; box-shadow:0 6px 16px var(--ks); }
+  .al-stat-lab { font-size:12px; font-weight:600; color:var(--c-gris); text-transform:uppercase; letter-spacing:.05em; }
+  .al-stat-val { font-family:'Plus Jakarta Sans','Nunito',sans-serif; font-size:30px; font-weight:800; letter-spacing:-.01em; color:var(--c-azul); line-height:1.1; }
+  .k-azul { --k:var(--c-azul-vivo); --ks:rgba(36,71,196,.30); }
+  .k-naranja { --k:var(--c-naranja); --ks:rgba(217,119,6,.30); }
+  .k-verde { --k:var(--c-verde); --ks:rgba(22,163,74,.30); }
+
+  /* contenedores */
+  .al-card { background:#fff; border:1px solid var(--c-borde); border-radius:20px; padding:20px 22px 22px; box-shadow:0 1px 3px rgba(13,27,62,.05),0 3px 10px rgba(13,27,62,.05); margin-bottom:22px; }
+  .al-card-head { display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap; margin-bottom:16px; }
+  .al-card-title { display:flex; align-items:center; gap:12px; margin:0; font-size:17px; font-weight:800; color:var(--c-azul); }
+  .al-card-title i { width:34px; height:34px; border-radius:11px; background:var(--k); color:#fff; display:flex; align-items:center; justify-content:center; box-shadow:0 6px 14px var(--ks); font-style:normal; }
+  .al-count { font-size:11.5px; font-weight:800; color:var(--c-azul); background:rgba(13,27,62,.07); padding:4px 11px; border-radius:999px; }
+
+  .al-search { position:relative; width:280px; max-width:100%; }
+  .al-search svg { position:absolute; left:14px; top:50%; transform:translateY(-50%); color:var(--c-gris); }
+  .al-search input { width:100%; border:1.5px solid #dfe4f2; border-radius:999px; padding:10px 16px 10px 40px; font-size:14px; font-family:inherit; background:#fff; color:var(--c-azul); outline:none; transition:border-color .15s, box-shadow .15s; }
+  .al-search input:focus { border-color:var(--c-azul-vivo); box-shadow:0 0 0 4px rgba(36,71,196,.14); }
+
+  /* lista de alumnos */
+  .al-cols, .al-sum { display:grid; grid-template-columns:minmax(0,2.3fr) 110px minmax(0,2fr) 128px; gap:14px; align-items:center; }
+  .al-cols { padding:0 16px 8px; font-size:11.5px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; color:var(--c-gris); }
+  .al-list { display:flex; flex-direction:column; gap:10px; }
+  .al-row { background:#fff; border:1px solid var(--c-borde); border-radius:16px; transition:box-shadow .15s ease, transform .15s ease, border-color .15s; }
+  .al-row:hover { transform:translateY(-2px); box-shadow:0 12px 26px rgba(13,27,62,.12); }
+  .al-row[open] { border-color:rgba(36,71,196,.35); box-shadow:0 14px 30px rgba(36,71,196,.14); transform:none; }
+  .al-sum { list-style:none; cursor:pointer; padding:12px 16px; }
+  .al-sum::-webkit-details-marker { display:none; }
+  .al-sum::marker { content:""; }
+  .al-who { display:flex; align-items:center; gap:14px; min-width:0; }
+  .al-av { width:42px; height:42px; border-radius:50%; flex-shrink:0; display:flex; align-items:center; justify-content:center; color:#fff; font-weight:800; font-size:14.5px; letter-spacing:.02em; text-transform:uppercase; box-shadow:0 6px 14px var(--ks); background:var(--k); }
+  .av-a { --k:var(--c-azul-vivo); --ks:rgba(36,71,196,.35); }
+  .av-b { --k:var(--c-verde);     --ks:rgba(22,163,74,.35); }
+  .av-c { --k:var(--c-naranja);   --ks:rgba(217,119,6,.35); }
+  .av-d { --k:var(--c-azul);      --ks:rgba(13,27,62,.35); }
+  .al-name { font-weight:800; font-size:15px; color:var(--c-azul); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .al-age { display:inline-flex; width:fit-content; font-size:12.5px; font-weight:800; color:var(--c-azul); background:rgba(245,200,0,.2); padding:5px 12px; border-radius:999px; }
+  .al-none { display:inline-flex; align-items:center; gap:8px; font-size:13px; color:var(--c-gris); }
+  .al-none::before { content:""; width:8px; height:8px; border-radius:50%; background:#c3c9d9; }
+  .al-chips { display:flex; flex-wrap:wrap; gap:6px; }
+  .al-chip { display:inline-flex; align-items:center; gap:6px; font-size:12.5px; font-weight:800; color:#fff; padding:5px 12px; border-radius:999px; background:var(--k); box-shadow:0 4px 10px var(--ks); }
+  .al-chip.entrada { --k:var(--c-verde);   --ks:rgba(22,163,74,.28); }
+  .al-chip.salida  { --k:var(--c-naranja); --ks:rgba(217,119,6,.28); }
+  .al-go { display:flex; align-items:center; justify-content:flex-end; gap:8px; }
+  .al-edit { display:inline-flex; align-items:center; gap:8px; font-weight:800; font-size:13px; color:var(--c-oro-osc); background:var(--c-oro); padding:7px 14px; border-radius:999px; box-shadow:0 6px 14px rgba(245,200,0,.4); }
+  .al-chev { color:var(--c-gris); transition:transform .2s ease; }
+  .al-row[open] .al-chev { transform:rotate(180deg); }
+
+  .al-body { display:grid; grid-template-columns:1fr 1fr; gap:14px; padding:4px 16px 18px; }
+  @media (max-width:860px){ .al-body{ grid-template-columns:1fr; } }
+  .al-panel { background:#f6f8fd; border:1px solid var(--c-borde); border-radius:14px; padding:16px; }
+  .al-panel h6 { font-size:12px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; color:var(--c-gris); margin:0 0 12px; }
+  .al-panel .form-control, .al-panel .form-select { border-radius:10px; border:1.5px solid #dfe4f2; }
+  .al-ev { padding:10px 0; border-top:1px dashed rgba(13,27,62,.14); }
+  .al-ev:first-of-type { border-top:0; padding-top:0; }
+
+  .btn-al { display:inline-flex; align-items:center; justify-content:center; gap:6px; font-weight:800; font-size:13px; border-radius:999px; padding:8px 18px; border:1.5px solid transparent; cursor:pointer; transition:transform .12s ease, box-shadow .12s ease; font-family:inherit; }
+  .btn-al:hover { transform:translateY(-2px); }
+  .btn-al-azul { background:var(--c-azul-vivo); color:#fff; box-shadow:0 8px 16px -4px rgba(36,71,196,.5); }
+  .btn-al-verde { background:var(--c-verde); color:#fff; box-shadow:0 8px 16px -4px rgba(22,163,74,.5); }
+  .btn-al-rojo { background:transparent; color:var(--c-rojo); border-color:rgba(220,38,38,.35); }
+  .btn-al-rojo:hover { background:rgba(220,38,38,.08); }
+
+  /* pendientes */
+  .al-pend { display:flex; align-items:center; gap:16px; flex-wrap:wrap; padding:14px 16px; border-radius:16px; background:linear-gradient(90deg,rgba(217,119,6,.10),rgba(217,119,6,.02)); border:1px solid rgba(217,119,6,.25); }
+  .al-pend + .al-pend { margin-top:10px; }
+  .al-pend-info { flex:1; min-width:220px; }
+  .al-pend-name { font-weight:800; color:var(--c-azul); font-size:15px; }
+  .al-pend-meta { font-size:12.5px; color:var(--c-gris); margin-top:2px; }
+  .al-pend-acts { display:flex; gap:8px; }
+
+  .al-empty { text-align:center; padding:34px 10px; color:var(--c-gris); font-weight:600; display:none; }
+
+  @media (max-width:900px){
+    .al-cols { display:none; }
+    .al-sum { grid-template-columns:1fr auto; }
+    .al-age, .al-regs { grid-column:1 / -1; }
+  }
+
+  /* ---- modo oscuro ---- */
+  [data-theme="dark"] body { background:#0a1530; }
+  [data-theme="dark"] .al-page { --c-borde:rgba(255,255,255,.10); --c-gris:rgba(238,241,250,.62); }
+  [data-theme="dark"] .al-title, [data-theme="dark"] .al-card-title, [data-theme="dark"] .al-name,
+  [data-theme="dark"] .al-pend-name, [data-theme="dark"] .al-stat-val { color:#fff; }
+  [data-theme="dark"] .al-card, [data-theme="dark"] .al-stat, [data-theme="dark"] .al-row,
+  [data-theme="dark"] .al-back { background:var(--azul-medio,#12224A); color:#eef1fa; }
+  [data-theme="dark"] .al-stat { background:var(--azul-medio,#12224A); }
+  [data-theme="dark"] .al-back { color:#fff; }
+  [data-theme="dark"] .al-count { color:#fff; background:rgba(255,255,255,.12); }
+  [data-theme="dark"] .al-age { color:var(--oro,#F5C800); background:rgba(245,200,0,.14); }
+  [data-theme="dark"] .al-panel { background:rgba(255,255,255,.05); }
+  [data-theme="dark"] .al-search input { background:#0d1b3e; color:#eef1fa; border-color:rgba(255,255,255,.25); }
+  [data-theme="dark"] .al-av, [data-theme="dark"] .al-stat-ico { box-shadow:0 6px 14px var(--ks), 0 0 0 1px rgba(255,255,255,.18) inset; }
+  [data-theme="dark"] .av-d { --k:#2447C4; }
+  [data-theme="dark"] .al-ev { border-top-color:rgba(255,255,255,.14); }
+  [data-theme="dark"] .al-pend { background:linear-gradient(90deg,rgba(217,119,6,.22),rgba(217,119,6,.05)); }
+  [data-theme="dark"] .btn-al-rojo { color:#ff8a8a; border-color:rgba(255,138,138,.4); }
+  @media (prefers-reduced-motion:reduce){ .al-row, .al-stat, .btn-al, .al-chev { transition:none; } }
+</style>
+
+<div class="al-page">
+
+  <div class="al-head">
+    <div>
+      <h1 class="al-title">Alumnos</h1>
+      <p class="al-sub">Matrículas, datos y registros de asistencia de hoy</p>
+    </div>
+    <a href="{% url 'panel_inicio' %}" class="al-back"><span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg></span>Volver</a>
+  </div>
+
+  <div class="al-stats">
+    <div class="al-stat k-azul">
+      <div class="al-stat-ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg></div>
+      <div><div class="al-stat-lab">Matriculados</div><div class="al-stat-val">{{ aprobados|length }}</div></div>
+    </div>
+    <div class="al-stat k-naranja">
+      <div class="al-stat-ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15 14"></polyline></svg></div>
+      <div><div class="al-stat-lab">Pendientes de aprobación</div><div class="al-stat-val">{{ pendientes|length }}</div></div>
+    </div>
+    <div class="al-stat k-verde">
+      <div class="al-stat-ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg></div>
+      <div><div class="al-stat-lab">Con registro hoy</div><div class="al-stat-val" id="alConRegistro">—</div></div>
+    </div>
+  </div>
+
+  {% if pendientes %}
+  <div class="al-card">
+    <div class="al-card-head">
+      <h2 class="al-card-title k-naranja"><i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15 14"></polyline></svg></i>Pendientes de aprobación</h2>
+      <span class="al-count">{{ pendientes|length }}</span>
+    </div>
+    {% for a in pendientes %}
+    <div class="al-pend">
+      <span class="al-av {% cycle 'av-c' 'av-a' 'av-b' %}">{{ a.nombre|slice:":1" }}{{ a.apellidos|slice:":1" }}</span>
+      <div class="al-pend-info">
+        <div class="al-pend-name">{{ a.nombre }} {{ a.apellidos }}</div>
+        <div class="al-pend-meta">{% if a.edad %}{{ a.edad }} año{{ a.edad|pluralize }} · {% endif %}Padre/Madre: {{ a.padre_nombre }} · {{ a.fecha_registro|date:"d/m/Y H:i" }}</div>
+      </div>
+      <div class="al-pend-acts">
+        <form method="post" action="{% url 'panel_aprobar_alumno' a.id %}">
+          {% csrf_token %}
+          <button class="btn-al btn-al-verde">Aprobar</button>
+        </form>
+        <form method="post" action="{% url 'panel_rechazar_alumno' a.id %}">
+          {% csrf_token %}
+          <button class="btn-al btn-al-rojo">Rechazar</button>
+        </form>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <div class="al-card">
+    <div class="al-card-head">
+      <h2 class="al-card-title k-azul"><i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle></svg></i>Alumnos matriculados</h2>
+      {% if aprobados %}
+      <label class="al-search">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+        <input type="search" id="alBuscar" placeholder="Buscar alumno…" autocomplete="off" aria-label="Buscar alumno">
+      </label>
+      {% endif %}
+    </div>
+
+    {% if aprobados %}
+    <div class="al-cols"><div>Alumno</div><div>Edad</div><div>Registros de hoy</div><div></div></div>
+    <div class="al-list" id="alLista">
+      {% for a in aprobados %}
+      <details class="al-row" data-nombre="{{ a.nombre }} {{ a.apellidos }}" data-reg="{% if a.eventos_hoy %}1{% else %}0{% endif %}">
+        <summary class="al-sum">
+          <div class="al-who">
+            <span class="al-av {% cycle 'av-a' 'av-b' 'av-c' 'av-d' %}">{{ a.nombre|slice:":1" }}{{ a.apellidos|slice:":1" }}</span>
+            <span class="al-name">{{ a.nombre }} {{ a.apellidos }}</span>
+          </div>
+          <div>{% if a.edad is not None and a.edad != "" %}<span class="al-age">{{ a.edad }} año{{ a.edad|pluralize }}</span>{% else %}—{% endif %}</div>
+          <div class="al-regs">
+            {% if a.eventos_hoy %}
+              <div class="al-chips">{% for e in a.eventos_hoy %}<span class="al-chip {{ e.tipo }}">{{ e.tipo_label }} · {{ e.hora }}</span>{% endfor %}</div>
+            {% else %}
+              <span class="al-none">Sin registros hoy</span>
+            {% endif %}
+          </div>
+          <div class="al-go">
+            <span class="al-edit"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"></path></svg>Editar</span>
+            <svg class="al-chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+          </div>
+        </summary>
+
+        <div class="al-body">
+          <div class="al-panel">
+            <h6>Datos del alumno</h6>
+            <form method="post" action="{% url 'panel_editar_alumno' a.id %}" class="d-flex flex-column gap-2 mb-3">
               {% csrf_token %}
-              <button class="btn btn-sm btn-outline-success">Aprobar</button>
+              <input type="text" name="nombre" value="{{ a.nombre }}" class="form-control form-control-sm" placeholder="Nombre" required>
+              <input type="text" name="apellidos" value="{{ a.apellidos }}" class="form-control form-control-sm" placeholder="Apellidos" required>
+              <input type="number" name="edad" value="{{ a.edad|default:'' }}" class="form-control form-control-sm" placeholder="Edad" min="0" max="10">
+              <div><button type="submit" class="btn-al btn-al-azul">Guardar cambios</button></div>
             </form>
-            <form method="post" action="{% url 'panel_rechazar_alumno' a.id %}">
+            <form method="post" action="{% url 'panel_eliminar_alumno' a.id %}" onsubmit="return confirm('¿Eliminar a {{ a.nombre }} {{ a.apellidos }} del sistema? Esto también borrará todos sus registros de entrada/salida. Esta acción no se puede deshacer.');">
               {% csrf_token %}
-              <button class="btn btn-sm btn-outline-danger">Rechazar</button>
+              <button type="submit" class="btn-al btn-al-rojo">Eliminar alumno</button>
             </form>
-          </td>
-        </tr>
-        {% endfor %}
-      </tbody>
-    </table>
+          </div>
+
+          <div class="al-panel">
+            <h6>Corregir registros de hoy</h6>
+            {% if a.eventos_hoy %}
+              {% for e in a.eventos_hoy %}
+              <div class="al-ev">
+                <form method="post" action="{% url 'panel_editar_evento_alumno' e.id %}" class="d-flex align-items-center gap-2 flex-wrap mb-2">
+                  {% csrf_token %}
+                  <select name="tipo" class="form-select form-select-sm" style="width:auto;">
+                    <option value="entrada" {% if e.tipo == "entrada" %}selected{% endif %}>Entrada</option>
+                    <option value="salida" {% if e.tipo == "salida" %}selected{% endif %}>Salida</option>
+                  </select>
+                  <input type="time" name="hora" value="{{ e.hora }}" class="form-control form-control-sm" style="width:auto;" required>
+                  <button type="submit" class="btn-al btn-al-azul">Guardar</button>
+                </form>
+                <form method="post" action="{% url 'panel_eliminar_evento_alumno' e.id %}" onsubmit="return confirm('¿Eliminar este registro de {{ e.tipo_label }} {{ e.hora }}? Esta acción no se puede deshacer.');">
+                  {% csrf_token %}
+                  <button type="submit" class="btn-al btn-al-rojo">Eliminar registro</button>
+                </form>
+              </div>
+              {% endfor %}
+            {% else %}
+              <span class="al-none">Sin registros hoy</span>
+            {% endif %}
+          </div>
+        </div>
+      </details>
+      {% endfor %}
+    </div>
+    <div class="al-empty" id="alVacio">No se encontró ningún alumno con ese nombre.</div>
+    <p class="text-muted mb-0 mt-3" style="font-size:0.85rem;">El marcado de entrada/salida se hace desde la app móvil (personal de la institución). Aquí puedes corregir los datos del alumno o sus registros si hubo un error.</p>
+    {% else %}
+    <p class="text-muted mb-0">Todavía no hay alumnos aprobados.</p>
+    {% endif %}
   </div>
 </div>
-{% endif %}
-<div class="card card-metric p-3">
-  <h5 class="mb-3" style="color: var(--azul); font-weight:800;">Alumnos matriculados</h5>
-  {% if aprobados %}
-    <div class="table-responsive">
-      <table class="table align-middle">
-        <thead>
-          <tr>
-            <th>Alumno</th>
-            <th>Edad</th>
-            <th>Registros de hoy</th>
-            <th>Acciones</th>
-          </tr>
-        </thead>
-        <tbody>
-          {% for a in aprobados %}
-          <tr>
-            <td style="font-weight:600;">{{ a.nombre }} {{ a.apellidos }}</td>
-            <td>{{ a.edad|default:"—" }}</td>
-            <td>
-              {% if a.eventos_hoy %}
-                <div class="d-flex flex-column gap-2">
-                  {% for e in a.eventos_hoy %}
-                    <div>
-                      <span class="badge bg-light text-dark border me-1">{{ e.tipo_label }} {{ e.hora }}</span>
-                      <details class="d-inline-block">
-                        <summary style="cursor:pointer; font-size:0.8rem; color: var(--azul); display:inline;">corregir</summary>
-                        <div class="mt-2 p-2" style="background:#f8f9fa; border-radius:8px; max-width:320px;">
-                          <form method="post" action="{% url 'panel_editar_evento_alumno' e.id %}" class="d-flex align-items-center gap-2 flex-wrap mb-2">
-                            {% csrf_token %}
-                            <select name="tipo" class="form-select form-select-sm" style="width:auto;">
-                              <option value="entrada" {% if e.tipo == "entrada" %}selected{% endif %}>Entrada</option>
-                              <option value="salida" {% if e.tipo == "salida" %}selected{% endif %}>Salida</option>
-                            </select>
-                            <input type="time" name="hora" value="{{ e.hora }}" class="form-control form-control-sm" style="width:auto;" required>
-                            <button type="submit" class="btn btn-sm btn-outline-primary">Guardar</button>
-                          </form>
-                          <form method="post" action="{% url 'panel_eliminar_evento_alumno' e.id %}" onsubmit="return confirm('¿Eliminar este registro de {{ e.tipo_label }} {{ e.hora }}? Esta acción no se puede deshacer.');">
-                            {% csrf_token %}
-                            <button type="submit" class="btn btn-sm btn-outline-danger">Eliminar registro</button>
-                          </form>
-                        </div>
-                      </details>
-                    </div>
-                  {% endfor %}
-                </div>
-              {% else %}
-                <span class="text-muted" style="font-size:0.85rem;">Sin registros hoy</span>
-              {% endif %}
-            </td>
-            <td>
-              <details>
-                <summary style="cursor:pointer; font-size:0.85rem; color: var(--azul);">editar datos</summary>
-                <div class="mt-2 p-2" style="background:#f8f9fa; border-radius:8px; max-width:260px;">
-                  <form method="post" action="{% url 'panel_editar_alumno' a.id %}" class="d-flex flex-column gap-2 mb-2">
-                    {% csrf_token %}
-                    <input type="text" name="nombre" value="{{ a.nombre }}" class="form-control form-control-sm" placeholder="Nombre" required>
-                    <input type="text" name="apellidos" value="{{ a.apellidos }}" class="form-control form-control-sm" placeholder="Apellidos" required>
-                    <input type="number" name="edad" value="{{ a.edad|default:'' }}" class="form-control form-control-sm" placeholder="Edad" min="0" max="10">
-                    <button type="submit" class="btn btn-sm btn-outline-primary">Guardar cambios</button>
-                  </form>
-                  <form method="post" action="{% url 'panel_eliminar_alumno' a.id %}" onsubmit="return confirm('¿Eliminar a {{ a.nombre }} {{ a.apellidos }} del sistema? Esto también borrará todos sus registros de entrada/salida. Esta acción no se puede deshacer.');">
-                    {% csrf_token %}
-                    <button type="submit" class="btn btn-sm btn-outline-danger">Eliminar alumno</button>
-                  </form>
-                </div>
-              </details>
-            </td>
-          </tr>
-          {% endfor %}
-        </tbody>
-      </table>
-    </div>
-    <p class="text-muted mb-0 mt-2" style="font-size:0.85rem;">El marcado de entrada/salida se hace desde la app móvil (personal de la institución). Aquí puedes corregir los datos del alumno o sus registros si hubo un error.</p>
-  {% else %}
-    <p class="text-muted mb-0">Todavía no hay alumnos aprobados.</p>
-  {% endif %}
-</div>
+
+<script>
+(function(){
+  var filas = document.querySelectorAll('#alLista .al-row');
+  var cont = document.getElementById('alConRegistro');
+  if (cont) { var n = 0; filas.forEach(function(f){ if (f.dataset.reg === '1') n++; }); cont.textContent = n; }
+  var q = document.getElementById('alBuscar'), vacio = document.getElementById('alVacio');
+  if (!q) return;
+  function norm(t){ return (t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''); }
+  q.addEventListener('input', function(){
+    var t = norm(q.value.trim()), visibles = 0;
+    filas.forEach(function(f){
+      var ok = !t || norm(f.dataset.nombre).indexOf(t) !== -1;
+      f.style.display = ok ? '' : 'none'; if (ok) visibles++;
+    });
+    if (vacio) vacio.style.display = visibles ? 'none' : 'block';
+  });
+})();
+</script>
 {% endblock %}
