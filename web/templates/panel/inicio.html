@@ -2,43 +2,13 @@
 {% block title %}Inicio{% endblock %}
 {% block content %}
 
-<div class="row g-3 mb-4">
-  <div class="col-md-3">
-    <a href="{% url 'panel_asuntos' %}" class="text-decoration-none text-reset">
-      <div class="card card-metric p-3">
-        <div class="text-muted small">Solicitudes totales</div>
-        <div class="valor">{{ total }}</div>
-      </div>
-    </a>
+<div class="page-header">
+  <div>
+    <div class="eyebrow">Resumen de hoy</div>
+    <h1 class="page-title">Inicio</h1>
+    <p class="page-subtitle">Lo más importante del día, de un vistazo</p>
   </div>
-  <div class="col-md-3">
-    <a href="{% url 'panel_asuntos' %}" class="text-decoration-none text-reset">
-      <div class="card card-metric p-3">
-        <div class="text-muted small">Pendientes por atender</div>
-        <div class="valor">{{ pendientes }}</div>
-      </div>
-    </a>
-  </div>
-  <div class="col-md-3">
-    <a href="{% url 'panel_matriculas' %}" class="text-decoration-none text-reset">
-      <div class="card card-metric p-3">
-        <div class="text-muted small">Registros por aprobar</div>
-        <div class="valor">{{ total_pendientes_registro }}</div>
-      </div>
-    </a>
-  </div>
-  <div class="col-md-3">
-    <a href="{% url 'panel_registro_ml' %}" class="text-decoration-none text-reset">
-      <div class="card card-metric p-3">
-        <div class="text-muted small">Alumnos en riesgo (ML)</div>
-        <div class="valor">{{ en_riesgo_ml }}</div>
-      </div>
-    </a>
-  </div>
-</div>
-
-<div class="text-end text-muted mb-3" style="font-size:0.9rem;">
-  Hora actual: <span id="reloj-en-vivo" style="font-weight:700; color: var(--azul);">--:--:--</span>
+  <div class="clock-chip">Hora actual<strong id="reloj-en-vivo">--:--:--</strong></div>
 </div>
 
 <script>
@@ -53,10 +23,52 @@
   setInterval(actualizarRelojEnVivo, 1000);
 </script>
 
-<div class="card card-metric p-3">
-  <h5 class="mb-3" style="color: var(--azul); font-weight:800;">Toques del timbre de hoy</h5>
+<a href="{% url 'panel_registro_ml' %}" class="hero-banner">
+  <div class="hero-icon">
+    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+  </div>
+  <div class="hero-text">
+    <div class="hero-top">
+      <h2 class="hero-title">Alumnos en riesgo</h2>
+      <span class="hero-badge">MACHINE LEARNING</span>
+      <span class="hero-live"><span class="hero-live-dot"></span>Se actualiza automáticamente</span>
+    </div>
+    <p class="hero-desc">El modelo analiza inasistencias y patrones de asistencia para detectar alumnos que podrían necesitar atención antes de que el problema crezca.</p>
+  </div>
+  <div class="hero-number">{{ en_riesgo_ml }}<span>en riesgo</span></div>
+  <span class="hero-cta">
+    <span class="hero-cta-icon">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+    </span>
+    Revisar alumnos en riesgo
+  </span>
+</a>
+
+<div class="stats-grid">
+  <a href="{% url 'panel_asuntos' %}" class="stat-card" style="--accent:#0D1B3E; --accent-shadow: rgba(13,27,62,.22);">
+    <div class="stat-icon" style="background:#0D1B3E; color:#fff; --icon-shadow: rgba(13,27,62,.35);">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"></polyline><path d="M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"></path></svg>
+    </div>
+    <div><div class="stat-label">Solicitudes totales</div><div class="stat-value">{{ total }}</div></div>
+  </a>
+  <a href="{% url 'panel_asuntos' %}" class="stat-card" style="--accent:#d97706; --accent-shadow: rgba(217,119,6,.28);">
+    <div class="stat-icon" style="background:#d97706; color:#fff; --icon-shadow: rgba(217,119,6,.4);">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+    </div>
+    <div><div class="stat-label">Pendientes por atender</div><div class="stat-value">{{ pendientes }}</div></div>
+  </a>
+  <a href="{% url 'panel_matriculas' %}" class="stat-card" style="--accent:#16a34a; --accent-shadow: rgba(22,163,74,.28);">
+    <div class="stat-icon" style="background:#16a34a; color:#fff; --icon-shadow: rgba(22,163,74,.4);">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+    </div>
+    <div><div class="stat-label">Registros por aprobar</div><div class="stat-value">{{ total_pendientes_registro }}</div></div>
+  </a>
+</div>
+
+<div class="panel-card">
+  <h5 class="panel-card-title"><span class="panel-card-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path></svg></span>Toques del timbre de hoy</h5>
   {% if eventos_hoy %}
-    <ul class="list-group list-group-flush">
+    <ul class="list-group list-group-flush mt-3">
       {% for e in eventos_hoy %}
         <li class="list-group-item d-flex justify-content-between align-items-center px-0">
           <span>{{ e.tipo_label }}</span>
@@ -65,7 +77,10 @@
       {% endfor %}
     </ul>
   {% else %}
-    <p class="text-muted mb-0" style="font-size:0.9rem;">Todavía no ha sonado el timbre hoy.</p>
+    <div class="empty-state">
+      <div class="empty-state-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg></div>
+      <div class="empty-state-text">Todavía no ha sonado el timbre hoy.</div>
+    </div>
   {% endif %}
 </div>
 
