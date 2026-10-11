@@ -241,15 +241,18 @@
     .panel-nav-links .panel-sublink.active { color: #fff; font-weight: 800; background: rgba(245,200,0,.16); }
     .panel-sublink .panel-link-icon { width: 22px; height: 22px; border-radius: 7px; }
     .panel-sublink .panel-link-icon svg { width: 13px; height: 13px; }
-    /* ---- Menu: barra de desplazamiento fina y discreta ---- */
-    .panel-nav-links { padding-right: 2px; }
-    .panel-nav-links::-webkit-scrollbar { width: 6px; }
-    .panel-nav-links::-webkit-scrollbar-track { background: transparent; }
-    .panel-nav-links::-webkit-scrollbar-thumb { background: rgba(255,255,255,.18); border-radius: 999px; }
-    .panel-nav-links::-webkit-scrollbar-thumb:hover { background: rgba(245,200,0,.75); }
-    .panel-nav-links::-webkit-scrollbar-button { display: none; width: 0; height: 0; }
-    @supports not selector(::-webkit-scrollbar) {
-      .panel-nav-links { scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.22) transparent; }
+    /* ---- Menu: compacto, sin barra visible (todo cabe) ---- */
+    .panel-nav-links { gap: clamp(4px, calc(4px + (100vh - 700px) * 0.03), 14px); scrollbar-width: none; -ms-overflow-style: none; }
+    .panel-nav-links::-webkit-scrollbar { display: none; width: 0; height: 0; }
+    @media (max-height: 940px) {
+      .panel-today-card { display: none; }
+    }
+    @media (max-height: 800px) {
+      .panel-brand { margin-bottom: 16px; }
+      .panel-nav-links { padding-top: 4px; }
+      .panel-nav-links .panel-link:not(.panel-sublink) { padding-top: 9px; padding-bottom: 9px; }
+      .panel-subnav { margin-top: 4px; gap: 2px; }
+      .panel-nav-links .panel-sublink { padding-top: 6px; padding-bottom: 6px; }
     }
   </style>
   {% block extra_css %}{% endblock %}
