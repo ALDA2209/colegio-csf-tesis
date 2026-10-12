@@ -464,7 +464,7 @@
 </head>
 <body>
 {% if usuario_nombre %}
-<div id="themeSeg" class="theme-seg" role="radiogroup" aria-label="Tema de color" data-active="light"><span class="ts-knob"></span><button type="button" role="radio" data-t="light" aria-label="Tema claro" title="Claro"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4" fill="currentColor"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path></svg></button><button type="button" role="radio" data-t="dark" aria-label="Tema oscuro" title="Oscuro"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path></svg></button><button type="button" role="radio" data-t="soft" aria-label="Tema suave: menos brillo y colores apagados" title="Suave: menos brillo y colores apagados"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"></path><circle cx="12" cy="12" r="3"></circle></svg></button></div>
+<div id="themeMenu" class="theme-menu" data-active="light"><button type="button" id="themeMenuBtn" class="theme-menu-btn" aria-haspopup="menu" aria-expanded="false" aria-label="Cambiar tema" title="Tema"><span class="tm-cur tm-cur-light"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path></svg></span><span class="tm-cur tm-cur-dark"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path></svg></span><span class="tm-cur tm-cur-soft"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"></path><circle cx="12" cy="12" r="3"></circle></svg></span></button><div class="theme-menu-list" role="menu" aria-label="Tema de color" hidden><button type="button" role="menuitemradio" data-t="light" aria-checked="false"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path></svg><span>Claro</span><svg class="tm-check" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg></button><button type="button" role="menuitemradio" data-t="dark" aria-checked="false"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path></svg><span>Oscuro</span><svg class="tm-check" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg></button><button type="button" role="menuitemradio" data-t="soft" aria-checked="false" title="Menos brillo y colores apagados"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"></path><circle cx="12" cy="12" r="3"></circle></svg><span>Suave</span><svg class="tm-check" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg></button></div></div>
 <div class="panel-shell">
   <div class="panel-topbar d-lg-none">
     <button class="btn btn-sm panel-toggle" type="button" data-bs-toggle="offcanvas" data-bs-target="#panelSidebar" aria-controls="panelSidebar">&#9776;</button>
@@ -573,20 +573,38 @@
 <script>
 (function(){
   var root = document.documentElement;
-  var seg = document.getElementById('themeSeg');
-  if (!seg) return;
+  var menu = document.getElementById('themeMenu');
+  if (!menu) return;
+  var btn = document.getElementById('themeMenuBtn');
+  var list = menu.querySelector('.theme-menu-list');
+  var items = Array.prototype.slice.call(list.querySelectorAll('button'));
   function actual(){ var t = root.getAttribute('data-theme'); return (t === 'dark' || t === 'soft') ? t : 'light'; }
   function pintar(){
     var a = actual();
-    seg.setAttribute('data-active', a);
-    seg.querySelectorAll('button').forEach(function(b){ b.setAttribute('aria-checked', b.dataset.t === a ? 'true' : 'false'); });
+    menu.setAttribute('data-active', a);
+    items.forEach(function(b){ b.setAttribute('aria-checked', b.dataset.t === a ? 'true' : 'false'); });
   }
-  seg.addEventListener('click', function(ev){
-    var b = ev.target.closest('button'); if (!b) return;
-    var t = b.dataset.t;
-    if (t === 'light') { root.removeAttribute('data-theme'); } else { root.setAttribute('data-theme', t); }
-    try { localStorage.setItem('panelTheme', t); } catch(e) {}
-    pintar();
+  function abrir(){ list.hidden = false; btn.setAttribute('aria-expanded', 'true'); }
+  function cerrar(volver){ list.hidden = true; btn.setAttribute('aria-expanded', 'false'); if (volver) btn.focus(); }
+  btn.addEventListener('click', function(ev){ ev.stopPropagation(); if (list.hidden) { abrir(); var a = items.filter(function(b){ return b.dataset.t === actual(); })[0]; if (a) a.focus(); } else { cerrar(); } });
+  items.forEach(function(b){
+    b.addEventListener('click', function(){
+      var t = b.dataset.t;
+      if (t === 'light') { root.removeAttribute('data-theme'); } else { root.setAttribute('data-theme', t); }
+      try { localStorage.setItem('panelTheme', t); } catch(e) {}
+      pintar(); cerrar(true);
+    });
+  });
+  document.addEventListener('click', function(ev){ if (!menu.contains(ev.target)) cerrar(); });
+  document.addEventListener('keydown', function(ev){
+    if (list.hidden) return;
+    if (ev.key === 'Escape') { cerrar(true); return; }
+    if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') {
+      ev.preventDefault();
+      var i = items.indexOf(document.activeElement);
+      i = ev.key === 'ArrowDown' ? (i + 1) % items.length : (i - 1 + items.length) % items.length;
+      items[i].focus();
+    }
   });
   pintar();
 })();
@@ -757,6 +775,28 @@ html body .panel-today-card{background:rgba(255,255,255,.06)!important;border:1p
 html body .panel-today-label{color:rgba(255,255,255,.6)!important;font-weight:600!important}
 html body .panel-today-date{color:#fff!important;font-weight:600!important}
 html body .panel-today-phrase{color:rgba(255,255,255,.78)!important;font-style:normal!important}
+</style>
+
+<style>
+/* menu tema */
+.theme-seg{display:none!important}
+.theme-menu{position:fixed;top:20px;right:36px;z-index:1050}
+.theme-menu-btn{width:36px;height:36px;display:flex;align-items:center;justify-content:center;border-radius:8px;border:1px solid var(--f-border,#E4E7EC);background:var(--f-card,#fff);color:var(--f-text2,#475467);cursor:pointer;padding:0;transition:background .15s,color .15s}
+.theme-menu-btn:hover{background:var(--f-chip,#F2F4F7);color:var(--f-text,#101828)}
+.theme-menu-btn:focus-visible,.theme-menu-list button:focus-visible{outline:2px solid var(--f-acc,#2447C4);outline-offset:2px}
+.tm-cur{display:none}
+.theme-menu[data-active="light"] .tm-cur-light,.theme-menu[data-active="dark"] .tm-cur-dark,.theme-menu[data-active="soft"] .tm-cur-soft{display:flex}
+.theme-menu-list{position:absolute;top:44px;right:0;min-width:172px;padding:6px;border-radius:10px;border:1px solid var(--f-border,#E4E7EC);background:var(--f-card,#fff);box-shadow:0 10px 28px rgba(16,24,40,.14)}
+.theme-menu-list[hidden]{display:none}
+.theme-menu-list button{width:100%;display:flex;align-items:center;gap:10px;padding:9px 10px;border:0;border-radius:6px;background:transparent;color:var(--f-text,#101828);font-size:14px;font-weight:500;text-align:left;cursor:pointer}
+.theme-menu-list button span{flex:1}
+.theme-menu-list button:hover{background:var(--f-chip,#F2F4F7)}
+.theme-menu-list button svg:first-child{color:var(--f-text2,#475467)}
+.theme-menu-list .tm-check{visibility:hidden;color:var(--f-acc,#2447C4)}
+.theme-menu-list button[aria-checked="true"]{font-weight:600}
+.theme-menu-list button[aria-checked="true"] .tm-check{visibility:visible}
+[data-theme="dark"] .theme-menu-list{box-shadow:0 10px 28px rgba(0,0,0,.5)}
+@media (max-width:991.98px){.theme-menu{top:8px;right:12px}}
 </style>
 </body>
 </html>
