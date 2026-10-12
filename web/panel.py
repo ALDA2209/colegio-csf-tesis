@@ -127,6 +127,9 @@ def panel_inicio(request):
         return render(request, "panel/inicio_familia.html", {
             "usuario_nombre": usuario_actual(request),
             "hijos": hijos,
+            "total_hijos": len(hijos),
+            "total_aprobados": sum(1 for h in hijos if h.get("estado") == "aprobado"),
+            "total_pendientes": sum(1 for h in hijos if h.get("estado") == "pendiente"),
             "horarios": obtener_horarios(),
             "serie_timbre": serie_timbre_ultimos_7_dias(),
         })
