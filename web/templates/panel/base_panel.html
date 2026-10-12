@@ -335,14 +335,40 @@
     .stat-value { letter-spacing: -0.005em; }
     .clock-ai-text strong { letter-spacing: -0.01em; }
     .panel-brand-title { letter-spacing: 0; word-spacing: 0.12em; }
+  
+
+    /* toggle tema B */
+    .theme-toggle-btn { width: 84px; height: 40px; border-radius: 999px; padding: 0; border: 0; overflow: hidden; display: block;
+      background: linear-gradient(180deg, #5aa9ff, #a5d4ff);
+      box-shadow: inset 0 2px 6px rgba(0,0,40,.25), 0 8px 20px -6px rgba(36,71,196,.45); }
+    .theme-toggle-btn:hover { transform: translateY(-1px); }
+    .theme-toggle-btn:focus-visible { outline: 3px solid var(--oro); outline-offset: 3px; }
+    .tt-night { position: absolute; inset: 0; border-radius: inherit; opacity: 0; transition: opacity .4s ease;
+      background: linear-gradient(180deg, #0D1B3E, #16224a); }
+    .tt-night::before { content: ""; position: absolute; left: 12px; top: 9px; width: 3px; height: 3px; border-radius: 50%; background: #fff;
+      box-shadow: 12px 8px 0 #fff, 22px -2px 0 -1px #fff, 6px 18px 0 -1px #fff; }
+    .tt-cloud { position: absolute; right: 8px; bottom: -6px; width: 34px; height: 18px; border-radius: 20px; background: #fff;
+      box-shadow: -14px 4px 0 -2px #fff, 10px 5px 0 -3px #fff; transition: opacity .3s ease, transform .4s ease; }
+    .tt-knob { position: absolute; top: 5px; left: 5px; width: 30px; height: 30px; border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #fff3a8, #ffc400);
+      box-shadow: 0 0 0 5px rgba(255,255,255,.25), 0 0 14px #ffd54a;
+      transition: left .35s cubic-bezier(.4,1.4,.5,1), box-shadow .3s ease; }
+    .tt-knob::before { content: ""; position: absolute; inset: 0; border-radius: 50%; opacity: 0; transition: opacity .35s ease;
+      background: radial-gradient(circle at 35% 30%, #fff, #c9d2ea); }
+    [data-theme="dark"] .theme-toggle-btn { background: #0D1B3E; border: 0;
+      box-shadow: inset 0 2px 6px rgba(0,0,0,.5), 0 8px 20px -6px rgba(0,0,0,.6); }
+    [data-theme="dark"] .tt-night { opacity: 1; }
+    [data-theme="dark"] .tt-cloud { opacity: 0; transform: translateY(10px); }
+    [data-theme="dark"] .tt-knob { left: 49px; box-shadow: 0 0 12px rgba(255,255,255,.5); }
+    [data-theme="dark"] .tt-knob::before { opacity: 1; }
+    @media (prefers-reduced-motion: reduce) { .tt-night, .tt-cloud, .tt-knob, .tt-knob::before { transition: none; } }
   </style>
   {% block extra_css %}{% endblock %}
 </head>
 <body>
 {% if usuario_nombre %}
 <button id="themeToggleBtn" type="button" class="theme-toggle-btn" aria-label="Cambiar a modo oscuro" title="Cambiar a modo oscuro">
-  <span class="theme-icon theme-icon-sun"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"></circle><line x1="12" y1="2" x2="12" y2="4"></line><line x1="12" y1="20" x2="12" y2="22"></line><line x1="4.93" y1="4.93" x2="6.34" y2="6.34"></line><line x1="17.66" y1="17.66" x2="19.07" y2="19.07"></line><line x1="2" y1="12" x2="4" y2="12"></line><line x1="20" y1="12" x2="22" y2="12"></line><line x1="4.93" y1="19.07" x2="6.34" y2="17.66"></line><line x1="17.66" y1="6.34" x2="19.07" y2="4.93"></line></svg></span>
-  <span class="theme-icon theme-icon-moon"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg></span>
+  <span class="tt-night"></span><span class="tt-cloud"></span><span class="tt-knob"></span>
 </button>
 <div class="panel-shell">
   <div class="panel-topbar d-lg-none">
