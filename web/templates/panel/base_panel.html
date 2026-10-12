@@ -806,5 +806,18 @@ html body .panel-today-phrase{color:rgba(255,255,255,.78)!important;font-style:n
 .theme-menu-btn:hover{background:var(--f-chip,#F2F4F7)!important}
 .theme-menu-list{top:46px}
 </style>
+
+<style>
+/* frase visible */
+@media (min-width:992px) and (max-height:940px){
+  html body .panel-today-card{display:flex!important;flex:0 0 auto;max-height:none;margin-top:12px;padding:10px 12px}
+  html body .panel-today-label{display:none}
+  html body .panel-today-date{font-size:12.5px}
+  html body .panel-today-phrase{font-size:12px;margin-top:4px;line-height:1.35}
+}
+@media (min-width:992px) and (max-height:640px){
+  html body .panel-today-card{display:none!important}
+}
+</style>
 </body>
 </html>
