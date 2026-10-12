@@ -119,7 +119,7 @@
     <div class="stat-icon" style="background:#16a34a; color:#fff; --icon-shadow: rgba(22,163,74,.4);">
       <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
     </div>
-    <div><div class="stat-label">Matrículas aprobadas</div><div class="stat-value">{{ total_aprobados }}</div></div>
+    <div><div class="stat-label">Hijos activos</div><div class="stat-value">{{ total_aprobados }}</div></div>
   </div>
   <div class="stat-card" style="--accent:#d97706; --accent-shadow: rgba(217,119,6,.28);">
     <div class="stat-icon" style="background:#d97706; color:#fff; --icon-shadow: rgba(217,119,6,.4);">
@@ -145,7 +145,7 @@
         {% if h.estado == 'pendiente' %}
           <span class="hijo-estado pendiente">Pendiente de aprobación</span>
         {% elif h.estado == 'aprobado' %}
-          <span class="hijo-estado aprobado">Aprobado</span>
+          <span class="hijo-estado aprobado">Activo</span>
         {% else %}
           <span class="hijo-estado otro">{{ h.estado }}</span>
         {% endif %}

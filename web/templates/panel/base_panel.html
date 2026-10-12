@@ -509,6 +509,19 @@
         {% if usuario_rol == 'personal' %}
           <a href="{% url 'panel_dashboard' %}" class="panel-link {% if request.resolver_match.url_name == 'panel_dashboard' %}active{% endif %}"><span class="panel-link-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9"></rect><rect x="14" y="3" width="7" height="5"></rect><rect x="14" y="12" width="7" height="9"></rect><rect x="3" y="16" width="7" height="5"></rect></svg></span>Dashboard</a>
         {% endif %}
+        {% if usuario_rol == 'familia' and hijos_menu %}
+        <div class="panel-hijos-mini">
+          <div class="panel-hijos-mini-tit">Mis hijos</div>
+          {% for h in hijos_menu %}
+          <a href="{% url 'panel_mis_hijos' %}" class="panel-hijo-mini">
+            <span class="panel-hijo-mini-av">{{ h.inicial }}</span>
+            <span class="panel-hijo-mini-txt"><span>{{ h.nombre }}</span><small>{{ h.estado }}</small></span>
+            <span class="panel-hijo-mini-dot {{ h.clase }}"></span>
+          </a>
+          {% endfor %}
+          {% if hijos_menu_mas %}<a href="{% url 'panel_mis_hijos' %}" class="panel-hijos-mini-mas">+{{ hijos_menu_mas }} más</a>{% endif %}
+        </div>
+        {% endif %}
         <div class="panel-today-card">
           <div class="panel-today-label">HOY</div>
           <div class="panel-today-date" id="panelTodayDate">&nbsp;</div>
@@ -832,6 +845,23 @@ html body .panel-today-phrase{color:rgba(255,255,255,.78)!important;font-style:n
   html body .panel-nav-familia > .panel-link{padding:12px 14px}
   html body .panel-nav-familia .panel-today-card{margin-top:auto;padding:10px 12px}
 }
+</style>
+<style>
+/* menu de Familia: lista corta de hijos */
+.panel-hijos-mini{margin-top:26px;padding:0 4px;flex:0 0 auto}
+.panel-hijos-mini-tit{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.55);margin:0 0 8px 8px}
+.panel-hijo-mini{display:flex;align-items:center;gap:10px;padding:8px;border-radius:8px;color:#fff;text-decoration:none}
+.panel-hijo-mini:hover{background:rgba(255,255,255,.08);color:#fff}
+.panel-hijo-mini-av{width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;flex-shrink:0}
+.panel-hijo-mini-txt{display:flex;flex-direction:column;min-width:0;font-size:13.5px;line-height:1.25}
+.panel-hijo-mini-txt > span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.panel-hijo-mini-txt small{color:rgba(255,255,255,.55);font-size:11.5px}
+.panel-hijo-mini-dot{margin-left:auto;width:8px;height:8px;border-radius:50%;flex-shrink:0;background:#94a3b8}
+.panel-hijo-mini-dot.ok{background:#4ade80}
+.panel-hijo-mini-dot.pend{background:#fbbf24}
+.panel-hijos-mini-mas{display:block;margin:2px 0 0 8px;padding:4px 0;font-size:12px;color:rgba(255,255,255,.6);text-decoration:none}
+.panel-hijos-mini-mas:hover{color:#fff}
+@media (max-height:760px){.panel-hijos-mini{margin-top:12px}}
 </style>
 </body>
 </html>
