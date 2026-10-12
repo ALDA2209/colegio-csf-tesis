@@ -4,15 +4,13 @@
 <style>
   .bell-btn { background:none; border:none; padding:0; cursor:pointer;
     display:flex; flex-direction:column; align-items:center; gap:8px; width:100%; }
-  .bell-btn-shell { /* timbre celeste */ width:64px; height:64px; border-radius:50%; margin:0 auto;
+  .bell-btn-shell { /* timbre plano */ width:60px; height:60px; border-radius:50%; margin:0 auto;
     display:flex; align-items:center; justify-content:center;
-    background: linear-gradient(180deg, #62BDFF 0%, #2E96F2 100%);
-    color:#fff;
-    box-shadow: 0 1px 2px rgba(16,24,40,.12), 0 0 0 4px rgba(46,150,242,.14), inset 0 1px 0 rgba(255,255,255,.35);
-    transition: transform .1s ease, box-shadow .15s ease, filter .15s ease; }
-  .bell-btn:hover .bell-btn-shell { filter: brightness(1.05); }
-  .bell-btn:active .bell-btn-shell { transform: scale(.96);
-    box-shadow: 0 0 0 6px rgba(46,150,242,.2), inset 0 1px 0 rgba(255,255,255,.25); }
+    background:#3FA2F6; color:#fff; box-shadow:none;
+    transition: transform .1s ease, background .15s ease; }
+  .bell-btn:focus-visible .bell-btn-shell { outline:2px solid #2F93EC; outline-offset:3px; }
+  .bell-btn:hover .bell-btn-shell { background:#2F93EC; filter:none; }
+  .bell-btn:active .bell-btn-shell { transform: scale(.96); box-shadow:none; }
   .bell-btn-label { font-size:0.85rem; font-weight:700; color: var(--f-text, #101828); }
   [data-theme="dark"] .bell-btn-label { color: var(--f-text, #E6EAF2); }
 </style>
