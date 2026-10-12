@@ -416,6 +416,49 @@
     [data-theme="soft"] .panel-main, [data-theme="soft"] .panel-sidebar-inner, [data-theme="soft"] .panel-topbar,
     [data-theme="soft"] .panel-chatbot-bubble { filter: sepia(.22) saturate(.62) brightness(.94) contrast(.94); }
     [data-theme="soft"] *, [data-theme="soft"] *::before, [data-theme="soft"] *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+  
+    /* responsive movil */
+    html, body { overflow-x: hidden; }
+    img, svg, video, canvas { max-width: 100%; }
+    .panel-main { overflow-x: clip; }
+    .panel-main table { max-width: 100%; }
+    .panel-main .table-responsive, .panel-main .tabla-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .panel-main h1, .panel-main h2, .panel-main h3, .panel-main p, .panel-main a, .panel-main span { overflow-wrap: anywhere; }
+    @media (max-width: 991.98px) {
+      .panel-topbar { position: sticky; top: 0; z-index: 1030; padding-right: 150px; }
+      .panel-main { padding: 18px 14px 96px; }
+      .page-header { margin-bottom: 18px; }
+      .panel-sidebar { width: min(284px, 86vw); }
+    }
+    @media (max-width: 767.98px) {
+      .page-title { font-size: 26px; }
+      .stat-value { font-size: 26px; }
+      .eyebrow-hoy { font-size: 13px; gap: 9px; padding: 5px 16px 5px 5px; }
+      .eyebrow-hoy-icon { width: 36px; height: 36px; }
+      .clock-chip { max-width: 100%; }
+      .stats-grid { grid-template-columns: 1fr 1fr; gap: 12px; }
+      .panel-main .btn, .panel-main button, .panel-main select, .panel-main summary { min-height: 40px; }
+      .panel-main input, .panel-main select, .panel-main textarea { font-size: 16px !important; }
+    }
+    @media (max-width: 575.98px) {
+      .panel-main { padding: 16px 12px 96px; }
+      .page-title { font-size: 24px; }
+      .stats-grid { grid-template-columns: 1fr; }
+      .hero-number { font-size: 38px; }
+      .theme-seg { top: 8px; right: 10px; transform: scale(.92); transform-origin: top right; }
+      .panel-chatbot-bubble { width: 52px; height: 52px; border-radius: 18px; right: 14px; bottom: 14px; }
+      .panel-chatbot-box { right: 10px; left: 10px; width: auto; max-width: none; bottom: 78px;
+        height: min(480px, calc(100dvh - 100px)); max-height: calc(100dvh - 100px); }
+      .modal-dialog { margin: 10px; }
+    }
+    @media (max-width: 359.98px) {
+      .panel-main { padding: 14px 10px 96px; }
+      .page-title { font-size: 22px; }
+      .topbar-title, .panel-topbar-title { font-size: 13px; }
+    }
+    @media (hover: none) {
+      .eyebrow-hoy:hover, .panel-chatbot-bubble:hover { transform: none; }
+    }
   </style>
   {% block extra_css %}{% endblock %}
 </head>
