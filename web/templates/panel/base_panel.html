@@ -479,7 +479,7 @@
           <div class="panel-brand-sub">IEI Carlos Showing Ferrari</div>
         </div>
       </div>
-      <nav class="panel-nav-links">
+      <nav class="panel-nav-links{% if usuario_rol == 'familia' %} panel-nav-familia{% endif %}">
         <a href="{% url 'panel_inicio' %}" class="panel-link {% if request.resolver_match.url_name == 'panel_inicio' %}active{% endif %}"><span class="panel-link-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg></span>Inicio</a>
         {% if usuario_rol == 'familia' %}
           <a href="{% url 'panel_mis_hijos' %}" class="panel-link {% if request.resolver_match.url_name == 'panel_mis_hijos' %}active{% endif %}"><span class="panel-link-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle></svg></span>Información familiar</a>
@@ -818,6 +818,19 @@ html body .panel-today-phrase{color:rgba(255,255,255,.78)!important;font-style:n
 }
 @media (min-width:992px) and (max-height:640px){
   html body .panel-today-card{display:none!important}
+}
+</style>
+<style>
+/* menu de Familia: pocas opciones, mas aire y la frase abajo */
+@media (min-width:992px){
+  html body .panel-nav-familia{gap:8px;padding-top:22px}
+  html body .panel-nav-familia > .panel-link{padding:14px 14px;font-size:15px;gap:12px}
+  html body .panel-nav-familia .panel-today-card{margin-top:auto;padding:14px 16px;min-height:0;max-height:none;flex:0 0 auto}
+}
+@media (min-width:992px) and (max-height:940px){
+  html body .panel-nav-familia{gap:6px;padding-top:12px}
+  html body .panel-nav-familia > .panel-link{padding:12px 14px}
+  html body .panel-nav-familia .panel-today-card{margin-top:auto;padding:10px 12px}
 }
 </style>
 </body>
