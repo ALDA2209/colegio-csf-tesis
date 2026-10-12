@@ -4,14 +4,28 @@ nivel de confianza. Solo para el director (igual que Registro de asistencia).
 La IA solo alerta: la decision siempre es de una persona."""
 from django.contrib import messages
 from django.shortcuts import redirect, render
+from django.urls import reverse
 
 from . import convivencia
 from .auth import requiere_director, usuario_actual, usuario_id_actual
 
 
-def _historial():
+def _volver(ver):
+    destino = reverse("panel_convivencia")
+    return redirect(destino + ("?ver=revisados" if ver == "revisados" else ""))
+
+
+def _conteos():
     try:
-        return convivencia.listar_analisis()
+        return convivencia.contar_analisis()
+    except Exception as error:
+        print(f"[convivencia-debug] contar_analisis fallo: {type(error).__name__}: {error}")
+        return 0, 0
+
+
+def _historial(ver):
+    try:
+        return convivencia.listar_analisis(ver=ver)
     except Exception as error:
         print(f"[convivencia-debug] listar_analisis fallo: {type(error).__name__}: {error}")
         return []
@@ -19,6 +33,7 @@ def _historial():
 
 @requiere_director
 def panel_convivencia(request):
+    ver = "revisados" if request.GET.get("ver") == "revisados" else "pendientes"
     resultado = None
     error = None
     vista_previa = None
@@ -40,7 +55,7 @@ def panel_convivencia(request):
                 messages.success(request, "Revision guardada.")
             else:
                 messages.error(request, "No se pudo guardar la revision.")
-            return redirect("panel_convivencia")
+            return _volver(ver)
 
         if accion in ("borrar", "limpiar"):
             borrados = 0
@@ -58,7 +73,7 @@ def panel_convivencia(request):
                 )
             else:
                 messages.error(request, "No se pudo borrar (o ya no habia nada que borrar).")
-            return redirect("panel_convivencia")
+            return _volver(ver)
 
         archivo = request.FILES.get("archivo")
         if not archivo:
@@ -100,11 +115,15 @@ def panel_convivencia(request):
                     else:
                         error = respuesta["error"]
 
+    conteos = _conteos()
     contexto = {
         "usuario_nombre": usuario_actual(request),
         "resultado": resultado,
         "error": error,
-        "historial": _historial(),
+        "historial": _historial(ver),
+        "ver": ver,
+        "n_pendientes": conteos[0],
+        "n_revisados": conteos[1],
         "umbral_pct": int(convivencia.UMBRAL_ALERTA * 100),
         "max_imagen_mb": convivencia.MAX_IMAGEN_BYTES // (1024 * 1024),
         "max_video_mb": convivencia.MAX_VIDEO_BYTES // (1024 * 1024),

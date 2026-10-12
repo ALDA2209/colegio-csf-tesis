@@ -46,6 +46,10 @@
   .cv-hora { font-size:12px; color:var(--f-mute,#667085); }
   .cv-hist-cab > div:first-child { flex:1 1 320px; min-width:0; }
   .cv-hist-acc { flex-shrink:0; }
+  .cv-tabs { display:flex; gap:6px; margin:4px 0 8px; border-bottom:1px solid var(--f-border,#E4E7EC); }
+  .cv-tab { padding:8px 14px; font-size:13.5px; font-weight:500; color:var(--f-text2,#475467); text-decoration:none; border-bottom:2px solid transparent; margin-bottom:-1px; }
+  .cv-tab:hover { color:var(--f-acc,#2447C4); }
+  .cv-tab.activo { color:var(--f-acc,#2447C4); border-bottom-color:var(--f-acc,#2447C4); font-weight:600; }
   .cv-btn-mini.peligro { color:#B42318; }
   .cv-btn-mini.peligro:hover { border-color:#B42318; color:#B42318; }
   [data-theme="dark"] .cv-btn-mini.peligro, [data-theme="dark"] .cv-btn-mini.peligro:hover { color:#FCA5A5; }
@@ -149,7 +153,11 @@
       <h2 class="cv-card-title">Historial</h2>
       <p class="cv-card-sub">Ultimos analisis. Marca cada uno como confirmado o falsa alarma: asi puedes medir los aciertos del sistema.</p>
     </div>
-    <div class="cv-hist-acc"><span class="cv-hora" id="cvHora"></span><button type="button" class="cv-btn-mini" id="cvActualizar">Actualizar</button>{% if historial %}<form method="post" style="margin:0;" onsubmit="return confirm('¿Borrar TODO el historial? Tambien se pierden tus marcas de Confirmada y Falsa alarma.');">{% csrf_token %}<input type="hidden" name="accion" value="limpiar"><button type="submit" class="cv-btn-mini peligro">Limpiar historial</button></form>{% endif %}</div>
+    <div class="cv-hist-acc"><span class="cv-hora" id="cvHora"></span><button type="button" class="cv-btn-mini" id="cvActualizar">Actualizar</button>{% if n_pendientes or n_revisados %}<form method="post" style="margin:0;" onsubmit="return confirm('¿Borrar TODO el historial? Tambien se pierden tus marcas de Confirmada y Falsa alarma.');">{% csrf_token %}<input type="hidden" name="accion" value="limpiar"><button type="submit" class="cv-btn-mini peligro">Limpiar historial</button></form>{% endif %}</div>
+  </div>
+  <div class="cv-tabs">
+    <a href="?ver=pendientes" class="cv-tab {% if ver != 'revisados' %}activo{% endif %}">Pendientes ({{ n_pendientes }})</a>
+    <a href="?ver=revisados" class="cv-tab {% if ver == 'revisados' %}activo{% endif %}">Revisados ({{ n_revisados }})</a>
   </div>
   {% if historial %}
     <div class="cv-fila cv-fila-cab"><span>Fecha</span><span>Archivo</span><span>Nivel</span><span>Que se observa</span><span>Revision</span></div>
@@ -181,7 +189,7 @@
     </div>
     {% endfor %}
   {% else %}
-    <p class="cv-vacio">Todavia no hay analisis.</p>
+    <p class="cv-vacio">{% if ver == 'revisados' %}Todavia no has revisado ninguno.{% else %}No hay analisis pendientes de revisar.{% endif %}</p>
   {% endif %}
 </div>
 
@@ -224,7 +232,7 @@
     var b = e.target.closest('#cvActualizar');
     if (!b) { return; }
     b.disabled = true; b.textContent = 'Actualizando…';
-    fetch(window.location.pathname, { credentials: 'same-origin' })
+    fetch(window.location.pathname + window.location.search, { credentials: 'same-origin' })
       .then(function (r) { if (!r.ok) { throw new Error('http'); } return r.text(); })
       .then(function (texto) {
         var nuevo = new DOMParser().parseFromString(texto, 'text/html').getElementById('cvHistorial');

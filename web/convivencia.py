@@ -311,9 +311,21 @@ def guardar_analisis(usuario_id, archivo, tipo, modelo, resultado):
     return str(_coleccion().insert_one(documento).inserted_id)
 
 
-def listar_analisis(limite=15):
+def contar_analisis():
+    """Devuelve (pendientes, revisados)."""
+    revisados = _coleccion().count_documents({"revision": {"$in": list(REVISIONES)}})
+    total = _coleccion().count_documents({})
+    return total - revisados, revisados
+
+
+def listar_analisis(limite=30, ver="pendientes"):
+    """ver="pendientes": sin revisar. ver="revisados": ya marcados (confirmada / falsa alarma)."""
+    if ver == "revisados":
+        filtro = {"revision": {"$in": list(REVISIONES)}}
+    else:
+        filtro = {"revision": {"$nin": list(REVISIONES)}}
     filas = []
-    for doc in _coleccion().find().sort("fecha", -1).limit(limite):
+    for doc in _coleccion().find(filtro).sort("fecha", -1).limit(limite):
         res = doc.get("resultado") or {}
         fecha = doc.get("fecha")
         if fecha is not None:
