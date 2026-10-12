@@ -131,6 +131,33 @@
   [data-theme="dark"] .al-pend { background:linear-gradient(90deg,rgba(217,119,6,.22),rgba(217,119,6,.05)); }
   [data-theme="dark"] .btn-al-rojo { color:#ff8a8a; border-color:rgba(255,138,138,.4); }
   @media (prefers-reduced-motion:reduce){ .al-row, .al-stat, .btn-al, .al-chev { transition:none; } }
+
+  /* contraste Alumnos */
+  body { background:
+      radial-gradient(900px 460px at 100% -5%, rgba(245,200,0,.24), transparent 60%),
+      radial-gradient(800px 460px at -5% 105%, rgba(36,71,196,.18), transparent 60%),
+      #eef1f8; background-attachment: fixed; }
+  .al-page { --c-gris:#4B5563; --c-borde:rgba(13,27,62,.14); }
+  .al-sub, .al-pend-meta { color:#4B5563; font-weight:600; }
+  .al-stat-lab { color:#4B5563; font-weight:800; }
+  .al-stat-val { font-size:34px; }
+  .al-card { box-shadow:0 12px 32px rgba(13,27,62,.10), 0 2px 6px rgba(13,27,62,.06); }
+  .al-stat { box-shadow:0 8px 22px rgba(13,27,62,.09), 0 2px 5px rgba(13,27,62,.05); }
+  .al-cols { color:var(--c-azul); font-weight:800; opacity:.8; }
+  .al-row { box-shadow:0 2px 8px rgba(13,27,62,.06); background:linear-gradient(90deg, rgba(36,71,196,.06), #fff 28%); }
+  .al-name, .al-age, .al-chip, .al-pend-name { font-family:'Plus Jakarta Sans','Nunito',sans-serif; }
+  .al-name { font-size:15.5px; font-weight:800; }
+  .al-age { background:rgba(245,200,0,.32); }
+  .al-none { font-weight:800; color:#92400E; background:rgba(217,119,6,.12); padding:5px 12px; border-radius:999px; font-size:12.5px; }
+  .al-none::before { background:var(--c-naranja); }
+  .al-panel { background:#eef2fb; }
+  [data-theme="dark"] body { background:#0a1530; }
+  [data-theme="dark"] .al-page { --c-gris:rgba(238,241,250,.75); --c-borde:rgba(255,255,255,.14); }
+  [data-theme="dark"] .al-row { background:linear-gradient(90deg, rgba(58,99,232,.18), var(--azul-medio,#12224A) 30%); }
+  [data-theme="dark"] .al-none { color:#fdba74; background:rgba(217,119,6,.20); }
+  [data-theme="dark"] .al-cols { color:#fff; }
+  [data-theme="dark"] .al-sub, [data-theme="dark"] .al-pend-meta, [data-theme="dark"] .al-stat-lab { color:rgba(238,241,250,.78); }
+  [data-theme="dark"] .al-panel { background:rgba(255,255,255,.06); }
 </style>
 
 <div class="al-page">
