@@ -41,6 +41,11 @@
   .cv-meta { font-size:12.5px; color:var(--f-mute,#667085); margin-top:14px; }
   .cv-vacio { color:var(--f-mute,#667085); font-size:14px; margin:0; }
   .cv-hist { margin-top:20px; }
+  .cv-hist-cab { display:flex; align-items:flex-start; justify-content:space-between; gap:10px; flex-wrap:wrap; }
+  .cv-hist-acc { display:flex; align-items:center; gap:10px; }
+  .cv-hora { font-size:12px; color:var(--f-mute,#667085); }
+  .cv-hist-cab > div:first-child { flex:1 1 320px; min-width:0; }
+  .cv-hist-acc { flex-shrink:0; }
   .cv-fila { display:grid; grid-template-columns:130px minmax(0,1.2fr) 135px minmax(0,2fr) auto; gap:12px; align-items:center;
     padding:12px 4px; border-bottom:1px solid var(--f-border,#E4E7EC); font-size:13.5px; color:var(--f-text,#101828); }
   .cv-fila:last-child { border-bottom:none; }
@@ -111,10 +116,10 @@
       <div class="cv-veredicto">
         <span class="cv-chip cv-n-{{ resultado.nivel }}">Nivel {{ resultado.nivel }}</span>
         <span class="cv-veredicto-txt">
-          {% if resultado.alerta %}Posible agresion detectada{% elif resultado.posible_agresion %}Posible agresion, confianza baja{% else %}Sin agresion detectada{% endif %}
+          {% if resultado.alerta and resultado.nivel == 'baja' %}Posible conflicto: conviene revisar{% elif resultado.alerta %}Posible agresion detectada{% elif resultado.posible_agresion %}Posible agresion, confianza baja{% else %}Sin agresion detectada{% endif %}
         </span>
       </div>
-      <div class="cv-lab">Confianza</div>
+      <div class="cv-lab">Confianza del analisis</div>
       <div class="cv-barra"><span style="width:{{ resultado.confianza_pct }}%"></span></div>
       <div class="cv-meta" style="margin-top:0;">{{ resultado.confianza_pct }}% &middot; la alerta se activa desde {{ umbral_pct }}%</div>
       {% if resultado.tipo %}
@@ -134,9 +139,14 @@
   </div>
 </div>
 
-<div class="cv-card cv-hist">
-  <h2 class="cv-card-title">Historial</h2>
-  <p class="cv-card-sub">Ultimos analisis. Marca cada uno como confirmado o falsa alarma: asi puedes medir los aciertos del sistema.</p>
+<div class="cv-card cv-hist" id="cvHistorial">
+  <div class="cv-hist-cab">
+    <div>
+      <h2 class="cv-card-title">Historial</h2>
+      <p class="cv-card-sub">Ultimos analisis. Marca cada uno como confirmado o falsa alarma: asi puedes medir los aciertos del sistema.</p>
+    </div>
+    <div class="cv-hist-acc"><span class="cv-hora" id="cvHora"></span><button type="button" class="cv-btn-mini" id="cvActualizar">Actualizar</button></div>
+  </div>
   {% if historial %}
     <div class="cv-fila cv-fila-cab"><span>Fecha</span><span>Archivo</span><span>Nivel</span><span>Que se observa</span><span>Revision</span></div>
     {% for h in historial %}
@@ -198,6 +208,28 @@
     boton.disabled = true; boton.textContent = 'Analizando… puede tardar unos segundos';
   });
   window.addEventListener('pageshow', function () { boton.disabled = false; boton.textContent = 'Analizar'; });
+
+  // Boton Actualizar: recarga solo el historial, sin perder el archivo elegido ni el resultado.
+  var hist = document.getElementById('cvHistorial');
+  hist.addEventListener('click', function (e) {
+    var b = e.target.closest('#cvActualizar');
+    if (!b) { return; }
+    b.disabled = true; b.textContent = 'Actualizando…';
+    fetch(window.location.pathname, { credentials: 'same-origin' })
+      .then(function (r) { if (!r.ok) { throw new Error('http'); } return r.text(); })
+      .then(function (texto) {
+        var nuevo = new DOMParser().parseFromString(texto, 'text/html').getElementById('cvHistorial');
+        if (!nuevo) { window.location.reload(); return; }   // sesion vencida: vuelve al login
+        hist.innerHTML = nuevo.innerHTML;
+        var hora = document.getElementById('cvHora');
+        if (hora) { hora.textContent = 'Actualizado ' + new Date().toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit', second: '2-digit' }); }
+      })
+      .catch(function () {
+        b.disabled = false; b.textContent = 'Actualizar';
+        var hora = document.getElementById('cvHora');
+        if (hora) { hora.textContent = 'No se pudo actualizar'; }
+      });
+  });
 })();
 </script>
 {% endblock %}
