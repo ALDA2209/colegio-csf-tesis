@@ -29,7 +29,7 @@ from .mongo import get_collection, get_db
 
 ZONA_PERU = timezone(timedelta(hours=-5))  # Peru no usa horario de verano
 
-TIPOS = {"trabajo": "Trabajo", "evidencia": "Evidencia de proceso"}
+TIPOS = {"trabajo": "Tarea", "evidencia": "Evidencia"}
 MAX_ARCHIVOS = 3
 MAX_IMAGEN_BYTES = 10 * 1024 * 1024
 MAX_PDF_BYTES = 8 * 1024 * 1024
@@ -273,7 +273,7 @@ def _entrega_publica(doc):
         "alumno_nombre": doc.get("alumno_nombre", ""),
         "padre_nombre": doc.get("padre_nombre", ""),
         "tipo": doc.get("tipo", "trabajo"),
-        "tipo_texto": TIPOS.get(doc.get("tipo"), "Trabajo"),
+        "tipo_texto": TIPOS.get(doc.get("tipo"), "Tarea"),
         "titulo": doc.get("titulo", ""),
         "descripcion": doc.get("descripcion", ""),
         "fecha": _fecha_texto(doc.get("fecha")),
@@ -294,19 +294,27 @@ def guardar_entrega(alumno, padre_id, padre_nombre, tipo, titulo, descripcion, a
     if not autorizaciones_de_alumnos([alumno["_id"]]):
         raise TrabajoError("El colegio todavía no autorizó entregas para este alumno.")
     if tipo not in TIPOS:
-        raise TrabajoError("Elige si es un trabajo o una evidencia.")
+        raise TrabajoError("Elige si es una tarea o una evidencia.")
+    es_evidencia = tipo == "evidencia"
     titulo = (titulo or "").strip()
-    if not titulo:
+    if es_evidencia:
+        titulo = ""  # la evidencia no lleva titulo: ya esta en la tarea
+    elif not titulo:
         raise TrabajoError("Escribe un título corto (por ejemplo: Ficha de colores).")
     descripcion = (descripcion or "").strip()
     if len(descripcion) > 1000:
         raise TrabajoError("La descripción es muy larga (máximo 1000 letras).")
     if not archivos:
-        raise TrabajoError("Adjunta al menos un archivo (foto, PDF o video).")
+        raise TrabajoError(
+            "Adjunta al menos una foto o un video." if es_evidencia
+            else "Adjunta al menos un archivo (foto, PDF o video)."
+        )
     if len(archivos) > MAX_ARCHIVOS:
         raise TrabajoError(f"Puedes adjuntar hasta {MAX_ARCHIVOS} archivos por envío.")
 
     preparados = [preparar_archivo(nombre, datos) for nombre, datos in archivos]  # valida todo antes de guardar
+    if es_evidencia and any(mime == "application/pdf" for _n, mime, _d in preparados):
+        raise TrabajoError("En la evidencia sube solo fotos o videos. Los PDF van en la tarea.")
 
     bucket = _archivos()
     guardados = []

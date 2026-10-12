@@ -1,5 +1,5 @@
 {% extends 'panel/base_panel.html' %}
-{% block title %}Trabajos{% endblock %}
+{% block title %}Tareas{% endblock %}
 {% block extra_css %}
 <style>
   .tr-card { background:var(--f-card,#fff); border:1px solid var(--f-border,#E4E7EC); border-radius:12px; padding:22px; min-width:0; }
@@ -65,8 +65,8 @@
 {% block content %}
 <div style="margin-bottom:22px;">
   <div class="eyebrow">Mis hijos</div>
-  <h1 class="page-title">Trabajos</h1>
-  <p class="page-subtitle">Si tu hijo/a no puede asistir, aquí puedes enviar sus trabajos y fotos o videos de que está trabajando, cuando el colegio lo autorice.</p>
+  <h1 class="page-title">Tareas</h1>
+  <p class="page-subtitle">Si tu hijo/a no puede asistir, aquí puedes enviar sus tareas y fotos o videos de que está trabajando, cuando el colegio lo autorice.</p>
 </div>
 
 {% if error %}<div class="tr-error" role="alert">{{ error }}</div>{% endif %}
@@ -96,24 +96,26 @@
       <input type="hidden" name="alumno_id" value="{{ b.id }}">
       <label class="tr-label">¿Qué vas a enviar?</label>
       <div class="tr-tipos">
-        <label class="tr-tipo"><input type="radio" name="tipo" value="trabajo" checked><span>Trabajo<small>La tarea ya hecha</small></span></label>
-        <label class="tr-tipo"><input type="radio" name="tipo" value="evidencia"><span>Evidencia de proceso<small>Foto o video de que está trabajando</small></span></label>
+        <label class="tr-tipo"><input type="radio" name="tipo" value="trabajo" checked><span>Tarea<small>La tarea ya hecha</small></span></label>
+        <label class="tr-tipo"><input type="radio" name="tipo" value="evidencia"><span>Evidencia<small>Fotos o videos cortos de que está trabajando</small></span></label>
       </div>
-      <label class="tr-label" for="trTit{{ b.id }}">Título</label>
-      <input class="tr-input" type="text" name="titulo" id="trTit{{ b.id }}" maxlength="120" required placeholder="Ej.: Ficha de colores">
+      <div class="trCampoTitulo">
+        <label class="tr-label" for="trTit{{ b.id }}">Título de la tarea</label>
+        <input class="tr-input" type="text" name="titulo" id="trTit{{ b.id }}" maxlength="120" required placeholder="Ej.: Ficha de colores">
+      </div>
       <label class="tr-label" for="trDes{{ b.id }}">Comentario <small>(opcional)</small></label>
       <textarea class="tr-input" name="descripcion" id="trDes{{ b.id }}" maxlength="1000" placeholder="Algo que quieras contarle al colegio"></textarea>
-      <label class="tr-label">Archivos</label>
+      <label class="tr-label trEtiquetaArchivos">Archivos</label>
       <label class="tr-drop">
-        <span><strong>Elegir fotos, PDF o video</strong></span>
-        <small>Hasta {{ max_archivos }} archivos · fotos JPG, PNG o WEBP · PDF hasta {{ max_pdf_mb }} MB · video corto (MP4, MOV, WEBM) hasta {{ max_video_mb }} MB</small>
+        <span class="trDropTexto"><strong>Elegir fotos, PDF o video</strong></span>
+        <small class="trDropAyuda">Hasta {{ max_archivos }} archivos · fotos JPG, PNG o WEBP · PDF hasta {{ max_pdf_mb }} MB · video corto (MP4, MOV, WEBM) hasta {{ max_video_mb }} MB</small>
         <input type="file" name="archivos" multiple accept="image/jpeg,image/png,image/webp,application/pdf,video/mp4,video/quicktime,video/webm">
       </label>
       <ul class="tr-lista trNombres"></ul>
       <div class="tr-acciones"><button type="submit" class="btn btn-panel-gold">Enviar al colegio</button></div>
     </form>
   {% else %}
-    <p class="tr-bloqueo">El colegio todavía no autorizó el envío de trabajos para {{ b.nombre }}. Si no podrá asistir, avísale al colegio desde <a href="/contacto/">Contacto</a> y te habilitarán esta opción.</p>
+    <p class="tr-bloqueo">El colegio todavía no autorizó el envío de tareas para {{ b.nombre }}. Si no podrá asistir, avísale al colegio desde <a href="/contacto/">Contacto</a> y te habilitarán esta opción.</p>
   {% endif %}
 </div>
 {% empty %}
@@ -131,7 +133,7 @@
       <span class="tr-chip {% if e.tipo == 'evidencia' %}evid{% endif %}">{{ e.tipo_texto }}</span>
       {% if e.estado == 'revisado' %}<span class="tr-chip ok">Revisado</span>{% else %}<span class="tr-chip pend">Esperando revisión</span>{% endif %}
     </div>
-    <div class="tr-ent-titulo">{{ e.titulo }}</div>
+    {% if e.titulo %}<div class="tr-ent-titulo">{{ e.titulo }}</div>{% endif %}
     {% if e.descripcion %}<p class="tr-ent-desc">{{ e.descripcion }}</p>{% endif %}
     <div class="tr-ent-meta">Enviado el {{ e.fecha }}</div>
     <div class="tr-archivos">
@@ -170,6 +172,39 @@
       var input = form.querySelector('input[type=file]');
       var lista = form.querySelector('.trNombres');
       var boton = form.querySelector('button[type=submit]');
+      var campoTit = form.querySelector('.trCampoTitulo');
+      var tit = form.querySelector('input[name=titulo]');
+      var dropT = form.querySelector('.trDropTexto');
+      var dropA = form.querySelector('.trDropAyuda');
+      var etiqueta = form.querySelector('.trEtiquetaArchivos');
+      var ACC_TAREA = input.getAttribute('accept');
+      var ACC_EVID = 'image/jpeg,image/png,image/webp,video/mp4,video/quicktime,video/webm';
+      var AYUDA_TAREA = dropA.textContent;
+      var AYUDA_EVID = 'Hasta ' + MAX + ' fotos o videos a la vez · fotos JPG, PNG o WEBP · videos cortos (MP4, MOV, WEBM) hasta ' + LIM.video + ' MB cada uno';
+      function esEvidencia() {
+        var r = form.querySelector('input[name=tipo]:checked');
+        return !!r && r.value === 'evidencia';
+      }
+      function sincronizar() {
+        var ev = esEvidencia();
+        campoTit.style.display = ev ? 'none' : '';
+        tit.disabled = ev;
+        tit.required = !ev;
+        input.setAttribute('accept', ev ? ACC_EVID : ACC_TAREA);
+        dropT.innerHTML = ev ? '<strong>Elegir fotos o videos</strong>' : '<strong>Elegir fotos, PDF o video</strong>';
+        dropA.textContent = ev ? AYUDA_EVID : AYUDA_TAREA;
+        etiqueta.textContent = ev ? 'Fotos o videos' : 'Archivos';
+        if (ev) {
+          var hayPdf = Array.prototype.some.call(input.files, function (f) { return f.type === 'application/pdf'; });
+          if (hayPdf) {
+            alert('En la evidencia solo se pueden subir fotos o videos. Los PDF van en la tarea.');
+            input.value = ''; lista.innerHTML = '';
+          }
+        }
+      }
+      Array.prototype.forEach.call(form.querySelectorAll('input[name=tipo]'), function (r) {
+        r.addEventListener('change', sincronizar);
+      });
       function mb(n) { return (n / 1048576).toFixed(1) + ' MB'; }
       function limite(f) {
         if (f.type.indexOf('image/') === 0) { return LIM.image; }
@@ -196,6 +231,10 @@
       form.addEventListener('submit', function () {
         boton.disabled = true; boton.textContent = 'Enviando… no cierres la página';
       });
+    });
+    document.querySelectorAll('.trForm').forEach(function (form) {
+      var ev = form.querySelector('input[name=tipo]:checked');
+      if (ev) { ev.dispatchEvent(new Event('change', { bubbles: true })); }
     });
     window.addEventListener('pageshow', function () {
       document.querySelectorAll('.trForm button[type=submit]').forEach(function (b) { b.disabled = false; b.textContent = 'Enviar al colegio'; });

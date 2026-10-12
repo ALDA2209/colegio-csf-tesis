@@ -53,10 +53,10 @@ def _vista_personal(request):
                     indicaciones=request.POST.get("indicaciones", ""),
                     hasta=request.POST.get("hasta", ""),
                 )
-                messages.success(request, "Entrega autorizada. La familia ya puede subir trabajos.")
+                messages.success(request, "Entrega autorizada. La familia ya puede subir tareas y evidencias.")
             elif accion == "revocar":
                 if trabajos.revocar(request.POST.get("autorizacion_id", "")):
-                    messages.success(request, "Autorización retirada. La familia ya no puede subir más trabajos.")
+                    messages.success(request, "Autorización retirada. La familia ya no puede subir más tareas ni evidencias.")
                 else:
                     messages.error(request, "Esa autorización ya no estaba vigente.")
             elif accion == "revisar":
@@ -90,7 +90,7 @@ def _vista_personal(request):
     except Exception as exc:
         print(f"[trabajos-debug] personal listar fallo: {type(exc).__name__}: {exc}")
         alumnos, autorizaciones, entregas, n_pendientes, n_revisadas = [], [], [], 0, 0
-        error = "No se pudieron cargar los trabajos. Intenta recargar la página."
+        error = "No se pudieron cargar las tareas. Intenta recargar la página."
     return render(request, "panel/trabajos_personal.html", {
         "usuario_nombre": personal_nombre,
         "alumnos": alumnos,
@@ -147,7 +147,7 @@ def _vista_familia(request):
     except Exception as exc:
         print(f"[trabajos-debug] familia listar fallo: {type(exc).__name__}: {exc}")
         autorizaciones, entregas = {}, []
-        error = "No se pudieron cargar los trabajos. Intenta recargar la página."
+        error = "No se pudieron cargar las tareas. Intenta recargar la página."
     bloques = []
     for h in hijos:
         alumno_id = _alumno_id_texto(h)

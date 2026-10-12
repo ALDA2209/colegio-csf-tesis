@@ -1,5 +1,5 @@
 {% extends 'panel/base_panel.html' %}
-{% block title %}Trabajos{% endblock %}
+{% block title %}Tareas{% endblock %}
 {% block extra_css %}
 <style>
   .tr-grid { display:grid; grid-template-columns:minmax(0,5fr) minmax(0,7fr); gap:20px; align-items:start; }
@@ -64,8 +64,8 @@
 {% block content %}
 <div style="margin-bottom:22px;">
   <div class="eyebrow">Alumnos</div>
-  <h1 class="page-title">Trabajos</h1>
-  <p class="page-subtitle">Autoriza a los alumnos que no pueden asistir y revisa los trabajos y evidencias que envían sus familias.</p>
+  <h1 class="page-title">Tareas</h1>
+  <p class="page-subtitle">Autoriza a los alumnos que no pueden asistir y revisa las tareas y evidencias que envían sus familias.</p>
 </div>
 
 <div class="stats-grid">
@@ -94,8 +94,8 @@
 <div class="tr-grid">
   <div>
     <div class="tr-card">
-      <h2 class="tr-card-title">Autorizar entrega de trabajos</h2>
-      <p class="tr-card-sub">Mientras la autorización esté vigente, la familia verá un formulario para subir los trabajos y las evidencias de su hijo. Sin autorización, no puede subir nada.</p>
+      <h2 class="tr-card-title">Autorizar entrega de tareas</h2>
+      <p class="tr-card-sub">Mientras la autorización esté vigente, la familia verá un formulario para subir las tareas y las evidencias de su hijo. Sin autorización, no puede subir nada.</p>
       {% if alumnos %}
       <form method="post">
         {% csrf_token %}
@@ -121,7 +121,7 @@
 
     <div class="tr-card">
       <h2 class="tr-card-title">Autorizaciones vigentes</h2>
-      <p class="tr-card-sub">Alumnos cuya familia puede subir trabajos ahora.</p>
+      <p class="tr-card-sub">Alumnos cuya familia puede subir tareas ahora.</p>
       {% for a in autorizaciones %}
       <div class="tr-aut">
         <div>
@@ -130,7 +130,7 @@
           {% if a.indicaciones %}<div class="tr-aut-det">{{ a.indicaciones }}</div>{% endif %}
           <div class="tr-aut-meta">{% if a.hasta_texto %}Hasta el {{ a.hasta_texto }}{% else %}Sin fecha límite{% endif %} · autorizó {{ a.por|default:"el colegio" }} · {{ a.fecha }}</div>
         </div>
-        <form method="post" onsubmit="return confirm('¿Retirar la autorización? La familia ya no podrá subir más trabajos de este alumno.');">
+        <form method="post" onsubmit="return confirm('¿Retirar la autorización? La familia ya no podrá subir más tareas de este alumno.');">
           {% csrf_token %}
           <input type="hidden" name="accion" value="revocar">
           <input type="hidden" name="autorizacion_id" value="{{ a.id }}">
@@ -146,7 +146,7 @@
 
   <div class="tr-card" id="trEntregas">
     <h2 class="tr-card-title">Entregas recibidas</h2>
-    <p class="tr-card-sub">Trabajos y evidencias enviados por las familias. Márcalos como revisados y deja un comentario si quieres.</p>
+    <p class="tr-card-sub">Tareas y evidencias enviadas por las familias. Márcalos como revisados y deja un comentario si quieres.</p>
     <div class="tr-tabs">
       <a href="?ver=pendientes" class="tr-tab {% if ver != 'revisados' %}activo{% endif %}">Por revisar ({{ n_pendientes }})</a>
       <a href="?ver=revisados" class="tr-tab {% if ver == 'revisados' %}activo{% endif %}">Revisados ({{ n_revisadas }})</a>
@@ -158,7 +158,7 @@
         <span class="tr-chip {% if e.tipo == 'evidencia' %}evid{% endif %}">{{ e.tipo_texto }}</span>
         {% if e.estado == 'revisado' %}<span class="tr-chip ok">Revisado</span>{% else %}<span class="tr-chip pend">Por revisar</span>{% endif %}
       </div>
-      <div class="tr-ent-titulo">{{ e.titulo }}</div>
+      {% if e.titulo %}<div class="tr-ent-titulo">{{ e.titulo }}</div>{% endif %}
       {% if e.descripcion %}<p class="tr-ent-desc">{{ e.descripcion }}</p>{% endif %}
       <div class="tr-ent-meta">Enviado por {{ e.padre_nombre|default:"la familia" }} · {{ e.fecha }}</div>
       <div class="tr-archivos">
