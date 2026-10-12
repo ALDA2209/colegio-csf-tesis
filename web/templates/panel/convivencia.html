@@ -46,6 +46,10 @@
   .cv-hora { font-size:12px; color:var(--f-mute,#667085); }
   .cv-hist-cab > div:first-child { flex:1 1 320px; min-width:0; }
   .cv-hist-acc { flex-shrink:0; }
+  .cv-btn-mini.peligro { color:#B42318; }
+  .cv-btn-mini.peligro:hover { border-color:#B42318; color:#B42318; }
+  [data-theme="dark"] .cv-btn-mini.peligro, [data-theme="dark"] .cv-btn-mini.peligro:hover { color:#FCA5A5; }
+  [data-theme="dark"] .cv-btn-mini.peligro:hover { border-color:#FCA5A5; }
   .cv-fila { display:grid; grid-template-columns:130px minmax(0,1.2fr) 135px minmax(0,2fr) auto; gap:12px; align-items:center;
     padding:12px 4px; border-bottom:1px solid var(--f-border,#E4E7EC); font-size:13.5px; color:var(--f-text,#101828); }
   .cv-fila:last-child { border-bottom:none; }
@@ -145,7 +149,7 @@
       <h2 class="cv-card-title">Historial</h2>
       <p class="cv-card-sub">Ultimos analisis. Marca cada uno como confirmado o falsa alarma: asi puedes medir los aciertos del sistema.</p>
     </div>
-    <div class="cv-hist-acc"><span class="cv-hora" id="cvHora"></span><button type="button" class="cv-btn-mini" id="cvActualizar">Actualizar</button></div>
+    <div class="cv-hist-acc"><span class="cv-hora" id="cvHora"></span><button type="button" class="cv-btn-mini" id="cvActualizar">Actualizar</button>{% if historial %}<form method="post" style="margin:0;" onsubmit="return confirm('¿Borrar TODO el historial? Tambien se pierden tus marcas de Confirmada y Falsa alarma.');">{% csrf_token %}<input type="hidden" name="accion" value="limpiar"><button type="submit" class="cv-btn-mini peligro">Limpiar historial</button></form>{% endif %}</div>
   </div>
   {% if historial %}
     <div class="cv-fila cv-fila-cab"><span>Fecha</span><span>Archivo</span><span>Nivel</span><span>Que se observa</span><span>Revision</span></div>
@@ -167,6 +171,11 @@
           <input type="hidden" name="analisis_id" value="{{ h.id }}">
           <input type="hidden" name="revision" value="falsa_alarma">
           <button type="submit" class="cv-btn-mini {% if h.revision == 'falsa_alarma' %}activo{% endif %}">Falsa alarma</button>
+        </form>
+        <form method="post" onsubmit="return confirm('¿Borrar este analisis del historial?');">{% csrf_token %}
+          <input type="hidden" name="accion" value="borrar">
+          <input type="hidden" name="analisis_id" value="{{ h.id }}">
+          <button type="submit" class="cv-btn-mini peligro">Borrar</button>
         </form>
       </span>
     </div>

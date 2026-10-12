@@ -356,3 +356,17 @@ def marcar_revision(analisis_id, revision, usuario_id=None):
         }},
     )
     return resultado.matched_count == 1
+
+
+def borrar_analisis(analisis_id):
+    """Borra UN analisis del historial. Devuelve cuantos borro (0 o 1)."""
+    try:
+        oid = ObjectId(analisis_id)
+    except (InvalidId, TypeError):
+        return 0
+    return _coleccion().delete_one({"_id": oid}).deleted_count
+
+
+def borrar_todos():
+    """Vacia el historial. Devuelve cuantos analisis borro."""
+    return _coleccion().delete_many({}).deleted_count

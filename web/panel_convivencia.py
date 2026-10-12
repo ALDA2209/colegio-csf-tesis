@@ -42,6 +42,24 @@ def panel_convivencia(request):
                 messages.error(request, "No se pudo guardar la revision.")
             return redirect("panel_convivencia")
 
+        if accion in ("borrar", "limpiar"):
+            borrados = 0
+            try:
+                if accion == "borrar":
+                    borrados = convivencia.borrar_analisis(request.POST.get("analisis_id", ""))
+                else:
+                    borrados = convivencia.borrar_todos()
+            except Exception as exc:
+                print(f"[convivencia-debug] {accion} fallo: {type(exc).__name__}: {exc}")
+            if borrados:
+                messages.success(
+                    request,
+                    "Analisis borrado." if accion == "borrar" else f"Historial limpiado ({borrados} analisis).",
+                )
+            else:
+                messages.error(request, "No se pudo borrar (o ya no habia nada que borrar).")
+            return redirect("panel_convivencia")
+
         archivo = request.FILES.get("archivo")
         if not archivo:
             error = "Elige una imagen o un video para analizar."
