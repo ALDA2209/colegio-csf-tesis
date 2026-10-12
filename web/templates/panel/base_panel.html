@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <script>
-  (function(){ try { if (localStorage.getItem('panelTheme') === 'dark') { document.documentElement.setAttribute('data-theme','dark'); } } catch(e){} })();
+  (function(){ try { var t = localStorage.getItem('panelTheme'); if (t === 'dark' || t === 'soft') { document.documentElement.setAttribute('data-theme', t); } } catch(e){} })();
   </script>
   <title>{% block title %}Panel de gestión{% endblock %} · IEI Cuna Jardín CSF</title>
   {% load static %}
@@ -388,14 +388,40 @@
     [data-theme="dark"] .stat-label { color: rgba(238,241,250,.78); }
     .stat-value { font-family: 'Plus Jakarta Sans', 'Nunito', sans-serif; font-size: 32px; }
     .panel-main .card, .panel-card { box-shadow: 0 8px 22px rgba(13,27,62,.08), 0 2px 5px rgba(13,27,62,.05); }
+  
+
+    /* tema 3 estados */
+    .theme-seg { position: fixed; top: 20px; right: 36px; z-index: 1050; display: flex; gap: 2px; padding: 3px; border-radius: 999px;
+      background: rgba(13,27,62,.10); box-shadow: inset 0 1px 3px rgba(0,0,0,.14); }
+    .theme-seg button { position: relative; z-index: 1; width: 28px; height: 26px; padding: 0; border: 0; border-radius: 999px; background: transparent;
+      color: #4B5563; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+    .theme-seg button:focus-visible { outline: 3px solid var(--oro); outline-offset: 2px; }
+    .ts-knob { position: absolute; top: 3px; left: 3px; width: 28px; height: 26px; border-radius: 999px; z-index: 0;
+      background: linear-gradient(135deg, #ffe04a, #ffb300); box-shadow: 0 4px 10px -2px rgba(255,180,0,.7);
+      transition: transform .3s cubic-bezier(.4,1.4,.5,1), background .3s ease, box-shadow .3s ease; }
+    .theme-seg[data-active="light"] button[data-t="light"] { color: #0D1B3E; }
+    .theme-seg[data-active="dark"] .ts-knob { transform: translateX(30px); background: linear-gradient(135deg, #3a63e8, #1f3fae); box-shadow: 0 4px 10px -2px rgba(36,71,196,.8); }
+    .theme-seg[data-active="dark"] button[data-t="dark"] { color: #fff; }
+    .theme-seg[data-active="soft"] .ts-knob { transform: translateX(60px); background: linear-gradient(135deg, #cfc6ae, #b5a98b); box-shadow: 0 3px 8px -2px rgba(80,66,30,.4); }
+    .theme-seg[data-active="soft"] button[data-t="soft"] { color: #3b3426; }
+    [data-theme="dark"] .theme-seg { background: rgba(255,255,255,.14); }
+    [data-theme="dark"] .theme-seg button { color: #cfd7ee; }
+    [data-theme="soft"] .theme-seg { background: rgba(70,58,30,.14); }
+    [data-theme="soft"] .theme-seg button { color: #5c5240; }
+    @media (max-width: 991.98px) { .theme-seg { top: 10px; right: 14px; } }
+    @media (prefers-reduced-motion: reduce) { .ts-knob { transition: none; } }
+
+    /* ---- Tema SUAVE: menos brillo, colores apagados y sin animaciones (ojos secos, migrana) ---- */
+    [data-theme="soft"] body { background: #e4dfd3; }
+    [data-theme="soft"] .panel-main, [data-theme="soft"] .panel-sidebar-inner, [data-theme="soft"] .panel-topbar,
+    [data-theme="soft"] .panel-chatbot-bubble { filter: sepia(.22) saturate(.62) brightness(.94) contrast(.94); }
+    [data-theme="soft"] *, [data-theme="soft"] *::before, [data-theme="soft"] *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
   </style>
   {% block extra_css %}{% endblock %}
 </head>
 <body>
 {% if usuario_nombre %}
-<button id="themeToggleBtn" type="button" class="theme-toggle-btn" aria-label="Cambiar a modo oscuro" title="Cambiar a modo oscuro">
-  <span class="tt-night"></span><span class="tt-cloud"></span><span class="tt-knob"></span>
-</button>
+<div id="themeSeg" class="theme-seg" role="radiogroup" aria-label="Tema de color" data-active="light"><span class="ts-knob"></span><button type="button" role="radio" data-t="light" aria-label="Tema claro" title="Claro"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4" fill="currentColor"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path></svg></button><button type="button" role="radio" data-t="dark" aria-label="Tema oscuro" title="Oscuro"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path></svg></button><button type="button" role="radio" data-t="soft" aria-label="Tema suave: menos brillo y colores apagados" title="Suave: menos brillo y colores apagados"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"></path><circle cx="12" cy="12" r="3"></circle></svg></button></div>
 <div class="panel-shell">
   <div class="panel-topbar d-lg-none">
     <button class="btn btn-sm panel-toggle" type="button" data-bs-toggle="offcanvas" data-bs-target="#panelSidebar" aria-controls="panelSidebar">&#9776;</button>
@@ -497,25 +523,22 @@
 <script>
 (function(){
   var root = document.documentElement;
-  var btn = document.getElementById('themeToggleBtn');
-  function syncLabel(){
-    if (btn) {
-      var isDark = root.getAttribute('data-theme') === 'dark';
-      var txt = isDark ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro';
-      btn.setAttribute('aria-label', txt);
-      btn.setAttribute('title', txt);
-    }
+  var seg = document.getElementById('themeSeg');
+  if (!seg) return;
+  function actual(){ var t = root.getAttribute('data-theme'); return (t === 'dark' || t === 'soft') ? t : 'light'; }
+  function pintar(){
+    var a = actual();
+    seg.setAttribute('data-active', a);
+    seg.querySelectorAll('button').forEach(function(b){ b.setAttribute('aria-checked', b.dataset.t === a ? 'true' : 'false'); });
   }
-  syncLabel();
-  if (btn) {
-    btn.addEventListener('click', function(){
-      var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-      if (next === 'dark') { root.setAttribute('data-theme', 'dark'); }
-      else { root.removeAttribute('data-theme'); }
-      try { localStorage.setItem('panelTheme', next); } catch(e) {}
-      syncLabel();
-    });
-  }
+  seg.addEventListener('click', function(ev){
+    var b = ev.target.closest('button'); if (!b) return;
+    var t = b.dataset.t;
+    if (t === 'light') { root.removeAttribute('data-theme'); } else { root.setAttribute('data-theme', t); }
+    try { localStorage.setItem('panelTheme', t); } catch(e) {}
+    pintar();
+  });
+  pintar();
 })();
 </script>
   <div id="panelChatbotBubble" class="panel-chatbot-bubble" title="Asistente CSF">
