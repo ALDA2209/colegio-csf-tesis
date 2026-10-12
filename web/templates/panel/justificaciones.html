@@ -1,130 +1,295 @@
 {% extends 'panel/base_panel.html' %}
 {% block title %}Justificaciones{% endblock %}
 {% block content %}
+<style>
+  /* ===== Justificaciones: diseno moderno con la paleta CSF ===== */
+  .ju-page {
+    --c-azul: var(--azul, #0D1B3E);
+    --c-azul-medio: var(--azul-medio, #12224A);
+    --c-azul-vivo: var(--azul-vivo, #2447C4);
+    --c-oro: var(--oro, #F5C800);
+    --c-oro-osc: var(--oro-oscuro, #6B4A00);
+    --c-verde: var(--verde, #16A34A);
+    --c-naranja: var(--naranja, #D97706);
+    --c-rojo: var(--rojo, #DC2626);
+    --c-gris: #4B5563;
+    --c-borde: rgba(13,27,62,.14);
+    --f-tit: 'Plus Jakarta Sans','Nunito',sans-serif;
+  }
+  body { background:
+      radial-gradient(900px 460px at 100% -5%, rgba(245,200,0,.22), transparent 60%),
+      radial-gradient(800px 460px at -5% 105%, rgba(36,71,196,.16), transparent 60%),
+      #eef1f8; background-attachment: fixed; }
 
-<h4 class="mb-3" style="color: var(--azul); font-weight:800;">Justificaciones</h4>
+  .ju-title { font-family:var(--f-tit); font-size:32px; font-weight:800; letter-spacing:-.012em; color:var(--c-azul); margin:0; }
+  .ju-sub { font-size:14px; font-weight:600; color:var(--c-gris); margin:6px 0 22px; }
 
-<div class="row g-3 mb-4">
-  <div class="col-md-3">
-    <div class="card card-metric p-3">
-      <div class="text-muted small">Solicitudes pendientes</div>
-      <div class="valor">{{ total_pendientes }}</div>
+  .ju-stats { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin-bottom:22px; }
+  @media (max-width:760px){ .ju-stats{ grid-template-columns:1fr; } }
+  .ju-stat { position:relative; overflow:hidden; display:flex; align-items:center; gap:16px; background:linear-gradient(165deg,#fff,#fbfbfd); border:1px solid var(--c-borde); border-radius:18px; padding:18px 22px; box-shadow:0 8px 22px rgba(13,27,62,.09),0 2px 5px rgba(13,27,62,.05); transition:transform .15s ease, box-shadow .15s ease; }
+  .ju-stat::before { content:""; position:absolute; top:0; left:0; right:0; height:3px; background:var(--k); }
+  .ju-stat:hover { transform:translateY(-3px); box-shadow:0 16px 32px var(--ks); }
+  .ju-stat-ico { width:46px; height:46px; border-radius:14px; background:var(--k); color:#fff; display:flex; align-items:center; justify-content:center; flex-shrink:0; box-shadow:0 6px 16px var(--ks); }
+  .ju-stat-lab { font-size:12px; font-weight:800; color:var(--c-gris); text-transform:uppercase; letter-spacing:.05em; }
+  .ju-stat-val { font-family:var(--f-tit); font-size:34px; font-weight:800; letter-spacing:-.01em; color:var(--c-azul); line-height:1.1; }
+  .k-azul { --k:var(--c-azul-vivo); --ks:rgba(36,71,196,.30); }
+  .k-verde { --k:var(--c-verde); --ks:rgba(22,163,74,.30); }
+  .k-rojo { --k:var(--c-rojo); --ks:rgba(220,38,38,.28); }
+  .k-naranja { --k:var(--c-naranja); --ks:rgba(217,119,6,.30); }
+  .k-oro { --k:var(--c-oro); --ks:rgba(245,200,0,.40); }
+
+  .ju-card { background:#fff; border:1px solid var(--c-borde); border-radius:20px; padding:20px 22px 22px; box-shadow:0 12px 32px rgba(13,27,62,.10),0 2px 6px rgba(13,27,62,.06); margin-bottom:22px; }
+  .ju-card-head { display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap; margin-bottom:16px; }
+  .ju-card-title { display:flex; align-items:center; gap:12px; margin:0; font-size:17px; font-weight:800; color:var(--c-azul); }
+  .ju-card-title i { width:34px; height:34px; border-radius:11px; background:var(--k); color:#fff; display:flex; align-items:center; justify-content:center; box-shadow:0 6px 14px var(--ks); font-style:normal; }
+  .ju-count { font-size:11.5px; font-weight:800; color:var(--c-azul); background:rgba(13,27,62,.08); padding:4px 11px; border-radius:999px; }
+  .ju-count.alerta { color:#fff; background:var(--c-naranja); box-shadow:0 4px 10px rgba(217,119,6,.35); }
+
+  .ju-av { width:42px; height:42px; border-radius:50%; flex-shrink:0; display:flex; align-items:center; justify-content:center; color:#fff; font-weight:800; font-size:14px; letter-spacing:.02em; text-transform:uppercase; background:var(--k); box-shadow:0 6px 14px var(--ks); }
+  .av-a { --k:var(--c-azul-vivo); --ks:rgba(36,71,196,.35); }
+  .av-b { --k:var(--c-verde); --ks:rgba(22,163,74,.35); }
+  .av-c { --k:var(--c-naranja); --ks:rgba(217,119,6,.35); }
+  .av-d { --k:var(--c-azul); --ks:rgba(13,27,62,.35); }
+
+  /* solicitudes pendientes */
+  .ju-pend { display:flex; align-items:center; gap:16px; flex-wrap:wrap; padding:14px 16px; border-radius:16px; background:linear-gradient(90deg,rgba(217,119,6,.12),rgba(217,119,6,.02)); border:1px solid rgba(217,119,6,.28); }
+  .ju-pend + .ju-pend { margin-top:10px; }
+  .ju-pend-info { flex:1; min-width:240px; }
+  .ju-name { font-family:var(--f-tit); font-weight:800; font-size:15.5px; color:var(--c-azul); }
+  .ju-meta { display:flex; flex-wrap:wrap; gap:6px 14px; font-size:12.5px; font-weight:600; color:var(--c-gris); margin-top:3px; }
+  .ju-meta span { display:inline-flex; align-items:center; gap:6px; }
+  .ju-motivo { margin-top:8px; font-size:13.5px; color:var(--c-azul); background:rgba(255,255,255,.7); border-left:3px solid var(--c-naranja); padding:7px 12px; border-radius:0 10px 10px 0; font-weight:600; }
+  .ju-acts { display:flex; gap:8px; }
+
+  .btn-ju { display:inline-flex; align-items:center; justify-content:center; gap:6px; font-weight:800; font-size:13px; border-radius:999px; padding:9px 20px; border:1.5px solid transparent; cursor:pointer; transition:transform .12s ease, box-shadow .12s ease; font-family:inherit; }
+  .btn-ju:hover { transform:translateY(-2px); }
+  .btn-ju-verde { background:var(--c-verde); color:#fff; box-shadow:0 8px 16px -4px rgba(22,163,74,.5); }
+  .btn-ju-rojo { background:transparent; color:var(--c-rojo); border-color:rgba(220,38,38,.35); }
+  .btn-ju-rojo:hover { background:rgba(220,38,38,.08); }
+  .btn-ju-oro { background:var(--c-oro); color:var(--c-oro-osc); box-shadow:0 8px 16px -4px rgba(245,200,0,.6); padding:11px 26px; }
+
+  .ju-vacio { display:flex; align-items:center; gap:14px; padding:18px; border-radius:16px; background:rgba(22,163,74,.08); border:1px dashed rgba(22,163,74,.4); color:#166534; font-weight:700; }
+  .ju-vacio i { width:38px; height:38px; border-radius:50%; background:var(--c-verde); color:#fff; display:flex; align-items:center; justify-content:center; box-shadow:0 6px 14px rgba(22,163,74,.35); font-style:normal; flex-shrink:0; }
+  .ju-vacio.neutro { background:rgba(36,71,196,.06); border-color:rgba(36,71,196,.3); color:var(--c-azul); }
+  .ju-vacio.neutro i { background:var(--c-azul-vivo); box-shadow:0 6px 14px rgba(36,71,196,.35); }
+
+  /* formulario */
+  .ju-form-wrap { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,2.4fr); gap:20px; align-items:start; }
+  @media (max-width:900px){ .ju-form-wrap{ grid-template-columns:1fr; } }
+  .ju-info { display:flex; gap:12px; background:rgba(36,71,196,.07); border:1px solid rgba(36,71,196,.18); border-radius:14px; padding:14px 16px; font-size:13px; font-weight:600; color:var(--c-azul); line-height:1.5; }
+  .ju-info svg { flex-shrink:0; color:var(--c-azul-vivo); margin-top:2px; }
+  .ju-form { display:grid; grid-template-columns:1.4fr 1fr; gap:14px; }
+  @media (max-width:640px){ .ju-form{ grid-template-columns:1fr; } }
+  .ju-field { display:flex; flex-direction:column; gap:6px; min-width:0; }
+  .ju-field.full { grid-column:1 / -1; }
+  .ju-label { font-size:12px; font-weight:800; letter-spacing:.06em; text-transform:uppercase; color:var(--c-gris); }
+  .ju-input { width:100%; box-sizing:border-box; border:1.5px solid #dfe4f2; border-radius:12px; padding:11px 14px; font-size:14px; font-family:inherit; background:#fff; color:var(--c-azul); outline:none; transition:border-color .15s, box-shadow .15s; }
+  .ju-input:focus { border-color:var(--c-azul-vivo); box-shadow:0 0 0 4px rgba(36,71,196,.14); }
+  .ju-form-actions { grid-column:1 / -1; display:flex; justify-content:flex-end; }
+
+  /* historial */
+  .ju-filtros { display:inline-flex; background:rgba(13,27,62,.08); border-radius:999px; padding:4px; gap:2px; }
+  .ju-filtros button { border:0; background:transparent; font-family:inherit; font-weight:800; font-size:12.5px; padding:7px 15px; border-radius:999px; color:var(--c-gris); cursor:pointer; }
+  .ju-filtros button.on { background:linear-gradient(135deg,#ffe04a,#ffb300); color:#0D1B3E; box-shadow:0 4px 10px -2px rgba(255,180,0,.7); }
+  .ju-cols, .ju-row { display:grid; grid-template-columns:minmax(0,2fr) 130px minmax(0,2fr) 130px minmax(0,1.2fr); gap:14px; align-items:center; }
+  .ju-cols { padding:0 16px 8px; font-size:11.5px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; color:var(--c-azul); opacity:.8; }
+  .ju-list { display:flex; flex-direction:column; gap:10px; }
+  .ju-row { padding:12px 16px; background:linear-gradient(90deg, rgba(36,71,196,.06), #fff 28%); border:1px solid var(--c-borde); border-radius:16px; box-shadow:0 2px 8px rgba(13,27,62,.06); transition:transform .15s ease, box-shadow .15s ease; }
+  .ju-row:hover { transform:translateY(-2px); box-shadow:0 12px 26px rgba(13,27,62,.12); }
+  .ju-who { display:flex; align-items:center; gap:14px; min-width:0; }
+  .ju-who .ju-name { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .ju-fecha { display:inline-flex; align-items:center; gap:7px; width:fit-content; font-size:12.5px; font-weight:800; color:var(--c-azul); background:rgba(245,200,0,.32); padding:5px 12px; border-radius:999px; font-family:var(--f-tit); }
+  .ju-txt { font-size:13.5px; font-weight:600; color:var(--c-azul); overflow:hidden; text-overflow:ellipsis; }
+  .ju-quien { font-size:13px; font-weight:700; color:var(--c-gris); }
+  .ju-est { display:inline-flex; align-items:center; gap:6px; width:fit-content; font-size:12.5px; font-weight:800; color:#fff; padding:5px 13px; border-radius:999px; background:var(--k); box-shadow:0 4px 10px var(--ks); font-family:var(--f-tit); }
+  .ju-est.ok { --k:var(--c-verde); --ks:rgba(22,163,74,.30); }
+  .ju-est.no { --k:var(--c-rojo); --ks:rgba(220,38,38,.28); }
+  @media (max-width:900px){
+    .ju-cols { display:none; }
+    .ju-row { grid-template-columns:1fr auto; }
+    .ju-row > *:not(:first-child):not(:nth-child(4)) { grid-column:1 / -1; }
+  }
+
+  /* ---- modo oscuro ---- */
+  [data-theme="dark"] body { background:#0a1530; }
+  [data-theme="dark"] .ju-page { --c-gris:rgba(238,241,250,.78); --c-borde:rgba(255,255,255,.14); }
+  [data-theme="dark"] .ju-title, [data-theme="dark"] .ju-card-title, [data-theme="dark"] .ju-name,
+  [data-theme="dark"] .ju-stat-val, [data-theme="dark"] .ju-txt, [data-theme="dark"] .ju-input { color:#fff; }
+  [data-theme="dark"] .ju-card, [data-theme="dark"] .ju-stat { background:var(--azul-medio,#12224A); color:#eef1fa; }
+  [data-theme="dark"] .ju-row { background:linear-gradient(90deg, rgba(58,99,232,.18), var(--azul-medio,#12224A) 30%); }
+  [data-theme="dark"] .ju-count { color:#fff; background:rgba(255,255,255,.12); }
+  [data-theme="dark"] .ju-fecha { color:var(--oro,#F5C800); background:rgba(245,200,0,.14); }
+  [data-theme="dark"] .ju-pend { background:linear-gradient(90deg,rgba(217,119,6,.22),rgba(217,119,6,.05)); }
+  [data-theme="dark"] .ju-motivo { background:rgba(255,255,255,.07); color:#eef1fa; }
+  [data-theme="dark"] .ju-info { background:rgba(58,99,232,.14); color:#eef1fa; }
+  [data-theme="dark"] .ju-info svg { color:#9fc2ff; }
+  [data-theme="dark"] .ju-input { background:#0d1b3e; border-color:rgba(255,255,255,.25); }
+  [data-theme="dark"] .ju-cols { color:#fff; }
+  [data-theme="dark"] .ju-filtros { background:rgba(255,255,255,.1); }
+  [data-theme="dark"] .ju-filtros button { color:#cfd7ee; }
+  [data-theme="dark"] .ju-filtros button.on { color:#0D1B3E; }
+  [data-theme="dark"] .ju-vacio { color:#86efac; }
+  [data-theme="dark"] .ju-vacio.neutro { color:#cfd7ee; }
+  [data-theme="dark"] .ju-ico-dark, [data-theme="dark"] .ju-av, [data-theme="dark"] .ju-stat-ico { box-shadow:0 6px 14px var(--ks), 0 0 0 1px rgba(255,255,255,.18) inset; }
+  [data-theme="dark"] .av-d { --k:#2447C4; }
+  [data-theme="dark"] .btn-ju-rojo { color:#ff8a8a; border-color:rgba(255,138,138,.4); }
+  @media (prefers-reduced-motion:reduce){ .ju-row, .ju-stat, .btn-ju { transition:none; } }
+</style>
+
+<div class="ju-page">
+
+  <h1 class="ju-title">Justificaciones</h1>
+  <p class="ju-sub">Solicitudes de los padres y faltas justificadas de los alumnos</p>
+
+  <div class="ju-stats">
+    <div class="ju-stat k-azul">
+      <div class="ju-stat-ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"></path><rect x="9" y="3" width="6" height="4" rx="1"></rect><path d="m9 14 2 2 4-4"></path></svg></div>
+      <div><div class="ju-stat-lab">Resueltas en total</div><div class="ju-stat-val">{{ total }}</div></div>
+    </div>
+    <div class="ju-stat k-verde">
+      <div class="ju-stat-ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg></div>
+      <div><div class="ju-stat-lab">Aprobadas</div><div class="ju-stat-val" id="juAprob">—</div></div>
+    </div>
+    <div class="ju-stat k-rojo">
+      <div class="ju-stat-ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="15" y1="9" x2="9" y2="15"></line><line x1="9" y1="9" x2="15" y2="15"></line></svg></div>
+      <div><div class="ju-stat-lab">Rechazadas</div><div class="ju-stat-val" id="juRech">—</div></div>
     </div>
   </div>
-  <div class="col-md-3">
-    <div class="card card-metric p-3">
-      <div class="text-muted small">Faltas justificadas</div>
-      <div class="valor">{{ total }}</div>
+
+  <div class="ju-card">
+    <div class="ju-card-head">
+      <h2 class="ju-card-title k-naranja"><i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15 14"></polyline></svg></i>Solicitudes pendientes</h2>
+      <span class="ju-count{% if total_pendientes %} alerta{% endif %}">{{ total_pendientes }}</span>
     </div>
+    {% for p in pendientes %}
+    <div class="ju-pend">
+      <span class="ju-av {% cycle 'av-c' 'av-a' 'av-b' %}" data-ini="{{ p.alumno_nombre }}">{{ p.alumno_nombre|slice:":2" }}</span>
+      <div class="ju-pend-info">
+        <div class="ju-name">{{ p.alumno_nombre }}</div>
+        <div class="ju-meta">
+          <span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>Falta del {{ p.fecha|date:"d/m/Y" }}</span>
+          <span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>Solicitado por {{ p.solicitado_por_nombre|default:"—" }}</span>
+        </div>
+        <div class="ju-motivo">{{ p.motivo|default:"Sin motivo indicado" }}</div>
+      </div>
+      <div class="ju-acts">
+        <form method="post" class="d-inline">
+          {% csrf_token %}
+          <input type="hidden" name="accion" value="aprobar">
+          <input type="hidden" name="justificacion_id" value="{{ p.id }}">
+          <button class="btn-ju btn-ju-verde">Aprobar</button>
+        </form>
+        <form method="post" class="d-inline">
+          {% csrf_token %}
+          <input type="hidden" name="accion" value="rechazar">
+          <input type="hidden" name="justificacion_id" value="{{ p.id }}">
+          <button class="btn-ju btn-ju-rojo">Rechazar</button>
+        </form>
+      </div>
+    </div>
+    {% empty %}
+    <div class="ju-vacio"><i><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg></i>Todo al día: no hay solicitudes pendientes.</div>
+    {% endfor %}
+  </div>
+
+  <div class="ju-card">
+    <div class="ju-card-head">
+      <h2 class="ju-card-title k-oro"><i style="color:#0D1B3E;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"></path></svg></i>Justificar una falta directamente</h2>
+    </div>
+    <div class="ju-form-wrap">
+      <div class="ju-info">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+        <span>Usa esto solo si el padre avisó por otro medio (teléfono, en persona) y no hizo la solicitud desde la app.</span>
+      </div>
+      <form method="post" class="ju-form">
+        {% csrf_token %}
+        <input type="hidden" name="accion" value="crear">
+        <div class="ju-field">
+          <label class="ju-label" for="juAlumno">Alumno</label>
+          <select name="alumno_id" id="juAlumno" class="ju-input" required>
+            <option value="">Selecciona un alumno</option>
+            {% for a in alumnos %}
+            <option value="{{ a.id }}">{{ a.nombre }} {{ a.apellidos }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="ju-field">
+          <label class="ju-label" for="juFecha">Fecha de la falta</label>
+          <input type="date" name="fecha" id="juFecha" class="ju-input" required>
+        </div>
+        <div class="ju-field full">
+          <label class="ju-label" for="juMotivo">Motivo</label>
+          <input type="text" name="motivo" id="juMotivo" class="ju-input" placeholder="Ej: estuvo enfermo, cita médica, viaje familiar...">
+        </div>
+        <div class="ju-form-actions"><button class="btn-ju btn-ju-oro">Guardar justificación</button></div>
+      </form>
+    </div>
+  </div>
+
+  <div class="ju-card">
+    <div class="ju-card-head">
+      <h2 class="ju-card-title k-azul"><i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v5h5"></path><path d="M3.05 13A9 9 0 1 0 6 5.3L3 8"></path><polyline points="12 7 12 12 16 14"></polyline></svg></i>Historial de faltas justificadas</h2>
+      {% if justificaciones %}
+      <div class="ju-filtros" id="juFiltros">
+        <button type="button" class="on" data-f="todos">Todas</button>
+        <button type="button" data-f="aprobado">Aprobadas</button>
+        <button type="button" data-f="rechazado">Rechazadas</button>
+      </div>
+      {% endif %}
+    </div>
+    {% if justificaciones %}
+    <div class="ju-cols"><div>Alumno</div><div>Fecha de la falta</div><div>Motivo</div><div>Estado</div><div>Resuelto por</div></div>
+    <div class="ju-list" id="juLista">
+      {% for j in justificaciones %}
+      <div class="ju-row" data-estado="{% if j.estado == 'rechazado' %}rechazado{% else %}aprobado{% endif %}">
+        <div class="ju-who">
+          <span class="ju-av {% cycle 'av-a' 'av-b' 'av-c' 'av-d' %}" data-ini="{{ j.alumno_nombre }}">{{ j.alumno_nombre|slice:":2" }}</span>
+          <span class="ju-name">{{ j.alumno_nombre }}</span>
+        </div>
+        <div><span class="ju-fecha"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"></rect><line x1="3" y1="10" x2="21" y2="10"></line></svg>{{ j.fecha|date:"d/m/Y" }}</span></div>
+        <div class="ju-txt">{{ j.motivo|default:"—" }}</div>
+        <div>
+          {% if j.estado == "rechazado" %}
+            <span class="ju-est no"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>Rechazado</span>
+          {% else %}
+            <span class="ju-est ok"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>Aprobado</span>
+          {% endif %}
+        </div>
+        <div class="ju-quien">{{ j.marcado_por_nombre|default:"—" }}</div>
+      </div>
+      {% endfor %}
+    </div>
+    <div class="ju-vacio neutro" id="juVacioFiltro" style="display:none;margin-top:10px;">No hay faltas con ese estado.</div>
+    {% else %}
+    <div class="ju-vacio neutro"><i><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg></i>Todavía no hay faltas justificadas.</div>
+    {% endif %}
   </div>
 </div>
 
-<div class="card card-metric p-3 mb-4">
-  <h5 class="mb-3" style="color: var(--azul); font-weight:800;">Solicitudes pendientes</h5>
-  <div class="table-responsive">
-    <table class="table align-middle">
-      <thead>
-        <tr>
-          <th>Alumno</th>
-          <th>Fecha de la falta</th>
-          <th>Motivo</th>
-          <th>Solicitado por</th>
-          <th></th>
-        </tr>
-      </thead>
-      <tbody>
-        {% for p in pendientes %}
-        <tr>
-          <td>{{ p.alumno_nombre }}</td>
-          <td>{{ p.fecha|date:"d/m/Y" }}</td>
-          <td>{{ p.motivo|default:"—" }}</td>
-          <td>{{ p.solicitado_por_nombre|default:"—" }}</td>
-          <td class="text-end">
-            <form method="post" class="d-inline">
-              {% csrf_token %}
-              <input type="hidden" name="accion" value="aprobar">
-              <input type="hidden" name="justificacion_id" value="{{ p.id }}">
-              <button class="btn btn-sm btn-outline-success">Aprobar</button>
-            </form>
-            <form method="post" class="d-inline">
-              {% csrf_token %}
-              <input type="hidden" name="accion" value="rechazar">
-              <input type="hidden" name="justificacion_id" value="{{ p.id }}">
-              <button class="btn btn-sm btn-outline-danger">Rechazar</button>
-            </form>
-          </td>
-        </tr>
-        {% empty %}
-        <tr><td colspan="5" class="text-center text-muted py-4">No hay solicitudes pendientes.</td></tr>
-        {% endfor %}
-      </tbody>
-    </table>
-  </div>
-</div>
-
-<div class="card card-metric p-3 mb-4">
-  <h5 class="mb-3" style="color: var(--azul); font-weight:800;">Justificar una falta directamente</h5>
-  <p class="text-muted small mb-3">Usa esto solo si el padre avisó por otro medio (teléfono, en persona) y no hizo la solicitud desde la app.</p>
-  <form method="post" class="row g-2 align-items-end">
-    {% csrf_token %}
-    <input type="hidden" name="accion" value="crear">
-    <div class="col-md-4">
-      <label class="form-label small">Alumno</label>
-      <select name="alumno_id" class="form-select form-select-sm" required>
-        <option value="">Selecciona un alumno</option>
-        {% for a in alumnos %}
-        <option value="{{ a.id }}">{{ a.nombre }} {{ a.apellidos }}</option>
-        {% endfor %}
-      </select>
-    </div>
-    <div class="col-md-3">
-      <label class="form-label small">Fecha de la falta</label>
-      <input type="date" name="fecha" class="form-control form-control-sm" required>
-    </div>
-    <div class="col-md-4">
-      <label class="form-label small">Motivo</label>
-      <input type="text" name="motivo" class="form-control form-control-sm" placeholder="Ej: estuvo enfermo, cita médica, viaje familiar...">
-    </div>
-    <div class="col-md-1">
-      <button class="btn btn-sm btn-panel-gold w-100">Guardar</button>
-    </div>
-  </form>
-</div>
-
-<div class="card card-metric p-3">
-  <h5 class="mb-3" style="color: var(--azul); font-weight:800;">Historial de faltas justificadas</h5>
-  <div class="table-responsive">
-    <table class="table align-middle">
-      <thead>
-        <tr>
-          <th>Alumno</th>
-          <th>Fecha de la falta</th>
-          <th>Motivo</th>
-          <th>Estado</th>
-          <th>Resuelto por</th>
-        </tr>
-      </thead>
-      <tbody>
-        {% for j in justificaciones %}
-        <tr>
-          <td>{{ j.alumno_nombre }}</td>
-          <td>{{ j.fecha|date:"d/m/Y" }}</td>
-          <td>{{ j.motivo|default:"—" }}</td>
-          <td>
-            {% if j.estado == "rechazado" %}
-              <span class="badge text-bg-danger">Rechazado</span>
-            {% else %}
-              <span class="badge text-bg-success">Aprobado</span>
-            {% endif %}
-          </td>
-          <td>{{ j.marcado_por_nombre|default:"—" }}</td>
-        </tr>
-        {% empty %}
-        <tr><td colspan="5" class="text-center text-muted py-4">Todavía no hay faltas justificadas.</td></tr>
-        {% endfor %}
-      </tbody>
-    </table>
-  </div>
-</div>
-
+<script>
+(function(){
+  /* iniciales: primera letra del primer nombre + primera del ultimo apellido */
+  document.querySelectorAll('.ju-av[data-ini]').forEach(function(el){
+    var p = (el.getAttribute('data-ini')||'').trim().split(/\s+/).filter(Boolean);
+    if (p.length) el.textContent = (p[0][0] + (p.length > 1 ? p[p.length-1][0] : '')).toUpperCase();
+  });
+  var filas = document.querySelectorAll('#juLista .ju-row');
+  var a = 0, r = 0;
+  filas.forEach(function(f){ if (f.dataset.estado === 'rechazado') r++; else a++; });
+  var ea = document.getElementById('juAprob'), er = document.getElementById('juRech');
+  if (ea) ea.textContent = a; if (er) er.textContent = r;
+  var fil = document.getElementById('juFiltros'), vacio = document.getElementById('juVacioFiltro');
+  if (!fil) return;
+  fil.addEventListener('click', function(ev){
+    var b = ev.target.closest('button'); if (!b) return;
+    fil.querySelectorAll('button').forEach(function(x){ x.classList.toggle('on', x === b); });
+    var f = b.dataset.f, vis = 0;
+    filas.forEach(function(row){
+      var ok = f === 'todos' || row.dataset.estado === f;
+      row.style.display = ok ? '' : 'none'; if (ok) vis++;
+    });
+    if (vacio) vacio.style.display = vis ? 'none' : 'flex';
+  });
+})();
+</script>
 {% endblock %}
