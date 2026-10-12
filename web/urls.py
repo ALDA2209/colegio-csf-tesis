@@ -5,6 +5,7 @@ from . import panel_alumnos
 from . import panel_ml
 from . import panel_convivencia
 from . import panel_justificaciones
+from . import panel_trabajos
 from . import timbre
 from . import movil
 
@@ -35,6 +36,8 @@ urlpatterns = [
     path('panel/matriculas/', panel.panel_matriculas, name='panel_matriculas'),
     path('panel/asuntos/', panel.panel_asuntos, name='panel_asuntos'),
     path('panel/justificaciones/', panel_justificaciones.panel_justificaciones, name='panel_justificaciones'),
+    path('panel/trabajos/', panel_trabajos.panel_trabajos, name='panel_trabajos'),
+    path('panel/trabajos/archivo/<str:entrega_id>/<int:indice>/', panel_trabajos.panel_trabajos_archivo, name='panel_trabajos_archivo'),
     path('panel/solicitudes/<str:solicitud_id>/atender/', panel.panel_marcar_atendida, name='panel_marcar_atendida'),
     path('panel/registros/<str:usuario_id>/aprobar/', panel.panel_aprobar_registro, name='panel_aprobar_registro'),
     path('panel/registros/<str:usuario_id>/rechazar/', panel.panel_rechazar_registro, name='panel_rechazar_registro'),

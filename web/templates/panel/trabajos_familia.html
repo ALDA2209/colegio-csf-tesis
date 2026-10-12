@@ -1,0 +1,205 @@
+{% extends 'panel/base_panel.html' %}
+{% block title %}Trabajos{% endblock %}
+{% block extra_css %}
+<style>
+  .tr-card { background:var(--f-card,#fff); border:1px solid var(--f-border,#E4E7EC); border-radius:12px; padding:22px; min-width:0; }
+  .tr-card + .tr-card, .tr-card + h2.tr-seccion { margin-top:20px; }
+  h2.tr-seccion { font-size:16px; font-weight:600; margin:28px 0 12px; color:var(--f-text,#101828); }
+  .tr-hijo-cab { display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+  .tr-av { width:40px; height:40px; border-radius:50%; background:var(--f-tint,#EEF2FF); color:var(--f-acc,#2447C4); display:flex; align-items:center; justify-content:center; font-weight:600; font-size:15px; flex-shrink:0; }
+  .tr-hijo-nombre { font-weight:600; font-size:15.5px; color:var(--f-text,#101828); }
+  .tr-chip { display:inline-flex; align-items:center; padding:3px 11px; border-radius:999px; font-size:12px; font-weight:600; white-space:nowrap; background:var(--f-chip,#F2F4F7); color:var(--f-text2,#475467); }
+  .tr-chip.pend { background:rgba(217,119,6,.14); color:#B45309; }
+  .tr-chip.ok { background:rgba(22,163,74,.12); color:#15803D; }
+  .tr-chip.evid { background:var(--f-tint,#EEF2FF); color:var(--f-acc,#2447C4); }
+  [data-theme="dark"] .tr-chip.pend { color:#FBBF24; }
+  [data-theme="dark"] .tr-chip.ok { color:#86EFAC; }
+  .tr-error { background:rgba(220,38,38,.08); border:1px solid rgba(220,38,38,.35); color:#B42318; border-radius:10px; padding:12px 14px; font-size:14px; margin-bottom:16px; }
+  [data-theme="dark"] .tr-error { color:#FCA5A5; }
+  .tr-bloqueo { margin:14px 0 0; font-size:14px; color:var(--f-text2,#475467); line-height:1.55; }
+  .tr-bloqueo a { color:var(--f-acc,#2447C4); font-weight:500; }
+  .tr-aviso { background:var(--f-tint,#EEF2FF); border:1px solid var(--f-border,#E4E7EC); border-radius:10px; padding:12px 14px; font-size:13.5px; color:var(--f-text2,#475467); margin:14px 0 0; line-height:1.5; }
+  .tr-aviso strong { color:var(--f-text,#101828); }
+  .tr-label { display:block; font-size:12.5px; font-weight:600; color:var(--f-text2,#475467); margin:14px 0 6px; }
+  .tr-label small { font-weight:400; color:var(--f-mute,#667085); }
+  .tr-input { width:100%; background:var(--f-card,#fff); border:1px solid var(--f-border,#E4E7EC); border-radius:8px; color:var(--f-text,#101828); padding:9px 12px; font-size:14px; font-family:inherit; }
+  .tr-input:focus { outline:none; border-color:var(--f-acc,#2447C4); box-shadow:0 0 0 3px var(--f-tint,#EEF2FF); }
+  textarea.tr-input { resize:vertical; min-height:74px; }
+  .tr-tipos { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .tr-tipo { display:flex; gap:10px; align-items:flex-start; border:1px solid var(--f-border,#E4E7EC); border-radius:10px; padding:10px 12px; cursor:pointer; background:var(--f-card,#fff); }
+  .tr-tipo input { margin-top:3px; }
+  .tr-tipo span { font-size:13.5px; font-weight:600; color:var(--f-text,#101828); }
+  .tr-tipo small { display:block; font-weight:400; color:var(--f-mute,#667085); font-size:12.5px; margin-top:2px; }
+  .tr-tipo:has(input:checked) { border-color:var(--f-acc,#2447C4); background:var(--f-tint,#EEF2FF); }
+  .tr-drop { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; text-align:center; border:1.5px dashed var(--f-border,#E4E7EC); border-radius:10px; padding:22px 16px; cursor:pointer; color:var(--f-text2,#475467); font-size:14px; background:var(--f-bg,#F6F7F9); }
+  .tr-drop:hover { border-color:var(--f-acc,#2447C4); }
+  .tr-drop small { color:var(--f-mute,#667085); font-size:12.5px; }
+  .tr-drop input { display:none; }
+  .tr-lista { margin:8px 0 0; padding:0; list-style:none; font-size:13px; color:var(--f-text2,#475467); }
+  .tr-lista li { padding:2px 0; word-break:break-all; }
+  .tr-acciones { margin-top:18px; }
+  .tr-acciones .btn { padding:10px 24px; font-size:14px; }
+  .tr-ent { padding:18px 0; border-bottom:1px solid var(--f-border,#E4E7EC); }
+  .tr-ent:first-child { padding-top:4px; }
+  .tr-ent:last-child { border-bottom:none; padding-bottom:4px; }
+  .tr-ent-cab { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+  .tr-ent-alumno { font-weight:600; font-size:15px; color:var(--f-text,#101828); margin-right:4px; }
+  .tr-ent-titulo { font-size:14.5px; font-weight:600; color:var(--f-text,#101828); margin:8px 0 2px; }
+  .tr-ent-desc { font-size:14px; color:var(--f-text2,#475467); line-height:1.55; margin:0; white-space:pre-line; }
+  .tr-ent-meta { font-size:12.5px; color:var(--f-mute,#667085); margin-top:6px; }
+  .tr-archivos { display:flex; gap:10px; flex-wrap:wrap; margin-top:12px; }
+  .tr-thumb { display:block; width:96px; height:96px; object-fit:cover; border-radius:10px; border:1px solid var(--f-border,#E4E7EC); background:var(--f-bg,#F6F7F9); }
+  .tr-fchip { display:inline-flex; align-items:center; gap:8px; max-width:100%; padding:9px 12px; border:1px solid var(--f-border,#E4E7EC); border-radius:10px; background:var(--f-bg,#F6F7F9); color:var(--f-text,#101828); text-decoration:none; font-size:13px; }
+  .tr-fchip:hover { border-color:var(--f-acc,#2447C4); color:var(--f-acc,#2447C4); }
+  .tr-fchip small { color:var(--f-mute,#667085); }
+  .tr-coment { margin-top:12px; background:var(--f-bg,#F6F7F9); border:1px solid var(--f-border,#E4E7EC); border-left:3px solid var(--f-acc,#2447C4); border-radius:8px; padding:10px 14px; font-size:13.5px; color:var(--f-text,#101828); line-height:1.5; white-space:pre-line; }
+  .tr-coment small { display:block; color:var(--f-mute,#667085); font-size:12px; margin-bottom:3px; }
+  .tr-btn-mini { border:1px solid var(--f-border,#E4E7EC); background:var(--f-card,#fff); color:var(--f-text2,#475467); border-radius:8px; padding:5px 12px; font-size:12.5px; font-weight:500; cursor:pointer; margin-top:10px; }
+  .tr-btn-mini.peligro { color:#B42318; }
+  .tr-btn-mini.peligro:hover { border-color:#B42318; }
+  [data-theme="dark"] .tr-btn-mini.peligro { color:#FCA5A5; }
+  .tr-vacio { color:var(--f-mute,#667085); font-size:14px; margin:0; }
+  @media (max-width: 520px) { .tr-card { padding:16px; } .tr-tipos { grid-template-columns:1fr; } }
+</style>
+{% endblock %}
+{% block content %}
+<div style="margin-bottom:22px;">
+  <div class="eyebrow">Mis hijos</div>
+  <h1 class="page-title">Trabajos</h1>
+  <p class="page-subtitle">Si tu hijo/a no puede asistir, aquí puedes enviar sus trabajos y fotos o videos de que está trabajando, cuando el colegio lo autorice.</p>
+</div>
+
+{% if error %}<div class="tr-error" role="alert">{{ error }}</div>{% endif %}
+
+{% for b in bloques %}
+<div class="tr-card">
+  <div class="tr-hijo-cab">
+    <div class="tr-av">{{ b.inicial }}</div>
+    <div class="tr-hijo-nombre">{{ b.nombre }}</div>
+    {% if b.autorizacion %}
+      <span class="tr-chip ok">Entrega autorizada{% if b.autorizacion.hasta_texto %} hasta el {{ b.autorizacion.hasta_texto }}{% endif %}</span>
+    {% else %}
+      <span class="tr-chip">Sin autorización</span>
+    {% endif %}
+  </div>
+
+  {% if b.autorizacion %}
+    {% if b.autorizacion.motivo or b.autorizacion.indicaciones %}
+    <div class="tr-aviso">
+      {% if b.autorizacion.motivo %}<strong>Motivo:</strong> {{ b.autorizacion.motivo }}<br>{% endif %}
+      {% if b.autorizacion.indicaciones %}<strong>Indicaciones del colegio:</strong> {{ b.autorizacion.indicaciones }}{% endif %}
+    </div>
+    {% endif %}
+    <form method="post" enctype="multipart/form-data" class="trForm">
+      {% csrf_token %}
+      <input type="hidden" name="accion" value="entregar">
+      <input type="hidden" name="alumno_id" value="{{ b.id }}">
+      <label class="tr-label">¿Qué vas a enviar?</label>
+      <div class="tr-tipos">
+        <label class="tr-tipo"><input type="radio" name="tipo" value="trabajo" checked><span>Trabajo<small>La tarea ya hecha</small></span></label>
+        <label class="tr-tipo"><input type="radio" name="tipo" value="evidencia"><span>Evidencia de proceso<small>Foto o video de que está trabajando</small></span></label>
+      </div>
+      <label class="tr-label" for="trTit{{ b.id }}">Título</label>
+      <input class="tr-input" type="text" name="titulo" id="trTit{{ b.id }}" maxlength="120" required placeholder="Ej.: Ficha de colores">
+      <label class="tr-label" for="trDes{{ b.id }}">Comentario <small>(opcional)</small></label>
+      <textarea class="tr-input" name="descripcion" id="trDes{{ b.id }}" maxlength="1000" placeholder="Algo que quieras contarle al colegio"></textarea>
+      <label class="tr-label">Archivos</label>
+      <label class="tr-drop">
+        <span><strong>Elegir fotos, PDF o video</strong></span>
+        <small>Hasta {{ max_archivos }} archivos · fotos JPG, PNG o WEBP · PDF hasta {{ max_pdf_mb }} MB · video corto (MP4, MOV, WEBM) hasta {{ max_video_mb }} MB</small>
+        <input type="file" name="archivos" multiple accept="image/jpeg,image/png,image/webp,application/pdf,video/mp4,video/quicktime,video/webm">
+      </label>
+      <ul class="tr-lista trNombres"></ul>
+      <div class="tr-acciones"><button type="submit" class="btn btn-panel-gold">Enviar al colegio</button></div>
+    </form>
+  {% else %}
+    <p class="tr-bloqueo">El colegio todavía no autorizó el envío de trabajos para {{ b.nombre }}. Si no podrá asistir, avísale al colegio desde <a href="/contacto/">Contacto</a> y te habilitarán esta opción.</p>
+  {% endif %}
+</div>
+{% empty %}
+<div class="tr-card">
+  <p class="tr-vacio">Todavía no tienes hijos matriculados. Cuando el colegio apruebe el registro, aparecerán aquí.</p>
+</div>
+{% endfor %}
+
+<h2 class="tr-seccion">Mis envíos</h2>
+<div class="tr-card">
+  {% for e in entregas %}
+  <div class="tr-ent">
+    <div class="tr-ent-cab">
+      <span class="tr-ent-alumno">{{ e.alumno_nombre }}</span>
+      <span class="tr-chip {% if e.tipo == 'evidencia' %}evid{% endif %}">{{ e.tipo_texto }}</span>
+      {% if e.estado == 'revisado' %}<span class="tr-chip ok">Revisado</span>{% else %}<span class="tr-chip pend">Esperando revisión</span>{% endif %}
+    </div>
+    <div class="tr-ent-titulo">{{ e.titulo }}</div>
+    {% if e.descripcion %}<p class="tr-ent-desc">{{ e.descripcion }}</p>{% endif %}
+    <div class="tr-ent-meta">Enviado el {{ e.fecha }}</div>
+    <div class="tr-archivos">
+      {% for a in e.archivos %}
+        {% if a.es_imagen %}
+          <a href="{{ a.url }}" target="_blank" rel="noopener" title="{{ a.nombre }}"><img class="tr-thumb" src="{{ a.url }}" alt="{{ a.nombre }}" loading="lazy"></a>
+        {% elif a.es_video %}
+          <a class="tr-fchip" href="{{ a.url }}" target="_blank" rel="noopener">▶ <span>{{ a.nombre }}</span> <small>{{ a.tamano }}</small></a>
+        {% else %}
+          <a class="tr-fchip" href="{{ a.url }}">⬇ <span>{{ a.nombre }}</span> <small>{{ a.tamano }}</small></a>
+        {% endif %}
+      {% endfor %}
+    </div>
+    {% if e.estado == 'revisado' and e.comentario %}
+    <div class="tr-coment"><small>Comentario del colegio · {{ e.revisado_en }}</small>{{ e.comentario }}</div>
+    {% endif %}
+    {% if e.estado != 'revisado' %}
+    <form method="post" onsubmit="return confirm('¿Borrar este envío? Podrás subirlo de nuevo.');">
+      {% csrf_token %}
+      <input type="hidden" name="accion" value="borrar">
+      <input type="hidden" name="entrega_id" value="{{ e.id }}">
+      <button type="submit" class="tr-btn-mini peligro">Borrar envío</button>
+    </form>
+    {% endif %}
+  </div>
+  {% empty %}
+  <p class="tr-vacio">Todavía no has enviado nada.</p>
+  {% endfor %}
+</div>
+
+<script>
+  (function () {
+    var MAX = {{ max_archivos }};
+    var LIM = { image: 10, pdf: {{ max_pdf_mb }}, video: {{ max_video_mb }} };
+    document.querySelectorAll('.trForm').forEach(function (form) {
+      var input = form.querySelector('input[type=file]');
+      var lista = form.querySelector('.trNombres');
+      var boton = form.querySelector('button[type=submit]');
+      function mb(n) { return (n / 1048576).toFixed(1) + ' MB'; }
+      function limite(f) {
+        if (f.type.indexOf('image/') === 0) { return LIM.image; }
+        if (f.type === 'application/pdf') { return LIM.pdf; }
+        return LIM.video;
+      }
+      input.addEventListener('change', function () {
+        lista.innerHTML = '';
+        var archivos = Array.prototype.slice.call(input.files);
+        if (archivos.length > MAX) {
+          alert('Puedes adjuntar hasta ' + MAX + ' archivos por envío.');
+          input.value = ''; return;
+        }
+        for (var i = 0; i < archivos.length; i++) {
+          if (archivos[i].size > limite(archivos[i]) * 1048576) {
+            alert('"' + archivos[i].name + '" pesa ' + mb(archivos[i].size) + ' y el máximo es ' + limite(archivos[i]) + ' MB.');
+            input.value = ''; lista.innerHTML = ''; return;
+          }
+          var li = document.createElement('li');
+          li.textContent = archivos[i].name + ' (' + mb(archivos[i].size) + ')';
+          lista.appendChild(li);
+        }
+      });
+      form.addEventListener('submit', function () {
+        boton.disabled = true; boton.textContent = 'Enviando… no cierres la página';
+      });
+    });
+    window.addEventListener('pageshow', function () {
+      document.querySelectorAll('.trForm button[type=submit]').forEach(function (b) { b.disabled = false; b.textContent = 'Enviar al colegio'; });
+    });
+  })();
+</script>
+{% endblock %}

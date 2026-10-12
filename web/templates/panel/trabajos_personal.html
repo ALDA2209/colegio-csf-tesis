@@ -1,0 +1,192 @@
+{% extends 'panel/base_panel.html' %}
+{% block title %}Trabajos{% endblock %}
+{% block extra_css %}
+<style>
+  .tr-grid { display:grid; grid-template-columns:minmax(0,5fr) minmax(0,7fr); gap:20px; align-items:start; }
+  .tr-card { background:var(--f-card,#fff); border:1px solid var(--f-border,#E4E7EC); border-radius:12px; padding:22px; min-width:0; }
+  .tr-card + .tr-card { margin-top:20px; }
+  .tr-card-title { font-size:16px; font-weight:600; margin:0 0 4px; color:var(--f-text,#101828); }
+  .tr-card-sub { font-size:13.5px; color:var(--f-mute,#667085); margin:0 0 16px; line-height:1.5; }
+  .tr-error { background:rgba(220,38,38,.08); border:1px solid rgba(220,38,38,.35); color:#B42318; border-radius:10px; padding:12px 14px; font-size:14px; margin-bottom:16px; }
+  [data-theme="dark"] .tr-error { color:#FCA5A5; }
+  .tr-label { display:block; font-size:12.5px; font-weight:600; color:var(--f-text2,#475467); margin:14px 0 6px; }
+  .tr-label small { font-weight:400; color:var(--f-mute,#667085); }
+  .tr-input { width:100%; background:var(--f-card,#fff); border:1px solid var(--f-border,#E4E7EC); border-radius:8px; color:var(--f-text,#101828);
+    padding:9px 12px; font-size:14px; font-family:inherit; }
+  .tr-input:focus { outline:none; border-color:var(--f-acc,#2447C4); box-shadow:0 0 0 3px var(--f-tint,#EEF2FF); }
+  textarea.tr-input { resize:vertical; min-height:74px; }
+  .tr-acciones { margin-top:18px; }
+  .tr-acciones .btn { padding:10px 22px; font-size:14px; }
+  .tr-aut { padding:14px 0; border-top:1px solid var(--f-border,#E4E7EC); display:flex; justify-content:space-between; gap:12px; align-items:flex-start; }
+  .tr-aut:first-of-type { border-top:none; }
+  .tr-aut-nombre { font-weight:600; font-size:14.5px; color:var(--f-text,#101828); }
+  .tr-aut-det { font-size:13px; color:var(--f-text2,#475467); margin-top:3px; line-height:1.45; }
+  .tr-aut-meta { font-size:12px; color:var(--f-mute,#667085); margin-top:4px; }
+  .tr-vacio { color:var(--f-mute,#667085); font-size:14px; margin:0; }
+  .tr-chip { display:inline-flex; align-items:center; padding:3px 11px; border-radius:999px; font-size:12px; font-weight:600; white-space:nowrap; background:var(--f-chip,#F2F4F7); color:var(--f-text2,#475467); }
+  .tr-chip.pend { background:rgba(217,119,6,.14); color:#B45309; }
+  .tr-chip.ok { background:rgba(22,163,74,.12); color:#15803D; }
+  .tr-chip.evid { background:var(--f-tint,#EEF2FF); color:var(--f-acc,#2447C4); }
+  [data-theme="dark"] .tr-chip.pend { color:#FBBF24; }
+  [data-theme="dark"] .tr-chip.ok { color:#86EFAC; }
+  .tr-tabs { display:flex; gap:6px; margin:4px 0 8px; border-bottom:1px solid var(--f-border,#E4E7EC); }
+  .tr-tab { padding:8px 14px; font-size:13.5px; font-weight:500; color:var(--f-text2,#475467); text-decoration:none; border-bottom:2px solid transparent; margin-bottom:-1px; }
+  .tr-tab:hover { color:var(--f-acc,#2447C4); }
+  .tr-tab.activo { color:var(--f-acc,#2447C4); border-bottom-color:var(--f-acc,#2447C4); font-weight:600; }
+  .tr-ent { padding:18px 0; border-bottom:1px solid var(--f-border,#E4E7EC); }
+  .tr-ent:last-child { border-bottom:none; padding-bottom:4px; }
+  .tr-ent-cab { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+  .tr-ent-alumno { font-weight:600; font-size:15px; color:var(--f-text,#101828); margin-right:4px; }
+  .tr-ent-titulo { font-size:14.5px; font-weight:600; color:var(--f-text,#101828); margin:8px 0 2px; }
+  .tr-ent-desc { font-size:14px; color:var(--f-text2,#475467); line-height:1.55; margin:0; white-space:pre-line; }
+  .tr-ent-meta { font-size:12.5px; color:var(--f-mute,#667085); margin-top:6px; }
+  .tr-archivos { display:flex; gap:10px; flex-wrap:wrap; margin-top:12px; }
+  .tr-thumb { display:block; width:120px; height:120px; object-fit:cover; border-radius:10px; border:1px solid var(--f-border,#E4E7EC); background:var(--f-bg,#F6F7F9); }
+  .tr-fchip { display:inline-flex; align-items:center; gap:8px; max-width:100%; padding:9px 12px; border:1px solid var(--f-border,#E4E7EC); border-radius:10px;
+    background:var(--f-bg,#F6F7F9); color:var(--f-text,#101828); text-decoration:none; font-size:13px; }
+  .tr-fchip:hover { border-color:var(--f-acc,#2447C4); color:var(--f-acc,#2447C4); }
+  .tr-fchip small { color:var(--f-mute,#667085); }
+  .tr-rev { margin-top:14px; background:var(--f-bg,#F6F7F9); border:1px solid var(--f-border,#E4E7EC); border-radius:10px; padding:12px 14px; }
+  .tr-rev textarea { min-height:56px; }
+  .tr-rev-fila { display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-top:8px; }
+  .tr-rev-hecho { font-size:12.5px; color:var(--f-mute,#667085); margin-bottom:8px; }
+  .tr-btn-mini { border:1px solid var(--f-border,#E4E7EC); background:var(--f-card,#fff); color:var(--f-text2,#475467); border-radius:8px; padding:6px 12px; font-size:13px; font-weight:500; cursor:pointer; }
+  .tr-btn-mini:hover { border-color:var(--f-acc,#2447C4); color:var(--f-acc,#2447C4); }
+  .tr-btn-mini.principal { background:var(--f-acc,#2447C4); border-color:var(--f-acc,#2447C4); color:#fff; }
+  .tr-btn-mini.principal:hover { background:var(--f-acc-h,#1B3A9E); color:#fff; }
+  .tr-btn-mini.peligro { color:#B42318; }
+  .tr-btn-mini.peligro:hover { border-color:#B42318; color:#B42318; }
+  [data-theme="dark"] .tr-btn-mini.peligro { color:#FCA5A5; }
+  @media (max-width: 991px) { .tr-grid { grid-template-columns:minmax(0,1fr); } }
+  @media (max-width: 520px) { .tr-card { padding:16px; } .tr-thumb { width:96px; height:96px; } .tr-aut { flex-direction:column; } }
+</style>
+{% endblock %}
+{% block content %}
+<div style="margin-bottom:22px;">
+  <div class="eyebrow">Alumnos</div>
+  <h1 class="page-title">Trabajos</h1>
+  <p class="page-subtitle">Autoriza a los alumnos que no pueden asistir y revisa los trabajos y evidencias que envían sus familias.</p>
+</div>
+
+<div class="stats-grid">
+  <div class="stat-card" style="--accent:#16a34a; --accent-shadow: rgba(22,163,74,.28);">
+    <div class="stat-icon" style="background:#16a34a; color:#fff;">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+    </div>
+    <div><div class="stat-label">Autorizaciones vigentes</div><div class="stat-value">{{ n_autorizaciones }}</div></div>
+  </div>
+  <div class="stat-card" style="--accent:#d97706; --accent-shadow: rgba(217,119,6,.28);">
+    <div class="stat-icon" style="background:#d97706; color:#fff;">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+    </div>
+    <div><div class="stat-label">Por revisar</div><div class="stat-value">{{ n_pendientes }}</div></div>
+  </div>
+  <div class="stat-card" style="--accent:#0D1B3E; --accent-shadow: rgba(13,27,62,.22);">
+    <div class="stat-icon" style="background:#0D1B3E; color:#fff;">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
+    </div>
+    <div><div class="stat-label">Revisados</div><div class="stat-value">{{ n_revisadas }}</div></div>
+  </div>
+</div>
+
+{% if error %}<div class="tr-error" role="alert">{{ error }}</div>{% endif %}
+
+<div class="tr-grid">
+  <div>
+    <div class="tr-card">
+      <h2 class="tr-card-title">Autorizar entrega de trabajos</h2>
+      <p class="tr-card-sub">Mientras la autorización esté vigente, la familia verá un formulario para subir los trabajos y las evidencias de su hijo. Sin autorización, no puede subir nada.</p>
+      {% if alumnos %}
+      <form method="post">
+        {% csrf_token %}
+        <input type="hidden" name="accion" value="autorizar">
+        <input type="hidden" name="ver" value="{{ ver }}">
+        <label class="tr-label" for="trAlumno">Alumno</label>
+        <select class="tr-input" name="alumno_id" id="trAlumno" required>
+          <option value="">Elige un alumno…</option>
+          {% for a in alumnos %}<option value="{{ a.id }}">{{ a.nombre }}</option>{% endfor %}
+        </select>
+        <label class="tr-label" for="trMotivo">Motivo <small>(opcional)</small></label>
+        <input class="tr-input" type="text" name="motivo" id="trMotivo" maxlength="200" placeholder="Ej.: reposo médico, viaje, lluvias">
+        <label class="tr-label" for="trInd">Indicaciones para la familia <small>(opcional)</small></label>
+        <textarea class="tr-input" name="indicaciones" id="trInd" maxlength="1000" placeholder="Ej.: enviar la ficha de colores y una foto de tu hijo/a haciéndola"></textarea>
+        <label class="tr-label" for="trHasta">Autorizado hasta <small>(opcional; si lo dejas vacío, vale hasta que lo retires)</small></label>
+        <input class="tr-input" type="date" name="hasta" id="trHasta">
+        <div class="tr-acciones"><button type="submit" class="btn btn-panel-gold">Autorizar</button></div>
+      </form>
+      {% else %}
+      <p class="tr-vacio">Todavía no hay alumnos matriculados para autorizar.</p>
+      {% endif %}
+    </div>
+
+    <div class="tr-card">
+      <h2 class="tr-card-title">Autorizaciones vigentes</h2>
+      <p class="tr-card-sub">Alumnos cuya familia puede subir trabajos ahora.</p>
+      {% for a in autorizaciones %}
+      <div class="tr-aut">
+        <div>
+          <div class="tr-aut-nombre">{{ a.alumno_nombre }}</div>
+          {% if a.motivo %}<div class="tr-aut-det">Motivo: {{ a.motivo }}</div>{% endif %}
+          {% if a.indicaciones %}<div class="tr-aut-det">{{ a.indicaciones }}</div>{% endif %}
+          <div class="tr-aut-meta">{% if a.hasta_texto %}Hasta el {{ a.hasta_texto }}{% else %}Sin fecha límite{% endif %} · autorizó {{ a.por|default:"el colegio" }} · {{ a.fecha }}</div>
+        </div>
+        <form method="post" onsubmit="return confirm('¿Retirar la autorización? La familia ya no podrá subir más trabajos de este alumno.');">
+          {% csrf_token %}
+          <input type="hidden" name="accion" value="revocar">
+          <input type="hidden" name="autorizacion_id" value="{{ a.id }}">
+          <input type="hidden" name="ver" value="{{ ver }}">
+          <button type="submit" class="tr-btn-mini peligro">Retirar</button>
+        </form>
+      </div>
+      {% empty %}
+      <p class="tr-vacio">No hay autorizaciones vigentes.</p>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="tr-card" id="trEntregas">
+    <h2 class="tr-card-title">Entregas recibidas</h2>
+    <p class="tr-card-sub">Trabajos y evidencias enviados por las familias. Márcalos como revisados y deja un comentario si quieres.</p>
+    <div class="tr-tabs">
+      <a href="?ver=pendientes" class="tr-tab {% if ver != 'revisados' %}activo{% endif %}">Por revisar ({{ n_pendientes }})</a>
+      <a href="?ver=revisados" class="tr-tab {% if ver == 'revisados' %}activo{% endif %}">Revisados ({{ n_revisadas }})</a>
+    </div>
+    {% for e in entregas %}
+    <div class="tr-ent">
+      <div class="tr-ent-cab">
+        <span class="tr-ent-alumno">{{ e.alumno_nombre }}</span>
+        <span class="tr-chip {% if e.tipo == 'evidencia' %}evid{% endif %}">{{ e.tipo_texto }}</span>
+        {% if e.estado == 'revisado' %}<span class="tr-chip ok">Revisado</span>{% else %}<span class="tr-chip pend">Por revisar</span>{% endif %}
+      </div>
+      <div class="tr-ent-titulo">{{ e.titulo }}</div>
+      {% if e.descripcion %}<p class="tr-ent-desc">{{ e.descripcion }}</p>{% endif %}
+      <div class="tr-ent-meta">Enviado por {{ e.padre_nombre|default:"la familia" }} · {{ e.fecha }}</div>
+      <div class="tr-archivos">
+        {% for a in e.archivos %}
+          {% if a.es_imagen %}
+            <a href="{{ a.url }}" target="_blank" rel="noopener" title="{{ a.nombre }}"><img class="tr-thumb" src="{{ a.url }}" alt="{{ a.nombre }}" loading="lazy"></a>
+          {% elif a.es_video %}
+            <a class="tr-fchip" href="{{ a.url }}" target="_blank" rel="noopener">▶ <span>{{ a.nombre }}</span> <small>{{ a.tamano }}</small></a>
+          {% else %}
+            <a class="tr-fchip" href="{{ a.url }}">⬇ <span>{{ a.nombre }}</span> <small>{{ a.tamano }}</small></a>
+          {% endif %}
+        {% endfor %}
+      </div>
+      <form method="post" class="tr-rev">
+        {% csrf_token %}
+        <input type="hidden" name="entrega_id" value="{{ e.id }}">
+        <input type="hidden" name="ver" value="{{ ver }}">
+        {% if e.estado == 'revisado' %}<div class="tr-rev-hecho">Revisado por {{ e.revisado_por|default:"el colegio" }} · {{ e.revisado_en }}</div>{% endif %}
+        <textarea class="tr-input" name="comentario" maxlength="1000" placeholder="Comentario para la familia (opcional)">{{ e.comentario }}</textarea>
+        <div class="tr-rev-fila">
+          <button type="submit" name="accion" value="revisar" class="tr-btn-mini principal">{% if e.estado == 'revisado' %}Actualizar comentario{% else %}Marcar como revisado{% endif %}</button>
+          <button type="submit" name="accion" value="borrar" class="tr-btn-mini peligro" onclick="return confirm('¿Borrar esta entrega y sus archivos? No se puede deshacer.');">Borrar</button>
+        </div>
+      </form>
+    </div>
+    {% empty %}
+    <p class="tr-vacio" style="margin-top:14px;">{% if ver == 'revisados' %}Todavía no has revisado ninguna entrega.{% else %}No hay entregas por revisar.{% endif %}</p>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}
