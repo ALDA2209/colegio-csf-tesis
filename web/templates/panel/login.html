@@ -67,8 +67,8 @@
   }
   .login-back-link {
     position: absolute;
-    top: 24px;
-    left: 28px;
+    top: 32px;
+    left: 60px;
     display: inline-flex;
     align-items: center;
     gap: 7px;
@@ -133,6 +133,19 @@
   }
   .login-card .mb-3 { margin-bottom: 18px !important; }
   .login-btn-dark {
+    --bs-btn-color: #ffffff;
+    --bs-btn-bg: var(--azul);
+    --bs-btn-border-color: var(--azul);
+    --bs-btn-hover-color: #ffffff;
+    --bs-btn-hover-bg: #1B2D5E;
+    --bs-btn-hover-border-color: #1B2D5E;
+    --bs-btn-active-color: #ffffff;
+    --bs-btn-active-bg: #09132E;
+    --bs-btn-active-border-color: #09132E;
+    --bs-btn-disabled-color: #ffffff;
+    --bs-btn-disabled-bg: var(--azul);
+    --bs-btn-disabled-border-color: var(--azul);
+    --bs-btn-focus-shadow-rgb: 13, 27, 62;
     background: var(--azul);
     color: #ffffff;
     font-weight: 600;
@@ -140,9 +153,12 @@
     border: none;
     border-radius: 8px;
     padding: 11px;
-    transition: filter .15s ease;
+    transition: background-color .15s ease;
   }
-  .login-btn-dark:hover { filter: brightness(1.15); color: #ffffff; }
+  .login-card .login-btn-dark:hover,
+  .login-card .login-btn-dark:focus,
+  .login-card .login-btn-dark:focus-visible { background: #1B2D5E; color: #ffffff; }
+  .login-card .login-btn-dark:active { background: #09132E; color: #ffffff; }
   .login-msg {
     padding: 11px 14px;
     border-radius: 8px;
@@ -153,7 +169,8 @@
   .login-msg-ok { background: #ECFDF3; color: #027A48; border: 1px solid #ABEFC6; }
   .login-msg-err { background: #FEF3F2; color: #B42318; border: 1px solid #FECDCA; }
   @media (max-width: 767px) {
-    .login-side { padding: 40px 28px; min-height: 260px; }
+    .login-side { padding: 92px 28px 40px; min-height: 260px; }
+    .login-back-link { top: 24px; left: 28px; }
     .login-side h2 { font-size: 21px; }
   }
 </style>
