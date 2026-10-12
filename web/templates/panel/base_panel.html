@@ -516,13 +516,20 @@
       </nav>
       <script>
         (function () {
-          var frasesMotivadoras = [
-            "Cada dia en el colegio es un paso mas en el crecimiento de tu hijo/a.",
-            "Tu apoyo y amor hacen la diferencia en su educacion.",
-            "Cuando un hijo siente el apoyo de su familia, aprende con mas confianza.",
-            "Gracias por ser parte activa de la educacion de tu hijo/a.",
+          var frasesMotivadoras = {% if usuario_rol == 'familia' %}[
+            "Cada día en el colegio es un paso más en el crecimiento de tu hijo/a.",
+            "Tu apoyo y amor hacen la diferencia en su educación.",
+            "Cuando un hijo siente el apoyo de su familia, aprende con más confianza.",
+            "Gracias por ser parte activa de la educación de tu hijo/a.",
             "Los avances de hoy construyen su futuro."
-          ];
+          ]{% else %}[
+            "El trabajo constante del equipo hace posible el aprendizaje de cada niño.",
+            "Un registro al día ayuda a cuidar mejor a cada alumno.",
+            "Detectar a tiempo una inasistencia es cuidar el futuro de un niño.",
+            "Un trabajo ordenado hoy facilita el trabajo de mañana.",
+            "La buena comunicación con las familias fortalece a la institución.",
+            "Cada niño atendido a tiempo marca la diferencia."
+          ]{% endif %};
           var el = document.getElementById("panelTodayPhrase");
           if (el) {
             el.textContent = frasesMotivadoras[Math.floor(Math.random() * frasesMotivadoras.length)];
@@ -685,7 +692,7 @@ html body .page-title,html body .al-title,html body .ju-title,html body .hero-ti
 html body .page-subtitle,html body .al-sub,html body .ju-sub{color:var(--f-mute)!important;font-size:14px}
 html body .eyebrow,html body .eyebrow-hoy{background:none!important;box-shadow:none!important;padding:0!important;margin-bottom:6px!important;font-size:11.5px!important;font-weight:600!important;letter-spacing:.08em!important;color:var(--f-mute)!important;transform:none!important}
 html body .eyebrow-hoy-icon{display:none!important}
-html body .al-card,html body .ju-card,html body .panel-card,html body .panel-main .card,html body .card-metric,html body .stat-card,html body .al-stat,html body .ju-stat,html body .al-row,html body .ju-row,html body .timbre-item,html body .al-pend,html body .ju-pend,html body .ju-aside,html body .hero-banner,html body .panel-today-card{background:var(--f-card)!important;border:1px solid var(--f-border)!important;border-radius:10px!important;box-shadow:var(--f-shadow)!important;transform:none!important;color:var(--f-text)}
+html body .al-card,html body .ju-card,html body .panel-card,html body .panel-main .card,html body .card-metric,html body .stat-card,html body .al-stat,html body .ju-stat,html body .al-row,html body .ju-row,html body .timbre-item,html body .al-pend,html body .ju-pend,html body .ju-aside,html body .hero-banner{background:var(--f-card)!important;border:1px solid var(--f-border)!important;border-radius:10px!important;box-shadow:var(--f-shadow)!important;transform:none!important;color:var(--f-text)}
 html body .al-stat::before,html body .stat-card::before,html body .hero-banner::after,html body .ju-stat::before{display:none!important}
 html body .al-stat:hover,html body .stat-card:hover,html body .al-row:hover,html body .ju-row:hover{transform:none!important;box-shadow:var(--f-shadow)!important;border-color:var(--f-mute)!important}
 html body .al-row:hover,html body .ju-row:hover{border-color:var(--f-border)!important;background:var(--f-bg)!important}
@@ -744,6 +751,12 @@ html body .panel-main *:not(:focus-visible){box-shadow:none!important;text-shado
 @media (min-width:992px){html body .panel-main{padding-top:64px!important}}
 html body .timbre-hora{box-shadow:none!important}
 [data-theme="dark"] html body .hero-cta,[data-theme="dark"] .btn-al,[data-theme="dark"] .btn-ju{color:#fff!important}
+
+/* frase hoy */
+html body .panel-today-card{background:rgba(255,255,255,.06)!important;border:1px solid rgba(255,255,255,.14)!important;border-radius:10px!important;box-shadow:none!important}
+html body .panel-today-label{color:rgba(255,255,255,.6)!important;font-weight:600!important}
+html body .panel-today-date{color:#fff!important;font-weight:600!important}
+html body .panel-today-phrase{color:rgba(255,255,255,.78)!important;font-style:normal!important}
 </style>
 </body>
 </html>
