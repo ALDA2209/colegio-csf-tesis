@@ -11,6 +11,9 @@
     margin-right: -50vw;
     width: 100vw;
     min-height: 100vh;
+    min-height: 100dvh;
+    margin-top: -1.5rem;     /* anula el relleno del contenedor: sin franja gris arriba */
+    margin-bottom: -1.5rem;  /* ...ni abajo (evita la barra de desplazamiento) */
     display: flex;
     flex-wrap: wrap;
   }
@@ -159,6 +162,16 @@
   .login-card .login-btn-dark:focus,
   .login-card .login-btn-dark:focus-visible { background: #1B2D5E; color: #ffffff; }
   .login-card .login-btn-dark:active { background: #09132E; color: #ffffff; }
+  .login-home-link {
+    display: block;
+    text-align: center;
+    margin-top: 18px;
+    font-size: 13px;
+    font-weight: 500;
+    color: #667085;
+    text-decoration: none;
+  }
+  .login-home-link:hover { color: #101828; text-decoration: underline; }
   .login-msg {
     padding: 11px 14px;
     border-radius: 8px;
@@ -169,18 +182,13 @@
   .login-msg-ok { background: #ECFDF3; color: #027A48; border: 1px solid #ABEFC6; }
   .login-msg-err { background: #FEF3F2; color: #B42318; border: 1px solid #FECDCA; }
   @media (max-width: 767px) {
-    .login-side { padding: 92px 28px 40px; min-height: 260px; }
-    .login-back-link { top: 24px; left: 28px; }
+    .login-side { padding: 40px 28px; min-height: 260px; }
     .login-side h2 { font-size: 21px; }
   }
 </style>
 
 <div class="login-breakout">
   <div class="login-side">
-    <a href="{% url 'inicio' %}" class="login-back-link">
-      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
-      <span>Volver al sitio web</span>
-    </a>
     <span class="tag">Panel de gestión</span>
     <img src="{% static 'web/img/logo.png' %}" alt="Logo CSF">
     <h2>IEI Cuna Jardín Carlos Showing Ferrari</h2>
@@ -215,6 +223,7 @@
         </div>
         <button type="submit" class="btn w-100 login-btn-dark">Ingresar</button>
       </form>
+      <a href="{% url 'inicio' %}" class="login-home-link">Volver al sitio web</a>
     </div>
   </div>
 </div>
