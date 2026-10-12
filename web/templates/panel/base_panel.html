@@ -362,6 +362,32 @@
     [data-theme="dark"] .tt-knob { left: 49px; box-shadow: 0 0 12px rgba(255,255,255,.5); }
     [data-theme="dark"] .tt-knob::before { opacity: 1; }
     @media (prefers-reduced-motion: reduce) { .tt-night, .tt-cloud, .tt-knob, .tt-knob::before { transition: none; } }
+  
+
+    /* ajustes inicio */
+    /* 1) etiqueta "Resumen de hoy" mas pequena y suave */
+    .eyebrow-hoy { font-size: 12.5px; font-weight: 800; letter-spacing: .09em; gap: 9px; padding: 4px 16px 4px 4px; margin-bottom: 12px;
+      box-shadow: 0 8px 18px -8px rgba(36,71,196,.6); }
+    .eyebrow-hoy-icon { width: 28px; height: 28px; box-shadow: 0 5px 12px -3px rgba(255,196,0,.8); }
+    .eyebrow-hoy-icon svg { width: 16px; height: 16px; }
+    /* 2) interruptor de tema mas pequeno y alineado con el borde del contenido */
+    .theme-toggle-btn { width: 62px; height: 30px; top: 20px; right: 36px; }
+    .tt-night::before { left: 9px; top: 7px; width: 2.5px; height: 2.5px; box-shadow: 9px 6px 0 #fff, 17px -1px 0 -1px #fff, 5px 14px 0 -1px #fff; }
+    .tt-cloud { right: 6px; bottom: -5px; width: 26px; height: 14px; box-shadow: -11px 3px 0 -2px #fff, 8px 4px 0 -3px #fff; }
+    .tt-knob { top: 4px; left: 4px; width: 22px; height: 22px; box-shadow: 0 0 0 4px rgba(255,255,255,.25), 0 0 10px #ffd54a; }
+    [data-theme="dark"] .tt-knob { left: 36px; box-shadow: 0 0 9px rgba(255,255,255,.5); }
+    @media (max-width: 991.98px) { .theme-toggle-btn { top: 10px; right: 14px; } }
+    /* 3) mas contraste en tarjetas y fondo */
+    body { background:
+        radial-gradient(900px 460px at 100% -5%, rgba(245,200,0,.20), transparent 60%),
+        radial-gradient(800px 460px at -5% 105%, rgba(36,71,196,.15), transparent 60%),
+        #eef1f8; background-attachment: fixed; }
+    [data-theme="dark"] body { background: #0a1530; }
+    .stat-card { border-color: rgba(13,27,62,.14); box-shadow: 0 8px 22px rgba(13,27,62,.09), 0 2px 5px rgba(13,27,62,.05); }
+    .stat-label { color: #4B5563; font-weight: 800; }
+    [data-theme="dark"] .stat-label { color: rgba(238,241,250,.78); }
+    .stat-value { font-family: 'Plus Jakarta Sans', 'Nunito', sans-serif; font-size: 32px; }
+    .panel-main .card, .panel-card { box-shadow: 0 8px 22px rgba(13,27,62,.08), 0 2px 5px rgba(13,27,62,.05); }
   </style>
   {% block extra_css %}{% endblock %}
 </head>
