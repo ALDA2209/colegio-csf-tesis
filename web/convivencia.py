@@ -1,0 +1,342 @@
+"""
+Convivencia escolar: deteccion de posibles agresiones en una imagen o en
+un video corto, usando la API de Gemini.
+
+Usa la misma GEMINI_API_KEY y los mismos modelos que web/chatbot.py, y le
+habla a Gemini directo por HTTP (sin la libreria google-genai).
+
+Reglas de diseno:
+- La IA solo ALERTA; nunca sanciona. Siempre decide una persona.
+- No se guarda la imagen ni el video: solo el resultado (texto).
+- Pensado para probar con escenas simuladas o imagenes sin menores reales.
+"""
+import base64
+import io
+import json
+import time
+import urllib.error
+import urllib.request
+from datetime import datetime, timedelta, timezone
+
+from bson import ObjectId
+from bson.errors import InvalidId
+from django.conf import settings
+
+from .chatbot import MODELOS
+from .mongo import get_collection
+
+ZONA_PERU = timezone(timedelta(hours=-5))  # Peru no usa horario de verano
+
+TIPOS_IMAGEN = {"image/jpeg", "image/jpg", "image/png", "image/webp"}
+TIPOS_VIDEO = {"video/mp4", "video/webm", "video/quicktime", "video/mpeg", "video/x-m4v"}
+EXTENSIONES = {
+    ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png", ".webp": "image/webp",
+    ".mp4": "video/mp4", ".m4v": "video/mp4", ".webm": "video/webm",
+    ".mov": "video/quicktime", ".mpeg": "video/mpeg", ".mpg": "video/mpeg",
+}
+
+MAX_IMAGEN_BYTES = 10 * 1024 * 1024
+MAX_VIDEO_BYTES = 14 * 1024 * 1024   # Gemini acepta ~20 MB por peticion (base64 pesa 33% mas)
+UMBRAL_ALERTA = 0.6                  # confianza minima para marcar "posible agresion"
+LIMITE_INTENTO = 40                  # segundos por modelo
+PRESUPUESTO_SEGUNDOS = 75            # gunicorn corta a los 90 s (ver Procfile)
+
+NIVELES = ("ninguna", "baja", "media", "alta")
+REVISIONES = {"confirmada": "Confirmada", "falsa_alarma": "Falsa alarma"}
+
+INSTRUCCION = """
+Eres un asistente de apoyo para la convivencia escolar de un colegio de
+educacion inicial. Analizas UNA imagen o UN video corto y dices si hay una
+posible agresion fisica o intimidacion entre personas.
+
+Criterios:
+- Agresion: golpes, patadas, empujones fuertes, jalones violentos, ahorcar,
+  forcejeo con ventaja de uno sobre otro, varios contra uno, acorralar o
+  intimidar fisicamente a alguien que muestra miedo o intenta huir.
+- NO es agresion: juego brusco con risas, abrazos, correr, deporte con
+  contacto normal, bailes, cargar o ayudar a alguien, discusion sin contacto
+  (puede ser nivel "baja" si hay gritos o gestos amenazantes).
+- Si la imagen es borrosa, esta muy lejos o no se ve claramente lo que
+  ocurre, baja la confianza y dilo en la descripcion.
+- Si no hay personas, responde que no hay agresion.
+
+Reglas estrictas:
+- Describe solo lo que se VE. No adivines intenciones ni inventes contexto.
+- No intentes identificar a nadie ni describas rasgos para reconocer a una
+  persona; usa "una persona", "otra persona", "un grupo".
+- Responde en espanol y SOLO con el JSON pedido.
+""".strip()
+
+PROMPT_USUARIO = (
+    "Analiza este material y responde si hay una posible agresion o "
+    "intimidacion fisica. Usa el esquema JSON indicado."
+)
+
+ESQUEMA = {
+    "type": "OBJECT",
+    "properties": {
+        "posible_agresion": {"type": "BOOLEAN"},
+        "nivel_alerta": {"type": "STRING", "enum": list(NIVELES)},
+        "confianza": {"type": "NUMBER"},
+        "tipo": {"type": "STRING"},
+        "personas_visibles": {"type": "INTEGER"},
+        "descripcion": {"type": "STRING"},
+        "recomendacion": {"type": "STRING"},
+    },
+    "required": ["posible_agresion", "nivel_alerta", "confianza", "descripcion"],
+}
+
+# Para detectar violencia hay que bajar el filtro de estas dos categorias;
+# si no, Gemini suele negarse a describir justo lo que queremos detectar.
+AJUSTES_SEGURIDAD = [
+    {"category": "HARM_CATEGORY_HARASSMENT", "threshold": "BLOCK_ONLY_HIGH"},
+    {"category": "HARM_CATEGORY_DANGEROUS_CONTENT", "threshold": "BLOCK_ONLY_HIGH"},
+]
+
+
+def _log(mensaje):
+    print(f"[convivencia-debug] {mensaje}")
+
+
+# ---------------------------------------------------------------- archivo
+
+def tipo_archivo(nombre, content_type):
+    """Devuelve ('imagen'|'video', mime) o None si no es un formato valido."""
+    mime = (content_type or "").lower().split(";")[0].strip()
+    if mime not in TIPOS_IMAGEN and mime not in TIPOS_VIDEO:
+        nombre = (nombre or "").lower()
+        mime = ""
+        for extension, valor in EXTENSIONES.items():
+            if nombre.endswith(extension):
+                mime = valor
+                break
+    if mime in TIPOS_IMAGEN:
+        return "imagen", mime
+    if mime in TIPOS_VIDEO:
+        return "video", mime
+    return None
+
+
+def preparar_imagen(datos):
+    """Corrige la rotacion, la reduce a 1600 px y la pasa a JPEG: menos peso,
+    menos tiempo de espera y menos riesgo de pasar el limite de la API."""
+    from PIL import Image, ImageOps
+    try:
+        imagen = Image.open(io.BytesIO(datos))
+        imagen = ImageOps.exif_transpose(imagen).convert("RGB")
+        imagen.thumbnail((1600, 1600))
+        salida = io.BytesIO()
+        imagen.save(salida, format="JPEG", quality=85)
+        return salida.getvalue(), "image/jpeg"
+    except Exception as error:
+        _log(f"preparar_imagen fallo: {type(error).__name__}: {error}")
+        raise ValueError("No se pudo leer la imagen. Prueba con otra (JPG, PNG o WEBP).")
+
+
+# ----------------------------------------------------------------- gemini
+
+def _extraer_json(texto):
+    texto = (texto or "").strip()
+    if texto.startswith("```"):
+        texto = texto.strip("`")
+        if texto.lower().startswith("json"):
+            texto = texto[4:]
+    inicio, fin = texto.find("{"), texto.rfind("}")
+    if inicio == -1 or fin == -1:
+        raise ValueError("la respuesta no trae JSON")
+    return json.loads(texto[inicio:fin + 1])
+
+
+def _normalizar(bruto):
+    try:
+        confianza = float(bruto.get("confianza", 0))
+    except (TypeError, ValueError):
+        confianza = 0.0
+    if confianza > 1:          # a veces responde 85 en vez de 0.85
+        confianza = confianza / 100.0
+    confianza = max(0.0, min(1.0, confianza))
+
+    nivel = str(bruto.get("nivel_alerta", "")).strip().lower()
+    if nivel not in NIVELES:
+        nivel = "ninguna"
+    agresion = bool(bruto.get("posible_agresion"))
+    if not agresion:
+        nivel = "ninguna" if nivel in ("media", "alta") else nivel
+    elif nivel == "ninguna":
+        nivel = "baja"
+
+    try:
+        personas = int(bruto.get("personas_visibles", 0))
+    except (TypeError, ValueError):
+        personas = 0
+
+    return {
+        "posible_agresion": agresion,
+        "alerta": agresion and confianza >= UMBRAL_ALERTA,
+        "nivel": nivel,
+        "confianza": round(confianza, 2),
+        "confianza_pct": int(round(confianza * 100)),
+        "tipo": str(bruto.get("tipo", "") or "").strip(),
+        "personas_visibles": max(0, personas),
+        "descripcion": str(bruto.get("descripcion", "") or "").strip(),
+        "recomendacion": str(bruto.get("recomendacion", "") or "").strip(),
+    }
+
+
+def analizar(datos, mime):
+    """Manda el archivo a Gemini. Devuelve:
+       {"ok": True, "resultado": {...}, "modelo": "..."}  o
+       {"ok": False, "error": "mensaje para el usuario"}"""
+    api_key = settings.GEMINI_API_KEY
+    if not api_key:
+        return {"ok": False, "error": "Falta configurar GEMINI_API_KEY en el servidor."}
+
+    cuerpo = json.dumps({
+        "systemInstruction": {"parts": [{"text": INSTRUCCION}]},
+        "contents": [{
+            "role": "user",
+            "parts": [
+                {"inlineData": {"mimeType": mime, "data": base64.b64encode(datos).decode("ascii")}},
+                {"text": PROMPT_USUARIO},
+            ],
+        }],
+        "generationConfig": {
+            "temperature": 0.2,
+            "responseMimeType": "application/json",
+            "responseSchema": ESQUEMA,
+        },
+        "safetySettings": AJUSTES_SEGURIDAD,
+    }).encode("utf-8")
+
+    inicio_total = time.time()
+    ultimo_error = "Gemini no respondio. Intenta de nuevo en unos minutos."
+
+    for modelo in MODELOS:
+        restante = PRESUPUESTO_SEGUNDOS - (time.time() - inicio_total)
+        if restante < 8:
+            break
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{modelo}:generateContent"
+        peticion = urllib.request.Request(
+            url, data=cuerpo, method="POST",
+            headers={"Content-Type": "application/json", "x-goog-api-key": api_key},
+        )
+        inicio = time.time()
+        try:
+            with urllib.request.urlopen(peticion, timeout=min(LIMITE_INTENTO, restante)) as resp:
+                respuesta = json.loads(resp.read().decode("utf-8"))
+        except urllib.error.HTTPError as error:
+            detalle = error.read().decode("utf-8", errors="replace")
+            _log(f"{modelo} fallo tras {time.time() - inicio:.1f}s: HTTP {error.code}: {detalle[:400]}")
+            if error.code == 429:
+                ultimo_error = "Se alcanzo el limite de uso de Gemini. Espera un minuto e intenta de nuevo."
+            elif error.code in (400, 413):
+                ultimo_error = "Gemini rechazo el archivo (formato o tamano). Prueba con uno mas liviano."
+            elif error.code in (401, 403):
+                ultimo_error = "La clave de Gemini no es valida o no tiene permiso."
+            continue
+        except Exception as error:
+            _log(f"{modelo} fallo tras {time.time() - inicio:.1f}s: {type(error).__name__}: {error}")
+            continue
+
+        bloqueo = (respuesta.get("promptFeedback") or {}).get("blockReason")
+        if bloqueo:
+            _log(f"{modelo} bloqueo el contenido: {bloqueo}")
+            return {"ok": False, "error": (
+                "Gemini bloqueo este contenido por sus filtros de seguridad "
+                f"({bloqueo}). Prueba con una escena menos explicita."
+            )}
+
+        candidatos = respuesta.get("candidates") or []
+        if not candidatos:
+            _log(f"{modelo} no devolvio candidatos: {json.dumps(respuesta)[:300]}")
+            continue
+        candidato = candidatos[0]
+        partes = (candidato.get("content") or {}).get("parts") or []
+        texto = "".join(p.get("text", "") for p in partes if not p.get("thought")).strip()
+        motivo = candidato.get("finishReason", "")
+        if not texto:
+            _log(f"{modelo} sin texto, finishReason={motivo}")
+            if motivo in ("SAFETY", "PROHIBITED_CONTENT", "BLOCKLIST", "IMAGE_SAFETY"):
+                return {"ok": False, "error": (
+                    "Gemini no quiso analizar este contenido por sus filtros de "
+                    "seguridad. Prueba con otra escena."
+                )}
+            continue
+        try:
+            resultado = _normalizar(_extraer_json(texto))
+        except Exception as error:
+            _log(f"{modelo} devolvio JSON invalido ({type(error).__name__}): {texto[:300]}")
+            ultimo_error = "Gemini respondio en un formato inesperado. Intenta de nuevo."
+            continue
+
+        _log(f"{modelo} OK en {time.time() - inicio:.1f}s -> alerta={resultado['alerta']} nivel={resultado['nivel']}")
+        return {"ok": True, "resultado": resultado, "modelo": modelo}
+
+    return {"ok": False, "error": ultimo_error}
+
+
+# ------------------------------------------------------------- historial
+
+def _coleccion():
+    return get_collection("convivencia_analisis")
+
+
+def guardar_analisis(usuario_id, archivo, tipo, modelo, resultado):
+    """Guarda SOLO el resultado (nunca la imagen ni el video)."""
+    documento = {
+        "fecha": datetime.now(timezone.utc),
+        "usuario_id": usuario_id,
+        "archivo": (archivo or "")[:120],
+        "tipo": tipo,
+        "modelo": modelo,
+        "resultado": resultado,
+        "revision": None,
+    }
+    return str(_coleccion().insert_one(documento).inserted_id)
+
+
+def listar_analisis(limite=15):
+    filas = []
+    for doc in _coleccion().find().sort("fecha", -1).limit(limite):
+        res = doc.get("resultado") or {}
+        fecha = doc.get("fecha")
+        if fecha is not None:
+            if fecha.tzinfo is None:
+                fecha = fecha.replace(tzinfo=timezone.utc)
+            fecha_txt = fecha.astimezone(ZONA_PERU).strftime("%d/%m/%Y %H:%M")
+        else:
+            fecha_txt = ""
+        revision = doc.get("revision")
+        filas.append({
+            "id": str(doc["_id"]),
+            "fecha": fecha_txt,
+            "archivo": doc.get("archivo", ""),
+            "tipo": doc.get("tipo", ""),
+            "nivel": res.get("nivel", "ninguna"),
+            "alerta": bool(res.get("alerta")),
+            "confianza_pct": res.get("confianza_pct", 0),
+            "descripcion": res.get("descripcion", ""),
+            "revision": revision,
+            "revision_label": REVISIONES.get(revision, ""),
+        })
+    return filas
+
+
+def marcar_revision(analisis_id, revision, usuario_id=None):
+    """El director confirma la alerta o la descarta como falsa alarma.
+    Sirve para medir los aciertos del sistema en la tesis."""
+    if revision not in REVISIONES:
+        return False
+    try:
+        oid = ObjectId(analisis_id)
+    except (InvalidId, TypeError):
+        return False
+    resultado = _coleccion().update_one(
+        {"_id": oid},
+        {"$set": {
+            "revision": revision,
+            "revisado_por": usuario_id,
+            "revisado_en": datetime.now(timezone.utc),
+        }},
+    )
+    return resultado.matched_count == 1

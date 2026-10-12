@@ -1,0 +1,203 @@
+{% extends "panel/base_panel.html" %}
+{% block title %}Convivencia escolar{% endblock %}
+{% block extra_css %}
+<style>
+  .cv-grid { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:20px; align-items:start; }
+  .cv-card { background:var(--f-card,#fff); border:1px solid var(--f-border,#E4E7EC); border-radius:12px; padding:22px; min-width:0; }
+  .cv-card-title { font-size:16px; font-weight:600; margin:0 0 4px; color:var(--f-text,#101828); }
+  .cv-card-sub { font-size:13.5px; color:var(--f-mute,#667085); margin:0 0 16px; }
+  .cv-aviso { background:var(--f-tint,#EEF2FF); border:1px solid var(--f-border,#E4E7EC); border-radius:10px;
+    padding:12px 14px; font-size:13.5px; color:var(--f-text2,#475467); margin:0 0 20px; line-height:1.5; }
+  .cv-aviso strong { color:var(--f-text,#101828); }
+  .cv-drop { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; text-align:center;
+    border:1.5px dashed var(--f-border,#E4E7EC); border-radius:10px; padding:26px 16px; cursor:pointer;
+    color:var(--f-text2,#475467); font-size:14px; background:var(--f-bg,#F6F7F9); }
+  .cv-drop:hover { border-color:var(--f-acc,#2447C4); }
+  .cv-drop small { color:var(--f-mute,#667085); font-size:12.5px; }
+  .cv-drop input { display:none; }
+  .cv-preview { margin-top:14px; display:none; }
+  .cv-preview img, .cv-preview video { width:100%; max-height:300px; object-fit:contain; border-radius:10px;
+    background:#000; display:block; }
+  .cv-nombre { font-size:12.5px; color:var(--f-mute,#667085); margin-top:6px; word-break:break-all; }
+  .cv-acciones { margin-top:16px; display:flex; gap:10px; flex-wrap:wrap; }
+  .cv-acciones .btn { padding:10px 24px; font-size:14px; }
+  .cv-error { background:rgba(220,38,38,.08); border:1px solid rgba(220,38,38,.35); color:#B42318; border-radius:10px;
+    padding:12px 14px; font-size:14px; margin-bottom:16px; }
+  [data-theme="dark"] .cv-error { color:#FCA5A5; }
+  .cv-chip { display:inline-flex; align-items:center; padding:3px 11px; border-radius:999px; font-size:12px; font-weight:600; white-space:nowrap; }
+  .cv-n-alta { background:rgba(220,38,38,.12); color:#B42318; }
+  .cv-n-media { background:rgba(217,119,6,.14); color:#B45309; }
+  .cv-n-baja { background:rgba(100,116,139,.16); color:var(--f-text2,#475467); }
+  .cv-n-ninguna { background:rgba(22,163,74,.12); color:#15803D; }
+  [data-theme="dark"] .cv-n-alta { color:#FCA5A5; }
+  [data-theme="dark"] .cv-n-media { color:#FBBF24; }
+  [data-theme="dark"] .cv-n-ninguna { color:#86EFAC; }
+  .cv-veredicto { display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:14px; }
+  .cv-veredicto-txt { font-size:18px; font-weight:600; color:var(--f-text,#101828); }
+  .cv-barra { height:8px; border-radius:999px; background:var(--f-chip,#F2F4F7); overflow:hidden; margin:6px 0 4px; }
+  .cv-barra > span { display:block; height:100%; border-radius:999px; background:var(--f-acc,#2447C4); }
+  .cv-lab { font-size:11.5px; font-weight:600; letter-spacing:.04em; text-transform:uppercase; color:var(--f-mute,#667085); margin:14px 0 4px; }
+  .cv-txt { font-size:14.5px; color:var(--f-text,#101828); line-height:1.55; margin:0; }
+  .cv-meta { font-size:12.5px; color:var(--f-mute,#667085); margin-top:14px; }
+  .cv-vacio { color:var(--f-mute,#667085); font-size:14px; margin:0; }
+  .cv-hist { margin-top:20px; }
+  .cv-fila { display:grid; grid-template-columns:130px minmax(0,1.2fr) 135px minmax(0,2fr) auto; gap:12px; align-items:center;
+    padding:12px 4px; border-bottom:1px solid var(--f-border,#E4E7EC); font-size:13.5px; color:var(--f-text,#101828); }
+  .cv-fila:last-child { border-bottom:none; }
+  .cv-fila-cab { font-size:11.5px; font-weight:600; letter-spacing:.04em; text-transform:uppercase; color:var(--f-mute,#667085); padding-top:0; }
+  .cv-fila .cv-archivo { word-break:break-all; }
+  .cv-fila .cv-desc { color:var(--f-text2,#475467); overflow:hidden; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; }
+  .cv-rev { display:flex; gap:6px; flex-wrap:wrap; justify-content:flex-end; }
+  .cv-rev form { margin:0; }
+  .cv-btn-mini { border:1px solid var(--f-border,#E4E7EC); background:var(--f-card,#fff); color:var(--f-text2,#475467);
+    border-radius:8px; padding:4px 10px; font-size:12.5px; font-weight:500; cursor:pointer; }
+  .cv-btn-mini:hover { border-color:var(--f-acc,#2447C4); color:var(--f-acc,#2447C4); }
+  .cv-btn-mini.activo { background:var(--f-tint,#EEF2FF); border-color:var(--f-acc,#2447C4); color:var(--f-acc,#2447C4); }
+  @media (max-width: 900px) {
+    .cv-grid { grid-template-columns:minmax(0,1fr); }
+    .cv-fila-cab { display:none; }
+    .cv-fila { grid-template-columns:minmax(0,1fr) auto; gap:6px 10px; }
+    .cv-fila > .cv-c-fecha { grid-column:1; color:var(--f-mute,#667085); font-size:12.5px; }
+    .cv-fila > .cv-c-nivel { grid-column:2; grid-row:1; justify-self:end; }
+    .cv-fila > .cv-c-archivo, .cv-fila > .cv-c-desc, .cv-fila > .cv-c-rev { grid-column:1 / -1; }
+    .cv-rev { justify-content:flex-start; }
+  }
+  @media (max-width: 520px) {
+    .cv-card { padding:16px; }
+    .cv-veredicto-txt { font-size:16px; }
+  }
+</style>
+{% endblock %}
+{% block content %}
+<div style="margin-bottom:22px;">
+  <div class="eyebrow">Alumnos</div>
+  <h1 class="page-title">Convivencia escolar</h1>
+  <p class="page-subtitle">Sube una imagen o un video corto y el sistema te avisa si ve una posible agresion.</p>
+</div>
+
+<div class="cv-aviso">
+  <strong>La IA solo alerta; la decision siempre es de una persona.</strong>
+  El archivo no se guarda: solo queda el resultado en el historial.
+  Para pruebas usa escenas simuladas o imagenes sin menores reales.
+</div>
+
+<div class="cv-grid">
+  <div class="cv-card">
+    <h2 class="cv-card-title">Analizar un archivo</h2>
+    <p class="cv-card-sub">Imagen (hasta {{ max_imagen_mb }} MB) o video corto de 5 a 10 segundos (hasta {{ max_video_mb }} MB).</p>
+
+    {% if error %}<div class="cv-error" role="alert">{{ error }}</div>{% endif %}
+
+    <form method="post" enctype="multipart/form-data" id="cvForm">
+      {% csrf_token %}
+      <input type="hidden" name="accion" value="analizar">
+      <label class="cv-drop" for="cvArchivo">
+        <span><strong>Elegir imagen o video</strong></span>
+        <small>JPG, PNG, WEBP, MP4, WEBM o MOV</small>
+        <input type="file" name="archivo" id="cvArchivo" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm,video/quicktime">
+      </label>
+      <div class="cv-preview" id="cvPreview"></div>
+      <div class="cv-nombre" id="cvNombre"></div>
+      <div class="cv-acciones">
+        <button type="submit" class="btn btn-panel-gold" id="cvEnviar">Analizar</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="cv-card">
+    <h2 class="cv-card-title">Resultado</h2>
+    {% if resultado %}
+      <p class="cv-card-sub">{{ resultado.archivo }}</p>
+      <div class="cv-veredicto">
+        <span class="cv-chip cv-n-{{ resultado.nivel }}">Nivel {{ resultado.nivel }}</span>
+        <span class="cv-veredicto-txt">
+          {% if resultado.alerta %}Posible agresion detectada{% elif resultado.posible_agresion %}Posible agresion, confianza baja{% else %}Sin agresion detectada{% endif %}
+        </span>
+      </div>
+      <div class="cv-lab">Confianza</div>
+      <div class="cv-barra"><span style="width:{{ resultado.confianza_pct }}%"></span></div>
+      <div class="cv-meta" style="margin-top:0;">{{ resultado.confianza_pct }}% &middot; la alerta se activa desde {{ umbral_pct }}%</div>
+      {% if resultado.tipo %}
+        <div class="cv-lab">Tipo</div>
+        <p class="cv-txt">{{ resultado.tipo }}</p>
+      {% endif %}
+      <div class="cv-lab">Que se observa</div>
+      <p class="cv-txt">{{ resultado.descripcion|default:"Sin descripcion." }}</p>
+      {% if resultado.recomendacion %}
+        <div class="cv-lab">Sugerencia</div>
+        <p class="cv-txt">{{ resultado.recomendacion }}</p>
+      {% endif %}
+      <div class="cv-meta">Personas visibles: {{ resultado.personas_visibles }} &middot; Modelo: {{ resultado.modelo }}. Confirma o descarta la alerta en el historial.</div>
+    {% else %}
+      <p class="cv-vacio">Aqui aparecera el resultado del analisis.</p>
+    {% endif %}
+  </div>
+</div>
+
+<div class="cv-card cv-hist">
+  <h2 class="cv-card-title">Historial</h2>
+  <p class="cv-card-sub">Ultimos analisis. Marca cada uno como confirmado o falsa alarma: asi puedes medir los aciertos del sistema.</p>
+  {% if historial %}
+    <div class="cv-fila cv-fila-cab"><span>Fecha</span><span>Archivo</span><span>Nivel</span><span>Que se observa</span><span>Revision</span></div>
+    {% for h in historial %}
+    <div class="cv-fila">
+      <span class="cv-c-fecha">{{ h.fecha }}</span>
+      <span class="cv-c-archivo cv-archivo">{{ h.archivo }}</span>
+      <span class="cv-c-nivel"><span class="cv-chip cv-n-{{ h.nivel }}">{{ h.nivel|capfirst }} &middot; {{ h.confianza_pct }}%</span></span>
+      <span class="cv-c-desc cv-desc">{{ h.descripcion }}</span>
+      <span class="cv-c-rev cv-rev">
+        <form method="post">{% csrf_token %}
+          <input type="hidden" name="accion" value="revisar">
+          <input type="hidden" name="analisis_id" value="{{ h.id }}">
+          <input type="hidden" name="revision" value="confirmada">
+          <button type="submit" class="cv-btn-mini {% if h.revision == 'confirmada' %}activo{% endif %}">Confirmada</button>
+        </form>
+        <form method="post">{% csrf_token %}
+          <input type="hidden" name="accion" value="revisar">
+          <input type="hidden" name="analisis_id" value="{{ h.id }}">
+          <input type="hidden" name="revision" value="falsa_alarma">
+          <button type="submit" class="cv-btn-mini {% if h.revision == 'falsa_alarma' %}activo{% endif %}">Falsa alarma</button>
+        </form>
+      </span>
+    </div>
+    {% endfor %}
+  {% else %}
+    <p class="cv-vacio">Todavia no hay analisis.</p>
+  {% endif %}
+</div>
+
+<script>
+(function () {
+  var input = document.getElementById('cvArchivo');
+  var preview = document.getElementById('cvPreview');
+  var nombre = document.getElementById('cvNombre');
+  var form = document.getElementById('cvForm');
+  var boton = document.getElementById('cvEnviar');
+  var maxImg = {{ max_imagen_mb }} * 1024 * 1024, maxVid = {{ max_video_mb }} * 1024 * 1024;
+  var url = null;
+  input.addEventListener('change', function () {
+    if (url) { URL.revokeObjectURL(url); url = null; }
+    preview.innerHTML = ''; preview.style.display = 'none'; nombre.textContent = '';
+    var f = input.files && input.files[0];
+    if (!f) { return; }
+    var esVideo = f.type.indexOf('video/') === 0;
+    if (f.size > (esVideo ? maxVid : maxImg)) {
+      nombre.textContent = 'Ese archivo pesa demasiado (' + (f.size / 1048576).toFixed(1) + ' MB).';
+      input.value = '';
+      return;
+    }
+    url = URL.createObjectURL(f);
+    var el = document.createElement(esVideo ? 'video' : 'img');
+    el.src = url;
+    if (esVideo) { el.controls = true; el.muted = true; el.playsInline = true; }
+    preview.appendChild(el); preview.style.display = 'block';
+    nombre.textContent = f.name + ' · ' + (f.size / 1048576).toFixed(1) + ' MB';
+  });
+  form.addEventListener('submit', function (e) {
+    if (!input.files || !input.files[0]) { e.preventDefault(); nombre.textContent = 'Elige primero un archivo.'; return; }
+    boton.disabled = true; boton.textContent = 'Analizando… puede tardar unos segundos';
+  });
+  window.addEventListener('pageshow', function () { boton.disabled = false; boton.textContent = 'Analizar'; });
+})();
+</script>
+{% endblock %}
