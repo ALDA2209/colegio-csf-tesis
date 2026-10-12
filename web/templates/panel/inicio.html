@@ -19,22 +19,22 @@
   [data-theme="dark"] .timbre-icon { box-shadow: 0 6px 16px var(--cs), 0 0 0 1px rgba(255,255,255,.22) inset; }
   [data-theme="dark"] .timbre-hora { box-shadow: 0 5px 14px var(--cs), 0 0 0 1px rgba(255,255,255,.2) inset; }
   [data-theme="dark"] .timbre-nombre { color: #fff; }
-  [data-theme="dark"] .timbre-count { color: var(--oro); background: rgba(245,200,0,.15); }
+  [data-theme="dark"] .timbre-count { color: var(--oro); background: rgba(58,99,232,.15); }
 
   .clock-ai { display: flex; align-items: center; gap: 14px; padding: 9px 22px 9px 9px; border-radius: 999px;
     border: 1.5px solid transparent;
     background: linear-gradient(120deg, #0D1B3E 0%, #16224a 60%, #1c2a57 100%) padding-box,
-                linear-gradient(90deg, #F5C800, #F2A6C2, #F5C800) border-box;
+                linear-gradient(90deg, #3A63E8, #F2A6C2, #3A63E8) border-box;
     background-size: 100% 100%, 200% 100%; background-repeat: no-repeat, repeat-x;
     animation: clockAiBorde 6s linear infinite;
-    box-shadow: 0 12px 28px rgba(13,27,62,.28), 0 4px 16px rgba(245,200,0,.22); }
+    box-shadow: 0 12px 28px rgba(13,27,62,.28), 0 4px 16px rgba(58,99,232,.22); }
   @keyframes clockAiBorde { from { background-position: 0 0, 0% 0; } to { background-position: 0 0, 200% 0; } }
-  .clock-ai-icon { width: 42px; height: 42px; border-radius: 50%; background: linear-gradient(145deg, #FFE066 0%, #F5C800 100%); color: #0D1B3E; display: flex; align-items: center; justify-content: center; flex-shrink: 0; box-shadow: 0 6px 18px rgba(245,200,0,.55), 0 0 0 1px rgba(255,255,255,.3) inset; animation: clockAiLatido 2.4s ease-in-out infinite; }
-  @keyframes clockAiLatido { 0%, 100% { box-shadow: 0 6px 18px rgba(245,200,0,.55), 0 0 0 1px rgba(255,255,255,.3) inset, 0 0 0 0 rgba(245,200,0,.45); } 50% { box-shadow: 0 6px 18px rgba(245,200,0,.55), 0 0 0 1px rgba(255,255,255,.3) inset, 0 0 0 7px rgba(245,200,0,0); } }
+  .clock-ai-icon { width: 42px; height: 42px; border-radius: 50%; background: linear-gradient(145deg, #FFE066 0%, #3A63E8 100%); color: #0D1B3E; display: flex; align-items: center; justify-content: center; flex-shrink: 0; box-shadow: 0 6px 18px rgba(58,99,232,.55), 0 0 0 1px rgba(255,255,255,.3) inset; animation: clockAiLatido 2.4s ease-in-out infinite; }
+  @keyframes clockAiLatido { 0%, 100% { box-shadow: 0 6px 18px rgba(58,99,232,.55), 0 0 0 1px rgba(255,255,255,.3) inset, 0 0 0 0 rgba(58,99,232,.45); } 50% { box-shadow: 0 6px 18px rgba(58,99,232,.55), 0 0 0 1px rgba(255,255,255,.3) inset, 0 0 0 7px rgba(58,99,232,0); } }
   .clock-ai-star-sm { transform-origin: 19px 5px; animation: clockAiBrillo 2.6s ease-in-out infinite; }
   @keyframes clockAiBrillo { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: .35; transform: scale(.6); } }
   .clock-ai-text { display: flex; flex-direction: column; line-height: 1.1; }
-  .clock-ai-label { display: inline-flex; align-items: center; gap: 6px; font-size: 10.5px; font-weight: 800; letter-spacing: .09em; text-transform: uppercase; color: #F5C800; margin-bottom: 3px; }
+  .clock-ai-label { display: inline-flex; align-items: center; gap: 6px; font-size: 10.5px; font-weight: 800; letter-spacing: .09em; text-transform: uppercase; color: #3A63E8; margin-bottom: 3px; }
   .clock-ai-dot { width: 6px; height: 6px; border-radius: 50%; background: #4ade80; box-shadow: 0 0 8px #4ade80; animation: panelPulso 2s ease-in-out infinite; }
   .clock-ai-text strong { font-size: 24px; font-weight: 900; letter-spacing: -0.025em; color: #fff; font-variant-numeric: tabular-nums; margin: 0; }
   .clock-ai-date { font-size: 12.5px; font-weight: 700; color: rgba(255,255,255,.7); padding-left: 14px; margin-left: 2px; border-left: 1px solid rgba(255,255,255,.18); white-space: nowrap; }
@@ -62,9 +62,9 @@
     box-shadow: 0 14px 34px rgba(13,27,62,.4), 0 4px 16px rgba(34,197,94,.3); border: 1px solid rgba(74,222,128,.35);
     transition: opacity .2s ease, transform .2s ease, visibility .2s; }
   .redir-toast.is-visible { opacity: 1; visibility: visible; transform: translate(-50%, 0); }
-  .redir-toast strong { color: #F5C800; font-weight: 800; }
+  .redir-toast strong { color: #3A63E8; font-weight: 800; }
   .redir-spinner { width: 18px; height: 18px; border-radius: 50%; border: 2.5px solid rgba(74,222,128,.3); border-top-color: #4ade80; animation: redirGira .8s linear infinite; flex-shrink: 0; }
-  .redir-bar { position: absolute; left: 0; bottom: 0; height: 3px; width: 0; background: linear-gradient(90deg, #4ade80, #F5C800); }
+  .redir-bar { position: absolute; left: 0; bottom: 0; height: 3px; width: 0; background: linear-gradient(90deg, #4ade80, #3A63E8); }
   .redir-toast.is-visible .redir-bar { animation: redirBarra 2.5s ease-out forwards; }
   @keyframes redirGira { to { transform: rotate(360deg); } }
   @keyframes redirBarra { from { width: 0; } to { width: 92%; } }
@@ -93,7 +93,7 @@
     <p class="page-subtitle">Lo más importante del día, de un vistazo</p>
   </div>
   <div class="clock-ai">
-    <span class="clock-ai-icon" id="relojAnalogico"><svg width="42" height="42" viewBox="0 0 42 42" aria-hidden="true"><circle cx="21" cy="21" r="14.5" fill="#0D1B3E"></circle><g stroke="#F5C800" stroke-width="1.6" stroke-linecap="round"><line x1="21" y1="8.5" x2="21" y2="10.5"></line><line x1="21" y1="31.5" x2="21" y2="33.5"></line><line x1="8.5" y1="21" x2="10.5" y2="21"></line><line x1="31.5" y1="21" x2="33.5" y2="21"></line></g><line id="relojH" x1="21" y1="21" x2="21" y2="14" stroke="#fff" stroke-width="2.4" stroke-linecap="round"></line><line id="relojM" x1="21" y1="21" x2="21" y2="11.5" stroke="#fff" stroke-width="1.8" stroke-linecap="round"></line><line id="relojS" x1="21" y1="24" x2="21" y2="10.5" stroke="#F2A6C2" stroke-width="1.2" stroke-linecap="round"></line><circle cx="21" cy="21" r="1.8" fill="#F2A6C2"></circle></svg></span>
+    <span class="clock-ai-icon" id="relojAnalogico"><svg width="42" height="42" viewBox="0 0 42 42" aria-hidden="true"><circle cx="21" cy="21" r="14.5" fill="#0D1B3E"></circle><g stroke="#3A63E8" stroke-width="1.6" stroke-linecap="round"><line x1="21" y1="8.5" x2="21" y2="10.5"></line><line x1="21" y1="31.5" x2="21" y2="33.5"></line><line x1="8.5" y1="21" x2="10.5" y2="21"></line><line x1="31.5" y1="21" x2="33.5" y2="21"></line></g><line id="relojH" x1="21" y1="21" x2="21" y2="14" stroke="#fff" stroke-width="2.4" stroke-linecap="round"></line><line id="relojM" x1="21" y1="21" x2="21" y2="11.5" stroke="#fff" stroke-width="1.8" stroke-linecap="round"></line><line id="relojS" x1="21" y1="24" x2="21" y2="10.5" stroke="#F2A6C2" stroke-width="1.2" stroke-linecap="round"></line><circle cx="21" cy="21" r="1.8" fill="#F2A6C2"></circle></svg></span>
     <div class="clock-ai-text">
       <span class="clock-ai-label"><span class="clock-ai-dot"></span>Hora actual</span>
       <strong id="reloj-en-vivo">--:--:--</strong>

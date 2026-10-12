@@ -7,8 +7,8 @@
     --c-azul: var(--azul, #0D1B3E);
     --c-azul-medio: var(--azul-medio, #12224A);
     --c-azul-vivo: var(--azul-vivo, #2447C4);
-    --c-oro: var(--oro, #F5C800);
-    --c-oro-osc: var(--oro-oscuro, #6B4A00);
+    --c-oro: var(--oro, #3A63E8);
+    --c-oro-osc: var(--oro-oscuro, #FFFFFF);
     --c-verde: var(--verde, #16A34A);
     --c-naranja: var(--naranja, #D97706);
     --c-rojo: var(--rojo, #DC2626);
@@ -17,7 +17,7 @@
     --f-tit: 'Plus Jakarta Sans','Nunito',sans-serif;
   }
   body { background:
-      radial-gradient(900px 460px at 100% -5%, rgba(245,200,0,.22), transparent 60%),
+      radial-gradient(900px 460px at 100% -5%, rgba(58,99,232,.22), transparent 60%),
       radial-gradient(800px 460px at -5% 105%, rgba(36,71,196,.16), transparent 60%),
       #eef1f8; background-attachment: fixed; }
 
@@ -36,7 +36,7 @@
   .k-verde { --k:var(--c-verde); --ks:rgba(22,163,74,.30); }
   .k-rojo { --k:var(--c-rojo); --ks:rgba(220,38,38,.28); }
   .k-naranja { --k:var(--c-naranja); --ks:rgba(217,119,6,.30); }
-  .k-oro { --k:var(--c-oro); --ks:rgba(245,200,0,.40); }
+  .k-oro { --k:var(--c-oro); --ks:rgba(58,99,232,.40); }
 
   .ju-card { background:#fff; border:1px solid var(--c-borde); border-radius:20px; padding:20px 22px 22px; box-shadow:0 12px 32px rgba(13,27,62,.10),0 2px 6px rgba(13,27,62,.06); margin-bottom:22px; }
   .ju-card-head { display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap; margin-bottom:16px; }
@@ -66,7 +66,7 @@
   .btn-ju-verde { background:var(--c-verde); color:#fff; box-shadow:0 8px 16px -4px rgba(22,163,74,.5); }
   .btn-ju-rojo { background:transparent; color:var(--c-rojo); border-color:rgba(220,38,38,.35); }
   .btn-ju-rojo:hover { background:rgba(220,38,38,.08); }
-  .btn-ju-oro { background:var(--c-oro); color:var(--c-oro-osc); box-shadow:0 8px 16px -4px rgba(245,200,0,.6); padding:11px 26px; }
+  .btn-ju-oro { background:var(--c-oro); color:var(--c-oro-osc); box-shadow:0 8px 16px -4px rgba(58,99,232,.6); padding:11px 26px; }
 
   .ju-vacio { display:flex; align-items:center; gap:14px; padding:18px; border-radius:16px; background:rgba(22,163,74,.08); border:1px dashed rgba(22,163,74,.4); color:#166534; font-weight:700; }
   .ju-vacio i { width:38px; height:38px; border-radius:50%; background:var(--c-verde); color:#fff; display:flex; align-items:center; justify-content:center; box-shadow:0 6px 14px rgba(22,163,74,.35); font-style:normal; flex-shrink:0; }
@@ -90,7 +90,7 @@
   /* historial */
   .ju-filtros { display:inline-flex; background:rgba(13,27,62,.08); border-radius:999px; padding:4px; gap:2px; }
   .ju-filtros button { border:0; background:transparent; font-family:inherit; font-weight:800; font-size:12.5px; padding:7px 15px; border-radius:999px; color:var(--c-gris); cursor:pointer; }
-  .ju-filtros button.on { background:linear-gradient(135deg,#ffe04a,#ffb300); color:#0D1B3E; box-shadow:0 4px 10px -2px rgba(255,180,0,.7); }
+  .ju-filtros button.on { background:linear-gradient(135deg,#3A63E8,#3A63E8); color:#0D1B3E; box-shadow:0 4px 10px -2px rgba(255,180,0,.7); }
   .ju-cols, .ju-row { display:grid; grid-template-columns:minmax(0,2fr) 130px minmax(0,2fr) 130px minmax(0,1.2fr); gap:14px; align-items:center; }
   .ju-cols { padding:0 16px 8px; font-size:11.5px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; color:var(--c-azul); opacity:.8; }
   .ju-list { display:flex; flex-direction:column; gap:10px; }
@@ -98,7 +98,7 @@
   .ju-row:hover { transform:translateY(-2px); box-shadow:0 12px 26px rgba(13,27,62,.12); }
   .ju-who { display:flex; align-items:center; gap:14px; min-width:0; }
   .ju-who .ju-name { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  .ju-fecha { display:inline-flex; align-items:center; gap:7px; width:fit-content; font-size:12.5px; font-weight:800; color:var(--c-azul); background:rgba(245,200,0,.32); padding:5px 12px; border-radius:999px; font-family:var(--f-tit); }
+  .ju-fecha { display:inline-flex; align-items:center; gap:7px; width:fit-content; font-size:12.5px; font-weight:800; color:var(--c-azul); background:rgba(58,99,232,.32); padding:5px 12px; border-radius:999px; font-family:var(--f-tit); }
   .ju-txt { font-size:13.5px; font-weight:600; color:var(--c-azul); overflow:hidden; text-overflow:ellipsis; }
   .ju-quien { font-size:13px; font-weight:700; color:var(--c-gris); }
   .ju-est { display:inline-flex; align-items:center; gap:6px; width:fit-content; font-size:12.5px; font-weight:800; color:#fff; padding:5px 13px; border-radius:999px; background:var(--k); box-shadow:0 4px 10px var(--ks); font-family:var(--f-tit); }
@@ -118,7 +118,7 @@
   [data-theme="dark"] .ju-card, [data-theme="dark"] .ju-stat { background:var(--azul-medio,#12224A); color:#eef1fa; }
   [data-theme="dark"] .ju-row { background:linear-gradient(90deg, rgba(58,99,232,.18), var(--azul-medio,#12224A) 30%); }
   [data-theme="dark"] .ju-count { color:#fff; background:rgba(255,255,255,.12); }
-  [data-theme="dark"] .ju-fecha { color:var(--oro,#F5C800); background:rgba(245,200,0,.14); }
+  [data-theme="dark"] .ju-fecha { color:var(--oro,#3A63E8); background:rgba(58,99,232,.14); }
   [data-theme="dark"] .ju-pend { background:linear-gradient(90deg,rgba(217,119,6,.22),rgba(217,119,6,.05)); }
   [data-theme="dark"] .ju-motivo { background:rgba(255,255,255,.07); color:#eef1fa; }
   [data-theme="dark"] .ju-info { background:rgba(58,99,232,.14); color:#eef1fa; }
@@ -138,9 +138,9 @@
   /* form justificar v2 */
   .ju-form-wrap { align-items:stretch; }
   .ju-aside { position:relative; overflow:hidden; display:flex; flex-direction:column; justify-content:center; gap:10px; padding:24px 22px; border-radius:18px; color:#fff;
-    background:radial-gradient(260px 160px at 100% 0%, rgba(245,200,0,.16), transparent 70%), linear-gradient(145deg, #12224A, #0D1B3E);
+    background:radial-gradient(260px 160px at 100% 0%, rgba(58,99,232,.16), transparent 70%), linear-gradient(145deg, #12224A, #0D1B3E);
     box-shadow:0 16px 30px -12px rgba(13,27,62,.55); }
-  .ju-aside-ico { width:52px; height:52px; border-radius:16px; background:linear-gradient(135deg,#ffe04a,#ffb300); color:#0D1B3E; display:flex; align-items:center; justify-content:center; box-shadow:0 8px 18px -4px rgba(255,196,0,.7); }
+  .ju-aside-ico { width:52px; height:52px; border-radius:16px; background:linear-gradient(135deg,#3A63E8,#3A63E8); color:#0D1B3E; display:flex; align-items:center; justify-content:center; box-shadow:0 8px 18px -4px rgba(58,99,232,.7); }
   .ju-aside-tit { font-family:var(--f-tit); font-weight:800; font-size:18px; letter-spacing:-.01em; }
   .ju-aside-txt { margin:0; font-size:13px; font-weight:600; line-height:1.55; color:rgba(255,255,255,.82); }
   .ju-ctl { position:relative; }
@@ -149,7 +149,7 @@
   .ju-ctl .ju-input:focus { background:#fff; }
   .ju-ctl input[type="date"]::-webkit-calendar-picker-indicator { position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer; }
   .btn-ju-oro { gap:9px; }
-  [data-theme="dark"] .ju-aside { background:radial-gradient(260px 160px at 100% 0%, rgba(245,200,0,.25), transparent 70%), linear-gradient(145deg, #2447C4, #12224A); box-shadow:0 16px 30px -12px rgba(0,0,0,.6), 0 0 0 1px rgba(255,255,255,.12) inset; }
+  [data-theme="dark"] .ju-aside { background:radial-gradient(260px 160px at 100% 0%, rgba(58,99,232,.25), transparent 70%), linear-gradient(145deg, #2447C4, #12224A); box-shadow:0 16px 30px -12px rgba(0,0,0,.6), 0 0 0 1px rgba(255,255,255,.12) inset; }
   [data-theme="dark"] .ju-ctl-ico { color:#9fc2ff; }
   [data-theme="dark"] .ju-ctl .ju-input { background:#0d1b3e; }
 </style>

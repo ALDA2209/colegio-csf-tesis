@@ -88,9 +88,9 @@
     white-space: nowrap;
     flex-shrink: 0;
   }
-  .dash-badge-alumno { background: #fdf1cf; color: #6b4a00; }
+  .dash-badge-alumno { background: #fdf1cf; color: #FFFFFF; }
   .dash-badge-timbre { background: #fbe4ee; color: #8a2a53; }
-  [data-theme="dark"] .dash-badge-alumno { background: rgba(245,200,0,.18); color: #F5C800; }
+  [data-theme="dark"] .dash-badge-alumno { background: rgba(58,99,232,.18); color: #3A63E8; }
   [data-theme="dark"] .dash-badge-timbre { background: rgba(242,166,194,.2); color: #F2A6C2; }
 
   .dash-live-dot {
@@ -213,10 +213,10 @@
 {{ datos_iniciales|json_script:"dashboard-data-inicial" }}
 <script>
 (function () {
-  var COLOR_ASISTENCIAS = '#F5C800';
+  var COLOR_ASISTENCIAS = '#3A63E8';
   var COLOR_TIMBRE = '#F2A6C2';
   var COLOR_RIESGO_ALTO = '#dc3545';
-  var COLOR_RIESGO_MEDIO = '#F5C800';
+  var COLOR_RIESGO_MEDIO = '#3A63E8';
   var LIMITE_FEED_CORTO = 6;
   var URL_DATOS = "{% url 'panel_dashboard_datos' %}";
 

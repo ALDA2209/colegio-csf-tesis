@@ -7,8 +7,8 @@
     --c-azul: var(--azul, #0D1B3E);
     --c-azul-medio: var(--azul-medio, #12224A);
     --c-azul-vivo: var(--azul-vivo, #2447C4);
-    --c-oro: var(--oro, #F5C800);
-    --c-oro-osc: var(--oro-oscuro, #6B4A00);
+    --c-oro: var(--oro, #3A63E8);
+    --c-oro-osc: var(--oro-oscuro, #FFFFFF);
     --c-verde: var(--verde, #16A34A);
     --c-naranja: var(--naranja, #D97706);
     --c-rojo: var(--rojo, #DC2626);
@@ -17,7 +17,7 @@
   }
   /* fondo con tinte sutil (para que las tarjetas blancas resalten) */
   body { background:
-      radial-gradient(900px 420px at 100% -5%, rgba(245,200,0,.13), transparent 60%),
+      radial-gradient(900px 420px at 100% -5%, rgba(58,99,232,.13), transparent 60%),
       radial-gradient(800px 420px at -5% 105%, rgba(36,71,196,.10), transparent 60%),
       #f4f5f9; background-attachment: fixed; }
 
@@ -69,7 +69,7 @@
   .av-c { --k:var(--c-naranja);   --ks:rgba(217,119,6,.35); }
   .av-d { --k:var(--c-azul);      --ks:rgba(13,27,62,.35); }
   .al-name { font-weight:800; font-size:15px; color:var(--c-azul); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  .al-age { display:inline-flex; width:fit-content; font-size:12.5px; font-weight:800; color:var(--c-azul); background:rgba(245,200,0,.2); padding:5px 12px; border-radius:999px; }
+  .al-age { display:inline-flex; width:fit-content; font-size:12.5px; font-weight:800; color:var(--c-azul); background:rgba(58,99,232,.2); padding:5px 12px; border-radius:999px; }
   .al-none { display:inline-flex; align-items:center; gap:8px; font-size:13px; color:var(--c-gris); }
   .al-none::before { content:""; width:8px; height:8px; border-radius:50%; background:#c3c9d9; }
   .al-chips { display:flex; flex-wrap:wrap; gap:6px; }
@@ -77,7 +77,7 @@
   .al-chip.entrada { --k:var(--c-verde);   --ks:rgba(22,163,74,.28); }
   .al-chip.salida  { --k:var(--c-naranja); --ks:rgba(217,119,6,.28); }
   .al-go { display:flex; align-items:center; justify-content:flex-end; gap:8px; }
-  .al-edit { display:inline-flex; align-items:center; gap:8px; font-weight:800; font-size:13px; color:var(--c-oro-osc); background:var(--c-oro); padding:7px 14px; border-radius:999px; box-shadow:0 6px 14px rgba(245,200,0,.4); }
+  .al-edit { display:inline-flex; align-items:center; gap:8px; font-weight:800; font-size:13px; color:var(--c-oro-osc); background:var(--c-oro); padding:7px 14px; border-radius:999px; box-shadow:0 6px 14px rgba(58,99,232,.4); }
   .al-chev { color:var(--c-gris); transition:transform .2s ease; }
   .al-row[open] .al-chev { transform:rotate(180deg); }
 
@@ -122,7 +122,7 @@
   [data-theme="dark"] .al-stat { background:var(--azul-medio,#12224A); }
   [data-theme="dark"] .al-back { color:#fff; }
   [data-theme="dark"] .al-count { color:#fff; background:rgba(255,255,255,.12); }
-  [data-theme="dark"] .al-age { color:var(--oro,#F5C800); background:rgba(245,200,0,.14); }
+  [data-theme="dark"] .al-age { color:var(--oro,#3A63E8); background:rgba(58,99,232,.14); }
   [data-theme="dark"] .al-panel { background:rgba(255,255,255,.05); }
   [data-theme="dark"] .al-search input { background:#0d1b3e; color:#eef1fa; border-color:rgba(255,255,255,.25); }
   [data-theme="dark"] .al-av, [data-theme="dark"] .al-stat-ico { box-shadow:0 6px 14px var(--ks), 0 0 0 1px rgba(255,255,255,.18) inset; }
@@ -134,7 +134,7 @@
 
   /* contraste Alumnos */
   body { background:
-      radial-gradient(900px 460px at 100% -5%, rgba(245,200,0,.24), transparent 60%),
+      radial-gradient(900px 460px at 100% -5%, rgba(58,99,232,.24), transparent 60%),
       radial-gradient(800px 460px at -5% 105%, rgba(36,71,196,.18), transparent 60%),
       #eef1f8; background-attachment: fixed; }
   .al-page { --c-gris:#4B5563; --c-borde:rgba(13,27,62,.14); }
@@ -147,7 +147,7 @@
   .al-row { box-shadow:0 2px 8px rgba(13,27,62,.06); background:linear-gradient(90deg, rgba(36,71,196,.06), #fff 28%); }
   .al-name, .al-age, .al-chip, .al-pend-name { font-family:'Plus Jakarta Sans','Nunito',sans-serif; }
   .al-name { font-size:15.5px; font-weight:800; }
-  .al-age { background:rgba(245,200,0,.32); }
+  .al-age { background:rgba(58,99,232,.32); }
   .al-none { font-weight:800; color:#92400E; background:rgba(217,119,6,.12); padding:5px 12px; border-radius:999px; font-size:12.5px; }
   .al-none::before { background:var(--c-naranja); }
   .al-panel { background:#eef2fb; }
