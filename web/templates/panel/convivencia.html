@@ -121,6 +121,7 @@
     <h2 class="cv-card-title">Resultado</h2>
     {% if resultado %}
       <p class="cv-card-sub">{{ resultado.archivo }}</p>
+      {% if resultado.modelo %}<p class="cv-card-sub">Analizado con: {{ resultado.modelo }}</p>{% endif %}
       <div class="cv-veredicto">
         <span class="cv-chip cv-n-{{ resultado.nivel }}">Nivel {{ resultado.nivel }}</span>
         <span class="cv-veredicto-txt">
@@ -164,7 +165,7 @@
     {% for h in historial %}
     <div class="cv-fila">
       <span class="cv-c-fecha">{{ h.fecha }}</span>
-      <span class="cv-c-archivo cv-archivo">{{ h.archivo }}</span>
+      <span class="cv-c-archivo cv-archivo">{{ h.archivo }}{% if h.modelo %}<br><small style="opacity:.7;">Analizado con: {{ h.modelo }}</small>{% endif %}</span>
       <span class="cv-c-nivel"><span class="cv-chip cv-n-{{ h.nivel }}">{{ h.nivel|capfirst }} &middot; {{ h.confianza_pct }}%</span></span>
       <span class="cv-c-desc cv-desc">{{ h.descripcion }}</span>
       <span class="cv-c-rev cv-rev">

@@ -406,6 +406,7 @@ def listar_analisis(limite=30, ver="pendientes"):
             "fecha": fecha_txt,
             "archivo": doc.get("archivo", ""),
             "tipo": doc.get("tipo", ""),
+            "modelo": doc.get("modelo") or res.get("modelo") or "",
             "nivel": res.get("nivel", "ninguna"),
             "alerta": bool(res.get("alerta")),
             "confianza_pct": res.get("confianza_pct", 0),
