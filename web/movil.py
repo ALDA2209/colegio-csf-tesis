@@ -128,10 +128,9 @@ def requiere_personal_movil(vista):
     return envoltura
 def requiere_director_movil(vista):
     """Decorador extra: exige que el usuario tenga es_director=True.
-    Protege las secciones restringidas del app (Alumnos, Timbre,
-    Matriculas, Asuntos) directamente en el servidor, para que nadie
-    pueda llamar a estos endpoints sin haber ingresado el codigo de
-    director en el app."""
+    Protege Registro de asistencia (ML) y Convivencia escolar, igual
+    que requiere_director en la web. Alumnos, Timbre, Matriculas y
+    Asuntos son para cualquier personal, como en la web."""
     @wraps(vista)
     def envoltura(request, *args, **kwargs):
         if not request.usuario_movil.get("es_director"):
@@ -420,7 +419,7 @@ def api_movil_justificar_falta_alumno(request, alumno_id):
 
 @require_http_methods(["GET"])
 @requiere_token_movil
-@requiere_director_movil
+@requiere_personal_movil
 def api_movil_alumnos_admin(request):
     """Lista completa para la seccion restringida 'Alumnos': pendientes
     de aprobacion y aprobados con sus eventos de hoy -- para
@@ -437,7 +436,7 @@ def api_movil_alumnos_admin(request):
 @csrf_exempt
 @require_http_methods(["POST"])
 @requiere_token_movil
-@requiere_director_movil
+@requiere_personal_movil
 def api_movil_aprobar_alumno(request, alumno_id):
     alumno = aprobar_alumno(alumno_id)
     if not alumno:
@@ -459,7 +458,7 @@ def api_movil_aprobar_alumno(request, alumno_id):
 @csrf_exempt
 @require_http_methods(["POST"])
 @requiere_token_movil
-@requiere_director_movil
+@requiere_personal_movil
 def api_movil_rechazar_alumno(request, alumno_id):
     alumno = rechazar_alumno(alumno_id)
     if not alumno:
@@ -481,7 +480,7 @@ def api_movil_rechazar_alumno(request, alumno_id):
 @csrf_exempt
 @require_http_methods(["POST"])
 @requiere_token_movil
-@requiere_director_movil
+@requiere_personal_movil
 def api_movil_editar_alumno(request, alumno_id):
     try:
         datos = json.loads(request.body or "{}")
@@ -501,7 +500,7 @@ def api_movil_editar_alumno(request, alumno_id):
 @csrf_exempt
 @require_http_methods(["POST"])
 @requiere_token_movil
-@requiere_director_movil
+@requiere_personal_movil
 def api_movil_eliminar_alumno(request, alumno_id):
     if eliminar_alumno(alumno_id):
         return JsonResponse({"ok": True})
@@ -511,7 +510,7 @@ def api_movil_eliminar_alumno(request, alumno_id):
 @csrf_exempt
 @require_http_methods(["POST"])
 @requiere_token_movil
-@requiere_director_movil
+@requiere_personal_movil
 def api_movil_editar_evento_alumno(request, evento_id):
     try:
         datos = json.loads(request.body or "{}")
@@ -531,7 +530,7 @@ def api_movil_editar_evento_alumno(request, evento_id):
 @csrf_exempt
 @require_http_methods(["POST"])
 @requiere_token_movil
-@requiere_director_movil
+@requiere_personal_movil
 def api_movil_eliminar_evento_alumno(request, evento_id):
     if eliminar_evento_alumno(evento_id):
         return JsonResponse({"ok": True})
@@ -540,7 +539,7 @@ def api_movil_eliminar_evento_alumno(request, evento_id):
 
 @require_http_methods(["GET"])
 @requiere_token_movil
-@requiere_director_movil
+@requiere_personal_movil
 def api_movil_timbre_admin(request):
     """Datos para la seccion restringida 'Timbre': horarios actuales y
     los toques de hoy, para la pantalla del app donde el personal puede
@@ -554,7 +553,7 @@ def api_movil_timbre_admin(request):
 @csrf_exempt
 @require_http_methods(["POST"])
 @requiere_token_movil
-@requiere_director_movil
+@requiere_personal_movil
 def api_movil_tocar_timbre(request):
     """El personal toca el timbre manualmente desde el app -- reemplaza
     el boton fisico del ESP32. Body: {"tipo": "entrada"|"recreo"|"salida"}."""
@@ -589,7 +588,7 @@ def _hijos_pendientes_de(usuario):
 
 @require_http_methods(["GET"])
 @requiere_token_movil
-@requiere_director_movil
+@requiere_personal_movil
 def api_movil_matriculas_admin(request):
     """Datos para la seccion restringida 'Matriculas': registros de
     cuentas (personal o familia) pendientes de aprobacion, e historial de
@@ -638,7 +637,7 @@ def api_movil_matriculas_admin(request):
 @csrf_exempt
 @require_http_methods(["POST"])
 @requiere_token_movil
-@requiere_director_movil
+@requiere_personal_movil
 def api_movil_aprobar_registro(request, usuario_id):
     usuario = aprobar_registro(usuario_id)
     if not usuario:
@@ -668,7 +667,7 @@ def api_movil_aprobar_registro(request, usuario_id):
 @csrf_exempt
 @require_http_methods(["POST"])
 @requiere_token_movil
-@requiere_director_movil
+@requiere_personal_movil
 def api_movil_rechazar_registro(request, usuario_id):
     try:
         datos = json.loads(request.body or "{}")
@@ -701,7 +700,7 @@ def api_movil_rechazar_registro(request, usuario_id):
 
 @require_http_methods(["GET"])
 @requiere_token_movil
-@requiere_director_movil
+@requiere_personal_movil
 def api_movil_asuntos_admin(request):
     """Datos para la seccion restringida 'Asuntos': solicitudes de
     contacto recibidas desde la web publica, con su estado."""
@@ -732,7 +731,7 @@ def api_movil_asuntos_admin(request):
 @csrf_exempt
 @require_http_methods(["POST"])
 @requiere_token_movil
-@requiere_director_movil
+@requiere_personal_movil
 def api_movil_atender_solicitud(request, solicitud_id):
     """El personal marca una solicitud de contacto como atendida, con una
     respuesta predefinida y opcionalmente una fecha de visita propuesta.
