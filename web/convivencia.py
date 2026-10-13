@@ -13,6 +13,7 @@ Reglas de diseno:
 import base64
 import io
 import json
+import os
 import time
 import urllib.error
 import urllib.request
@@ -40,6 +41,38 @@ MAX_VIDEO_BYTES = 14 * 1024 * 1024   # Gemini acepta ~20 MB por peticion (base64
 UMBRAL_ALERTA = 0.6                  # confianza minima para marcar "posible agresion"
 LIMITE_INTENTO = 40                  # segundos por modelo
 PRESUPUESTO_SEGUNDOS = 75            # gunicorn corta a los 90 s (ver Procfile)
+
+# Reintentos cuando Gemini responde saturado (503) o falla la red.
+INTENTOS_POR_MODELO = 3
+ESPERAS_REINTENTO = (3, 6)           # segundos entre un intento y el siguiente
+CODIGOS_SATURADO = (500, 502, 503, 504)
+
+MENSAJES_ERROR = {
+    "archivo": "Gemini rechazo el archivo (formato o tamano). Prueba con uno mas liviano.",
+    "clave": "La clave de Gemini no es valida o no tiene permiso.",
+    "saturado": (
+        "Gemini esta saturado en este momento (mucha demanda en los servidores de Google). "
+        "No es un problema de tu cuenta: intenta de nuevo en uno o dos minutos."
+    ),
+    "formato": "Gemini respondio en un formato inesperado. Intenta de nuevo.",
+    "cuota": "Se alcanzo el limite de uso de Gemini. Espera un minuto e intenta de nuevo.",
+    "sin_cuota": (
+        "Un modelo de Gemini no esta disponible con la clave gratuita actual (limite 0). "
+        "Activa la facturacion en Google AI Studio si quieres usarlo."
+    ),
+}
+# Si hubo varios errores, se muestra el mas util para quien usa la pantalla.
+ORDEN_ERRORES = ("archivo", "clave", "saturado", "formato", "cuota", "sin_cuota")
+
+
+def _modelos_a_usar():
+    """Los modelos "pro" no tienen cuota en el plan gratuito de Gemini (limite 0):
+    gastan una peticion inutil. Se usan solo si GEMINI_INCLUIR_PRO=1 en Render."""
+    if os.environ.get("GEMINI_INCLUIR_PRO", "") == "1":
+        return list(MODELOS)
+    solo_flash = [m for m in MODELOS if "pro" not in m.lower()]
+    return solo_flash or list(MODELOS)
+
 
 NIVELES = ("ninguna", "baja", "media", "alta")
 REVISIONES = {"confirmada": "Confirmada", "falsa_alarma": "Falsa alarma"}
@@ -225,33 +258,47 @@ def analizar(datos, mime):
     }).encode("utf-8")
 
     inicio_total = time.time()
-    ultimo_error = "Gemini no respondio. Intenta de nuevo en unos minutos."
+    errores = {}
 
-    for modelo in MODELOS:
-        restante = PRESUPUESTO_SEGUNDOS - (time.time() - inicio_total)
-        if restante < 8:
-            break
+    for modelo in _modelos_a_usar():
         url = f"https://generativelanguage.googleapis.com/v1beta/models/{modelo}:generateContent"
-        peticion = urllib.request.Request(
-            url, data=cuerpo, method="POST",
-            headers={"Content-Type": "application/json", "x-goog-api-key": api_key},
-        )
-        inicio = time.time()
-        try:
-            with urllib.request.urlopen(peticion, timeout=min(LIMITE_INTENTO, restante)) as resp:
-                respuesta = json.loads(resp.read().decode("utf-8"))
-        except urllib.error.HTTPError as error:
-            detalle = error.read().decode("utf-8", errors="replace")
-            _log(f"{modelo} fallo tras {time.time() - inicio:.1f}s: HTTP {error.code}: {detalle[:400]}")
-            if error.code == 429:
-                ultimo_error = "Se alcanzo el limite de uso de Gemini. Espera un minuto e intenta de nuevo."
-            elif error.code in (400, 413):
-                ultimo_error = "Gemini rechazo el archivo (formato o tamano). Prueba con uno mas liviano."
-            elif error.code in (401, 403):
-                ultimo_error = "La clave de Gemini no es valida o no tiene permiso."
-            continue
-        except Exception as error:
-            _log(f"{modelo} fallo tras {time.time() - inicio:.1f}s: {type(error).__name__}: {error}")
+        respuesta = None
+        for intento in range(INTENTOS_POR_MODELO):
+            restante = PRESUPUESTO_SEGUNDOS - (time.time() - inicio_total)
+            if restante < 8:
+                break
+            peticion = urllib.request.Request(
+                url, data=cuerpo, method="POST",
+                headers={"Content-Type": "application/json", "x-goog-api-key": api_key},
+            )
+            inicio = time.time()
+            reintentar = False
+            try:
+                with urllib.request.urlopen(peticion, timeout=min(LIMITE_INTENTO, restante)) as resp:
+                    respuesta = json.loads(resp.read().decode("utf-8"))
+            except urllib.error.HTTPError as error:
+                detalle = error.read().decode("utf-8", errors="replace")
+                _log(f"{modelo} fallo tras {time.time() - inicio:.1f}s: HTTP {error.code}: {detalle[:400]}")
+                if error.code in CODIGOS_SATURADO:
+                    errores["saturado"] = True
+                    reintentar = True
+                elif error.code == 429:
+                    errores["sin_cuota" if "limit: 0" in detalle else "cuota"] = True
+                elif error.code in (400, 413):
+                    errores["archivo"] = True
+                elif error.code in (401, 403):
+                    errores["clave"] = True
+            except Exception as error:
+                _log(f"{modelo} fallo tras {time.time() - inicio:.1f}s: {type(error).__name__}: {error}")
+                reintentar = True
+            if respuesta is not None or not reintentar or intento == INTENTOS_POR_MODELO - 1:
+                break
+            espera = ESPERAS_REINTENTO[min(intento, len(ESPERAS_REINTENTO) - 1)]
+            if PRESUPUESTO_SEGUNDOS - (time.time() - inicio_total) < espera + 8:
+                break
+            _log(f"{modelo}: reintento {intento + 2}/{INTENTOS_POR_MODELO} en {espera}s")
+            time.sleep(espera)
+        if respuesta is None:
             continue
 
         bloqueo = (respuesta.get("promptFeedback") or {}).get("blockReason")
@@ -282,13 +329,16 @@ def analizar(datos, mime):
             resultado = _normalizar(_extraer_json(texto))
         except Exception as error:
             _log(f"{modelo} devolvio JSON invalido ({type(error).__name__}): {texto[:300]}")
-            ultimo_error = "Gemini respondio en un formato inesperado. Intenta de nuevo."
+            errores["formato"] = True
             continue
 
         _log(f"{modelo} OK en {time.time() - inicio:.1f}s -> alerta={resultado['alerta']} nivel={resultado['nivel']}")
         return {"ok": True, "resultado": resultado, "modelo": modelo}
 
-    return {"ok": False, "error": ultimo_error}
+    for clave in ORDEN_ERRORES:
+        if clave in errores:
+            return {"ok": False, "error": MENSAJES_ERROR[clave]}
+    return {"ok": False, "error": "Gemini no respondio. Intenta de nuevo en unos minutos."}
 
 
 # ------------------------------------------------------------- historial
