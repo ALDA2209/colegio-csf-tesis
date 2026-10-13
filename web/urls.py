@@ -9,6 +9,7 @@ from . import panel_trabajos
 from . import timbre
 from . import movil
 from . import movil_tareas
+from . import movil_ml
 
 urlpatterns = [
     path('', views.inicio, name='inicio'),
@@ -82,6 +83,10 @@ urlpatterns = [
     path('api/movil/estadisticas/resumen/', movil.api_movil_estadisticas_resumen, name='api_movil_estadisticas_resumen'),
     path('api/movil/fcm-token/', movil.api_movil_guardar_token_fcm, name='api_movil_guardar_token_fcm'),
     path('api/movil/chatbot/', movil.api_movil_chatbot, name='api_movil_chatbot'),
+    path('api/movil/riesgo-inasistencia/', movil_ml.api_movil_riesgo_inasistencia, name='api_movil_riesgo_inasistencia'),
+    path('api/movil/justificaciones/', movil_ml.api_movil_justificaciones, name='api_movil_justificaciones'),
+    path('api/movil/justificaciones/<str:justificacion_id>/aprobar/', movil_ml.api_movil_justificacion_aprobar, name='api_movil_justificacion_aprobar'),
+    path('api/movil/justificaciones/<str:justificacion_id>/rechazar/', movil_ml.api_movil_justificacion_rechazar, name='api_movil_justificacion_rechazar'),
     # --- Tareas (familia y personal) y Convivencia para la app movil ---
     path('api/movil/tareas/familia/', movil_tareas.api_movil_tareas_familia, name='api_movil_tareas_familia'),
     path('api/movil/tareas/familia/enviar/', movil_tareas.api_movil_tareas_enviar, name='api_movil_tareas_enviar'),
