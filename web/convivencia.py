@@ -43,7 +43,7 @@ LIMITE_INTENTO = 40                  # segundos por modelo
 PRESUPUESTO_SEGUNDOS = 75            # gunicorn corta a los 90 s (ver Procfile)
 
 # Reintentos cuando Gemini responde saturado (503) o falla la red.
-INTENTOS_POR_MODELO = 3
+INTENTOS_POR_MODELO = 2
 ESPERAS_REINTENTO = (3, 6)           # segundos entre un intento y el siguiente
 CODIGOS_SATURADO = (500, 502, 503, 504)
 
@@ -65,13 +65,29 @@ MENSAJES_ERROR = {
 ORDEN_ERRORES = ("archivo", "clave", "saturado", "formato", "cuota", "sin_cuota")
 
 
+# Modelos de Gemini para convivencia (imagen y video), en orden de preferencia.
+# Si uno esta saturado (503), se pasa al siguiente. Se pueden cambiar sin tocar
+# el codigo con la variable GEMINI_MODELOS_CONVIVENCIA en Render (nombres
+# separados por coma). Los modelos "pro" no tienen cuota en el plan gratuito
+# (limite 0), por eso no estan; se agregan al final solo con GEMINI_INCLUIR_PRO=1.
+MODELOS_CONVIVENCIA = (
+    "gemini-3.7-flash",
+    "gemini-3.6-flash",
+    "gemini-2.5-flash",
+    "gemini-3.5-flash",
+    "gemini-3.8-flash",
+    "gemini-2.5-flash-lite",
+)
+
+
 def _modelos_a_usar():
-    """Los modelos "pro" no tienen cuota en el plan gratuito de Gemini (limite 0):
-    gastan una peticion inutil. Se usan solo si GEMINI_INCLUIR_PRO=1 en Render."""
+    texto = os.environ.get("GEMINI_MODELOS_CONVIVENCIA", "")
+    lista = [m.strip() for m in texto.split(",") if m.strip()]
+    if not lista:
+        lista = list(MODELOS_CONVIVENCIA)
     if os.environ.get("GEMINI_INCLUIR_PRO", "") == "1":
-        return list(MODELOS)
-    solo_flash = [m for m in MODELOS if "pro" not in m.lower()]
-    return solo_flash or list(MODELOS)
+        lista += [m for m in MODELOS if m not in lista]
+    return lista
 
 
 NIVELES = ("ninguna", "baja", "media", "alta")
