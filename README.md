@@ -1,5 +1,10 @@
 # Colegio CSF - Sistema web (IEI Cuna Jardin "Carlos Showing Ferrari")
 
+> **Nota (octubre 2026):** el estado mas reciente del panel y de la API
+> movil esta en la seccion "Actualizacion (octubre 2026)" al final de este
+> archivo. Alli se listan los modulos y endpoints que se agregaron despues
+> de las tablas de arriba.
+
 Backend + sitio publico + panel de gestion para un jardin/cuna, hecho en
 Django y MongoDB. Sirve tambien como API para la app movil Android
 (`ColegioCSF_APP`, repo hermano).
@@ -312,3 +317,69 @@ personal autorizado. Como trabajo futuro se contempla:
   recalculo condicionado a la llegada de nuevos eventos de asistencia
   (o una vez al dia), dado que la asistencia de un alumno no cambia mas
   de una vez por jornada.
+
+## Actualizacion (octubre 2026): panel con submenu y secciones nuevas
+
+### Menu del panel (`web/templates/panel/base_panel.html`)
+
+El panel de personal ahora agrupa las secciones dentro de **Alumnos**, con
+un submenu desplegable. Orden actual:
+
+1. **Justificaciones** (`/panel/justificaciones/`)
+2. **Tareas** (`/panel/trabajos/`)
+3. **Matriculas** y **Asuntos** (solo personal)
+4. **Registro de asistencia** (`/panel/registro-ml/`) y **Convivencia
+   escolar** (`/panel/convivencia/`) -- solo director
+5. **Clasificacion ML** (`/panel/riesgo-inasistencia/`)
+
+La familia ve un menu mas corto: Inicio, Informacion familiar (`mis-hijos`)
+y Tareas. Estilo: barra lateral navy, tipografia Inter, un solo acento
+azul, modo claro y oscuro.
+
+### Modulos agregados a `web/`
+
+| Archivo | Que hace |
+|---|---|
+| `panel_justificaciones.py` | Pagina Justificaciones: el personal aprueba o rechaza las solicitudes de los padres, ve el historial y puede justificar una falta directamente (cuando el padre aviso por otro medio). |
+| `trabajos.py`, `panel_trabajos.py` | **Tareas** (antes "Trabajos"): el personal autoriza a un alumno que no puede asistir (motivo, indicaciones, fecha limite opcional); solo mientras la autorizacion este vigente la familia sube tareas y evidencias (foto, PDF o video corto, guardados en MongoDB con GridFS); el personal revisa y comenta. Colecciones `trabajos_autorizaciones` y `trabajos_entregas`. La misma URL muestra una pantalla u otra segun el rol. |
+| `registro_ml.py`, `panel_ml.py` | **Registro de asistencia**: registro diario manual (asistio / no asistio / tardanza / justifico) que alimenta el modelo de ML. Coleccion `registro_asistencia_ml`. Solo director. |
+| `convivencia.py`, `panel_convivencia.py` | **Convivencia escolar**: analisis de una imagen o video corto con Gemini para alertar posibles agresiones. La IA solo alerta, nunca sanciona; no se guarda la imagen ni el video, solo el resultado (coleccion `convivencia_analisis`). Solo director. |
+| `movil_ml.py` | Endpoints moviles de Clasificacion ML y Justificaciones (ver abajo). |
+| `movil_tareas.py` | Endpoints moviles de Tareas y Convivencia escolar; reutilizan la logica de `trabajos.py` y `convivencia.py`. |
+
+### Clasificacion ML (pagina propia)
+
+El riesgo de inasistencia ahora tiene su propia pagina,
+`/panel/riesgo-inasistencia/` (`panel.panel_riesgo_inasistencia`): totales
+de riesgo alto y medio y la lista completa de alumnos (sin limite),
+calculados con `riesgo_inasistencia_alumnos(limite=None)`. En **Inicio**, el
+boton "Revisar alumnos en riesgo" del banner lleva a esta pagina. El
+Dashboard conserva el resumen en dona. Los textos dicen "ML" (ya no "IA").
+
+### Endpoints nuevos de la API movil
+
+Mismos decoradores de acceso que el resto (`requiere_token_movil`,
+`requiere_personal_movil`, `requiere_director_movil`):
+
+- `GET /api/movil/riesgo-inasistencia/` -> `{total_alto, total_medio,
+  alumnos[]}` (personal).
+- `GET /api/movil/justificaciones/` -> `{alumnos[], pendientes[],
+  historial[]}`; `POST /api/movil/justificaciones/<id>/aprobar/` y
+  `.../rechazar/` (cuerpo `{motivo_rechazo}`).
+- Tareas: `GET /api/movil/tareas/familia/`, `POST
+  /api/movil/tareas/familia/enviar/`, `GET /api/movil/tareas/personal/`,
+  `POST .../personal/autorizar/`, `.../revocar/`, `.../<id>/revisar/`,
+  borrar y descarga de archivo (`/api/movil/tareas/archivo/<id>/<indice>/`).
+- `GET /api/movil/estadisticas/resumen/` ahora incluye `riesgo_resumen
+  {alto, medio}` con los conteos completos. `riesgo_alumnos` sigue
+  limitado a 10 elementos, asi que los contadores deben usar
+  `riesgo_resumen`.
+
+### Pendiente
+
+- Los registros de prueba en Mongo ("PRUEBA MANUAL BORRAR", "PRUEBA
+  TERMINAL") siguen sin limpiarse.
+- Notificacion proactiva cuando un alumno pasa a riesgo alto, y minimo de
+  dias de historial antes de predecir (ver seccion del modelo de ML).
+- La app movil sigue redisenandose para igualar este panel (ver el README
+  del repo `ColegioCSF_APP`).
