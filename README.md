@@ -47,7 +47,7 @@ funcionalidad grande.
 | `panel.py` | Vistas del panel de gestion (personal/familia): inicio, timbre, dashboard, matriculas, asuntos. |
 | `panel_alumnos.py` | Vistas del panel para gestionar alumnos (aprobar/rechazar/editar/eliminar alumno y sus eventos). |
 | `alumnos.py` | Logica de negocio de alumnos y su asistencia (colecciones `alumnos`, `eventos_alumno`, `faltas_justificadas`). |
-| `timbre.py` | Timbre digital (colecciones `horarios`, `eventos_timbre`): el personal registra el toque de entrada, recreo o salida con botones del panel web y de la app. Conserva una API opcional para dispositivos externos (como el ESP32 de las pruebas iniciales en Wokwi), que ya no se usa. |
+| `timbre.py` | Timbre digital (colecciones `horarios`, `eventos_timbre`): el personal registra el toque de entrada, recreo o salida con botones del panel web y de la app. |
 | `solicitudes.py` | Solicitudes de contacto del formulario publico (coleccion `solicitudes`) -- lo que en el panel se llama "Asuntos". |
 | `correo.py` | Envio de correos via Brevo API. Ver seccion "Correo". |
 | `notificaciones.py` | Push notifications (Firebase) a usuarios de la app movil. |
@@ -66,7 +66,7 @@ Colecciones de Mongo en uso: `usuarios`, `alumnos`, `eventos_alumno`,
 |---|---|
 | `BREVO_API_KEY` | Enviar correos transaccionales. |
 | `CODIGO_DIRECTOR` | Codigo secreto que desbloquea permanentemente el rol de director/a en la app movil (ver seccion "Codigo de director"). Solo lo conoce el dueno del proyecto. |
-| `TIMBRE_API_KEY` | Clave opcional de la API externa del timbre (`X-API-Key`). Solo aplica a la integracion opcional con dispositivos externos, que ya no se usa. Si no esta configurada, no se exige. |
+| `TIMBRE_API_KEY` | Clave opcional para la API de eventos del timbre (`X-API-Key`). Si no esta configurada, no se exige. |
 | Credenciales de Mongo / Firebase | Conexion a Atlas y a Firebase Cloud Messaging (revisar `.env.example` para la lista completa). |
 
 ## Correo (importante -- bug ya resuelto)
@@ -384,15 +384,9 @@ Mismos decoradores de acceso que el resto (`requiere_token_movil`,
 - La app movil sigue redisenandose para igualar este panel (ver el README
   del repo `ColegioCSF_APP`).
 
-## Timbre digital (aclaracion)
+## Timbre digital
 
 El timbre del sistema es **digital**: el personal registra cada toque
 (entrada, recreo o salida) con botones en el panel web y en la app movil.
 El toque se guarda con su hora exacta en MongoDB (`eventos_timbre`) y se
-muestra en el panel, en el dashboard y a las familias. **No hay ningun
-dispositivo IoT en funcionamiento.**
-
-En las pruebas iniciales se simulo un ESP32 en Wokwi que enviaba los toques
-por MQTT. Ese codigo se conserva (`web/mqtt_bridge.py`, la dependencia
-`paho-mqtt` y las variables `MQTT_*`), pero queda **desactivado** mientras
-`MQTT_HOST` este vacio, que es la configuracion normal.
+muestra en el panel, en el dashboard y a las familias.
