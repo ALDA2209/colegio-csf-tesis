@@ -66,6 +66,28 @@
     border-radius:8px; padding:4px 10px; font-size:12.5px; font-weight:500; cursor:pointer; }
   .cv-btn-mini:hover { border-color:var(--f-acc,#2447C4); color:var(--f-acc,#2447C4); }
   .cv-btn-mini.activo { background:var(--f-tint,#EEF2FF); border-color:var(--f-acc,#2447C4); color:var(--f-acc,#2447C4); }
+  .cv-btn-foto { border:1.5px solid var(--f-acc,#2447C4); background:var(--f-card,#fff); color:var(--f-acc,#2447C4);
+    border-radius:8px; padding:10px 22px; font-size:14px; font-weight:600; cursor:pointer; }
+  .cv-btn-foto:hover { background:var(--f-tint,#EEF2FF); }
+  .cv-cam { position:fixed; inset:0; z-index:2000; background:rgba(16,24,40,.55); display:none;
+    align-items:center; justify-content:center; padding:16px; }
+  .cv-cam.abierta { display:flex; }
+  .cv-cam-caja { background:var(--f-card,#fff); border-radius:14px; padding:18px; width:100%; max-width:560px; }
+  .cv-cam-caja h3 { font-size:16px; font-weight:600; margin:0 0 10px; color:var(--f-text,#101828); }
+  .cv-cam-caja video { width:100%; max-height:60vh; border-radius:10px; background:#000; display:block; }
+  .cv-cam-msg { font-size:13px; color:#B42318; margin:8px 0 0; min-height:18px; }
+  .cv-cam-acc { display:flex; gap:10px; margin-top:12px; justify-content:flex-end; flex-wrap:wrap; }
+  .cv-btn-recorte { border:1.5px solid var(--f-acc,#2447C4); background:var(--f-card,#fff); color:var(--f-acc,#2447C4);
+    border-radius:8px; padding:10px 22px; font-size:14px; font-weight:600; cursor:pointer; }
+  .cv-btn-recorte:hover { background:var(--f-tint,#EEF2FF); }
+  .cv-rec { position:fixed; inset:0; z-index:2100; background:rgba(16,24,40,.6); display:none;
+    align-items:center; justify-content:center; padding:16px; }
+  .cv-rec.abierta { display:flex; }
+  .cv-rec-caja { background:var(--f-card,#fff); border-radius:14px; padding:18px; width:100%; max-width:640px; }
+  .cv-rec-caja h3 { font-size:16px; font-weight:600; margin:0 0 10px; color:var(--f-text,#101828); }
+  .cv-rec-zona { max-height:60vh; background:#111; border-radius:10px; overflow:hidden; }
+  .cv-rec-zona img { display:block; max-width:100%; }
+  .cv-rec-acc { display:flex; gap:10px; margin-top:12px; justify-content:flex-end; flex-wrap:wrap; }
   @media (max-width: 900px) {
     .cv-grid { grid-template-columns:minmax(0,1fr); }
     .cv-fila-cab { display:none; }
@@ -112,6 +134,7 @@
       <div class="cv-preview" id="cvPreview"></div>
       <div class="cv-nombre" id="cvNombre"></div>
       <div class="cv-acciones">
+        <button type="button" class="cv-btn-foto" id="cvFoto">Tomar foto</button>
         <button type="submit" class="btn btn-panel-gold" id="cvEnviar">Analizar</button>
       </div>
     </form>
@@ -248,6 +271,178 @@
         if (hora) { hora.textContent = 'No se pudo actualizar'; }
       });
   });
+})();
+</script>
+<script>
+(function () {
+  var input = document.getElementById('cvArchivo');
+  var boton = document.getElementById('cvFoto');
+  var form = document.getElementById('cvForm');
+  var nombre = document.getElementById('cvNombre');
+  if (!input || !boton || !form) { return; }
+
+  function ponerArchivo(archivo) {
+    try {
+      var dt = new DataTransfer();
+      dt.items.add(archivo);
+      input.files = dt.files;
+      input.dispatchEvent(new Event('change'));
+    } catch (e) {
+      nombre.textContent = 'Tu navegador no permite adjuntar la foto. Usa Elegir imagen o video.';
+    }
+  }
+
+  // Celulares: abre directamente la camara del telefono.
+  var captura = document.createElement('input');
+  captura.type = 'file';
+  captura.accept = 'image/*';
+  captura.setAttribute('capture', 'environment');
+  captura.style.display = 'none';
+  form.appendChild(captura);
+  captura.addEventListener('change', function () {
+    if (captura.files && captura.files[0]) { ponerArchivo(captura.files[0]); }
+    captura.value = '';
+  });
+
+  // Computadora: ventana con la camara web.
+  var cam = document.createElement('div');
+  cam.className = 'cv-cam';
+  cam.innerHTML = '<div class="cv-cam-caja" role="dialog" aria-label="Tomar foto">' +
+    '<h3>Tomar foto</h3><video autoplay playsinline muted></video>' +
+    '<p class="cv-cam-msg"></p>' +
+    '<div class="cv-cam-acc"><button type="button" class="cv-btn-mini" data-x="cambiar">Cambiar camara</button>' +
+    '<button type="button" class="cv-btn-mini" data-x="cancelar">Cancelar</button>' +
+    '<button type="button" class="cv-btn-foto" data-x="capturar">Capturar</button></div></div>';
+  document.body.appendChild(cam);
+  var video = cam.querySelector('video');
+  var msg = cam.querySelector('.cv-cam-msg');
+  var flujo = null;
+
+  function cerrar() {
+    cam.classList.remove('abierta');
+    if (flujo) { flujo.getTracks().forEach(function (t) { t.stop(); }); flujo = null; }
+    video.srcObject = null;
+  }
+  var modo = 'environment';
+  function iniciar() {
+    if (flujo) { flujo.getTracks().forEach(function (t) { t.stop(); }); flujo = null; }
+    navigator.mediaDevices.getUserMedia({ video: { facingMode: modo }, audio: false })
+      .then(function (s) { flujo = s; video.srcObject = s; })
+      .catch(function () { msg.textContent = 'No se pudo abrir la camara. Revisa el permiso del navegador o usa Elegir imagen o video.'; });
+  }
+  function abrir() {
+    msg.textContent = '';
+    cam.classList.add('abierta');
+    iniciar();
+  }
+  function capturar() {
+    if (!flujo || !video.videoWidth) { msg.textContent = 'La camara todavia no esta lista.'; return; }
+    var escala = Math.min(1, 1600 / Math.max(video.videoWidth, video.videoHeight));
+    var c = document.createElement('canvas');
+    c.width = Math.round(video.videoWidth * escala);
+    c.height = Math.round(video.videoHeight * escala);
+    c.getContext('2d').drawImage(video, 0, 0, c.width, c.height);
+    c.toBlob(function (blob) {
+      if (!blob) { msg.textContent = 'No se pudo tomar la foto. Intenta de nuevo.'; return; }
+      ponerArchivo(new File([blob], 'foto_camara_' + Date.now() + '.jpg', { type: 'image/jpeg' }));
+      cerrar();
+    }, 'image/jpeg', 0.9);
+  }
+
+  cam.addEventListener('click', function (e) {
+    var x = e.target.getAttribute && e.target.getAttribute('data-x');
+    if (x === 'cancelar' || e.target === cam) { cerrar(); }
+    else if (x === 'capturar') { capturar(); }
+    else if (x === 'cambiar') { modo = (modo === 'environment') ? 'user' : 'environment'; msg.textContent = ''; iniciar(); }
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && cam.classList.contains('abierta')) { cerrar(); } });
+
+  boton.addEventListener('click', function () {
+    var tactil = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+    var hayCamaraWeb = navigator.mediaDevices && navigator.mediaDevices.getUserMedia;
+    if (tactil || !hayCamaraWeb) { captura.click(); } else { abrir(); }
+  });
+})();
+</script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/cropperjs@1.6.1/dist/cropper.min.css">
+<script src="https://cdn.jsdelivr.net/npm/cropperjs@1.6.1/dist/cropper.min.js"></script>
+<script>
+(function () {
+  var input = document.getElementById('cvArchivo');
+  var acciones = document.querySelector('#cvForm .cv-acciones');
+  var nombre = document.getElementById('cvNombre');
+  if (!input || !acciones) { return; }
+
+  var btn = document.createElement('button');
+  btn.type = 'button';
+  btn.id = 'cvRecortarBtn';
+  btn.className = 'cv-btn-recorte';
+  btn.textContent = 'Recortar';
+  btn.style.display = 'none';
+  acciones.appendChild(btn);
+
+  input.addEventListener('change', function () {
+    var f = input.files && input.files[0];
+    btn.style.display = (f && f.type.indexOf('image/') === 0) ? '' : 'none';
+  });
+
+  var rec = document.createElement('div');
+  rec.className = 'cv-rec';
+  rec.innerHTML = '<div class="cv-rec-caja" role="dialog" aria-label="Recortar imagen">' +
+    '<h3>Recortar imagen</h3><div class="cv-rec-zona"><img alt="Imagen a recortar"></div>' +
+    '<div class="cv-rec-acc"><button type="button" class="cv-btn-mini" data-r="cancelar">Cancelar</button>' +
+    '<button type="button" class="cv-btn-recorte" data-r="usar">Usar recorte</button></div></div>';
+  document.body.appendChild(rec);
+  var img = rec.querySelector('img');
+  var cropper = null;
+  var urlTemp = null;
+
+  function cerrar() {
+    rec.classList.remove('abierta');
+    if (cropper) { cropper.destroy(); cropper = null; }
+    if (urlTemp) { URL.revokeObjectURL(urlTemp); urlTemp = null; }
+    img.removeAttribute('src');
+  }
+  function abrir() {
+    var f = input.files && input.files[0];
+    if (!f) { return; }
+    if (typeof Cropper === 'undefined') {
+      nombre.textContent = 'No se pudo cargar el recortador. Revisa tu conexion e intenta de nuevo.';
+      return;
+    }
+    urlTemp = URL.createObjectURL(f);
+    rec.classList.add('abierta');
+    img.onload = function () {
+      if (cropper) { cropper.destroy(); }
+      cropper = new Cropper(img, { viewMode: 1, autoCropArea: 0.9, background: false, responsive: true });
+    };
+    img.src = urlTemp;
+  }
+  function usar() {
+    if (!cropper) { return; }
+    var lienzo = cropper.getCroppedCanvas({ maxWidth: 1600, maxHeight: 1600 });
+    if (!lienzo) { return; }
+    lienzo.toBlob(function (blob) {
+      if (!blob) { nombre.textContent = 'No se pudo recortar la imagen. Intenta de nuevo.'; return; }
+      try {
+        var dt = new DataTransfer();
+        dt.items.add(new File([blob], 'recorte_' + Date.now() + '.jpg', { type: 'image/jpeg' }));
+        input.files = dt.files;
+        input.dispatchEvent(new Event('change'));
+      } catch (e) {
+        nombre.textContent = 'Tu navegador no permite adjuntar el recorte.';
+      }
+      cerrar();
+    }, 'image/jpeg', 0.9);
+  }
+
+  btn.addEventListener('click', abrir);
+  rec.addEventListener('click', function (e) {
+    var r = e.target.getAttribute && e.target.getAttribute('data-r');
+    if (r === 'cancelar') { cerrar(); }
+    else if (r === 'usar') { usar(); }
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && rec.classList.contains('abierta')) { cerrar(); } });
 })();
 </script>
 {% endblock %}
