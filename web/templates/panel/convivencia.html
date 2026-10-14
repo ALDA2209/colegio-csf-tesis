@@ -101,6 +101,14 @@
     .cv-card { padding:16px; }
     .cv-veredicto-txt { font-size:16px; }
   }
+  .cv-vivo { margin-top:14px; border:1px solid var(--f-border,#E4E7EC); border-radius:12px; padding:12px; background:var(--f-bg,#F6F7F9); }
+  .cv-vivo[hidden] { display:none; }
+  .cv-vivo-cab { display:flex; align-items:center; gap:8px; font-size:13px; color:var(--f-text,#101828); margin-bottom:8px; flex-wrap:wrap; }
+  .cv-vivo-punto { width:10px; height:10px; border-radius:50%; background:#D92D20; animation:cvPulso 1.2s infinite; }
+  @keyframes cvPulso { 50% { opacity:.25; } }
+  .cv-vivo video { width:100%; max-height:300px; border-radius:10px; background:#000; display:block; }
+  .cv-vivo-msg { font-size:13px; color:var(--f-mute,#667085); margin:8px 0 0; min-height:18px; }
+  .cv-vivo.parado .cv-vivo-cab, .cv-vivo.parado video, .cv-vivo.parado .cv-cam-acc { display:none; }
 </style>
 {% endblock %}
 {% block content %}
@@ -135,9 +143,19 @@
       <div class="cv-nombre" id="cvNombre"></div>
       <div class="cv-acciones">
         <button type="button" class="cv-btn-foto" id="cvFoto">Tomar foto</button>
+        <button type="button" class="cv-btn-foto" id="cvVivoBtn">Camara en vivo</button>
         <button type="submit" class="btn btn-panel-gold" id="cvEnviar">Analizar</button>
       </div>
     </form>
+    <div class="cv-vivo" id="cvVivo" hidden>
+      <div class="cv-vivo-cab"><span class="cv-vivo-punto"></span><strong>EN VIVO</strong><span id="cvVivoInfo"></span></div>
+      <video id="cvVivoVideo" autoplay playsinline muted></video>
+      <p class="cv-vivo-msg" id="cvVivoMsg"></p>
+      <div class="cv-cam-acc">
+        <button type="button" class="cv-btn-mini" id="cvVivoCambiar">Cambiar camara</button>
+        <button type="button" class="cv-btn-mini peligro" id="cvVivoParar">Detener</button>
+      </div>
+    </div>
   </div>
 
   <div class="cv-card">
@@ -443,6 +461,119 @@
     else if (r === 'usar') { usar(); }
   });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && rec.classList.contains('abierta')) { cerrar(); } });
+})();
+</script>
+<script>
+(function () {
+  // Camara en vivo: cada INTERVALO se toma un fotograma y se analiza con el mismo
+  // flujo de "Analizar". El historial solo guarda los fotogramas con novedad.
+  var btn = document.getElementById('cvVivoBtn');
+  var panel = document.getElementById('cvVivo');
+  var form = document.getElementById('cvForm');
+  if (!btn || !panel || !form) { return; }
+  var video = document.getElementById('cvVivoVideo');
+  var msg = document.getElementById('cvVivoMsg');
+  var info = document.getElementById('cvVivoInfo');
+  var INTERVALO = 15000, MAX_MS = 10 * 60 * 1000, MAX_FALLOS = 3;
+  var flujo = null, activo = false, temporizador = null, inicio = 0, analizados = 0, fallos = 0;
+  var modo = (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) ? 'environment' : 'user';
+
+  function soltarCamara() {
+    if (flujo) { flujo.getTracks().forEach(function (t) { t.stop(); }); flujo = null; }
+    video.srcObject = null;
+  }
+  function detener(texto) {
+    activo = false;
+    clearTimeout(temporizador);
+    soltarCamara();
+    panel.classList.add('parado');
+    panel.hidden = !texto;
+    msg.textContent = texto || '';
+    btn.disabled = false; btn.textContent = 'Camara en vivo';
+  }
+  function abrirCamara() {
+    soltarCamara();
+    return navigator.mediaDevices.getUserMedia({ video: { facingMode: modo }, audio: false })
+      .then(function (s) { flujo = s; video.srcObject = s; });
+  }
+  function actualizarInfo() {
+    info.textContent = ' · ' + analizados + ' analizado' + (analizados === 1 ? '' : 's') + ' · cada ' + (INTERVALO / 1000) + ' s';
+  }
+  function siguiente() { if (activo) { temporizador = setTimeout(ciclo, INTERVALO); } }
+
+  function ciclo() {
+    if (!activo) { return; }
+    if (Date.now() - inicio > MAX_MS) {
+      detener('Se detuvo solo a los 10 minutos para cuidar la cuota de Gemini. Pulsa Camara en vivo para seguir.');
+      return;
+    }
+    if (document.hidden || !flujo || !video.videoWidth) { temporizador = setTimeout(ciclo, 1500); return; }
+    var escala = Math.min(1, 1280 / Math.max(video.videoWidth, video.videoHeight));
+    var c = document.createElement('canvas');
+    c.width = Math.round(video.videoWidth * escala);
+    c.height = Math.round(video.videoHeight * escala);
+    c.getContext('2d').drawImage(video, 0, 0, c.width, c.height);
+    c.toBlob(function (blob) {
+      if (!activo) { return; }
+      if (!blob) { fallos++; msg.textContent = 'No se pudo tomar el fotograma.'; siguiente(); return; }
+      msg.textContent = 'Analizando fotograma…';
+      var token = form.querySelector('input[name=csrfmiddlewaretoken]');
+      var fd = new FormData();
+      fd.append('csrfmiddlewaretoken', token ? token.value : '');
+      fd.append('accion', 'analizar');
+      fd.append('en_vivo', '1');
+      fd.append('archivo', blob, 'camara_en_vivo_' + Date.now() + '.jpg');
+      fetch(window.location.pathname, { method: 'POST', body: fd, credentials: 'same-origin' })
+        .then(function (r) { if (!r.ok) { throw new Error('http'); } return r.text(); })
+        .then(function (texto) {
+          if (!activo) { return; }
+          var doc = new DOMParser().parseFromString(texto, 'text/html');
+          var nuevas = doc.querySelectorAll('.cv-grid > .cv-card');
+          if (nuevas.length < 2) { detener('Tu sesion vencio. Recarga la pagina e inicia sesion otra vez.'); return; }
+          var err = doc.querySelector('.cv-error');
+          if (err) {
+            fallos++;
+            msg.textContent = 'Aviso: ' + err.textContent.trim();
+            return;
+          }
+          fallos = 0; analizados++;
+          document.querySelectorAll('.cv-grid > .cv-card')[1].innerHTML = nuevas[1].innerHTML;
+          actualizarInfo();
+          msg.textContent = 'Ultimo analisis: ' + new Date().toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+          var hayNovedad = nuevas[1].querySelector('.cv-veredicto') && nuevas[1].textContent.indexOf('Sin agresion detectada') === -1;
+          var act = document.getElementById('cvActualizar');
+          if (hayNovedad && act) { act.click(); }
+        })
+        .catch(function () { fallos++; msg.textContent = 'No se pudo analizar este fotograma.'; })
+        .then(function () {
+          if (!activo) { return; }
+          if (fallos >= MAX_FALLOS) { detener('Se detuvo despues de 3 fallos seguidos. Revisa tu conexion o intenta en un minuto.'); return; }
+          siguiente();
+        });
+    }, 'image/jpeg', 0.8);
+  }
+
+  btn.addEventListener('click', function () {
+    if (activo) { return; }
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      panel.hidden = false; panel.classList.add('parado');
+      msg.textContent = 'Tu navegador no permite usar la camara (hace falta una conexion segura https).';
+      return;
+    }
+    panel.hidden = false; panel.classList.remove('parado');
+    msg.textContent = 'Abriendo camara…'; analizados = 0; fallos = 0; actualizarInfo();
+    btn.disabled = true; btn.textContent = 'En vivo…';
+    inicio = Date.now(); activo = true;
+    abrirCamara()
+      .then(function () { msg.textContent = 'Camara lista. El primer analisis empieza en unos segundos.'; temporizador = setTimeout(ciclo, 2500); })
+      .catch(function () { detener('No se pudo abrir la camara. Revisa el permiso del navegador.'); });
+  });
+  document.getElementById('cvVivoParar').addEventListener('click', function () { detener('Camara en vivo detenida.'); });
+  document.getElementById('cvVivoCambiar').addEventListener('click', function () {
+    modo = (modo === 'environment') ? 'user' : 'environment';
+    abrirCamara().catch(function () { msg.textContent = 'No se pudo cambiar de camara.'; });
+  });
+  window.addEventListener('pagehide', function () { activo = false; soltarCamara(); });
 })();
 </script>
 {% endblock %}
