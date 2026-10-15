@@ -19,6 +19,7 @@ from .alumnos import (
     rechazar_justificacion,
 )
 from .auth import requiere_login, usuario_actual, usuario_id_actual, usuario_rol
+from .demo import nombres_alumnos_del_salon, salon_demo
 
 
 @requiere_login
@@ -66,10 +67,17 @@ def panel_justificaciones(request):
         return redirect("panel_justificaciones")
 
     alumnos = alumnos_aprobados()
-    for a in alumnos:
-        a["id"] = str(a["_id"])
     pendientes = listar_solicitudes_pendientes()
     justificaciones = listar_faltas_justificadas()
+    salon = salon_demo(request)
+    if salon:
+        # Modo demostracion: el docente simulado solo ve los de su salon.
+        propios = nombres_alumnos_del_salon(salon)
+        alumnos = [a for a in alumnos if a.get("salon") == salon]
+        pendientes = [p for p in pendientes if p.get("alumno_nombre") in propios]
+        justificaciones = [j for j in justificaciones if j.get("alumno_nombre") in propios]
+    for a in alumnos:
+        a["id"] = str(a["_id"])
 
     return render(request, "panel/justificaciones.html", {
         "usuario_nombre": usuario_actual(request),

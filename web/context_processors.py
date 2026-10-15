@@ -14,12 +14,34 @@ def panel_rol(request):
     except Exception:
         es_director = False
     hijos_menu, hijos_menu_mas = _hijos_menu(request, rol)
+    demo_ctx = _demo(request)
     return {
+        **demo_ctx,
         "usuario_rol": rol,
         "es_director": es_director,
         "hijos_menu": hijos_menu,
         "hijos_menu_mas": hijos_menu_mas,
     }
+
+
+def _demo(request):
+    """Datos del modo demostracion (selector 'Ver como'). Solo la cuenta Admin lo ve."""
+    try:
+        from .demo import DOCENTES_DEMO, opciones_selector
+
+        admin = bool(request.session.get("usuario_es_admin")) and "usuario_id" in request.session
+        if not admin:
+            return {"demo_admin": False, "demo_docente": False}
+        vista = request.session.get("demo_vista", "directora")
+        return {
+            "demo_admin": True,
+            "demo_vista": vista,
+            "demo_opciones": opciones_selector(),
+            "demo_docente": vista in DOCENTES_DEMO,
+            "demo_salon": request.session.get("demo_salon", ""),
+        }
+    except Exception:
+        return {"demo_admin": False, "demo_docente": False}
 
 
 def _hijos_menu(request, rol, maximo=4):

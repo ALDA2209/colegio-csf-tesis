@@ -233,7 +233,7 @@
             <span class="al-av {% cycle 'av-a' 'av-b' 'av-c' 'av-d' %}">{{ a.nombre|slice:":1" }}{{ a.apellidos|slice:":1" }}</span>
             <span class="al-name">{{ a.nombre }} {{ a.apellidos }}</span>
           </div>
-          <div>{% if a.edad is not None and a.edad != "" %}<span class="al-age">{{ a.edad }} año{{ a.edad|pluralize }}</span>{% else %}—{% endif %}</div>
+          <div>{% if a.edad is not None and a.edad != "" %}<span class="al-age">{{ a.edad }} año{{ a.edad|pluralize }}</span>{% else %}—{% endif %}{% if a.salon %} <span class="al-age">{{ a.salon }}</span>{% endif %}</div>
           <div class="al-regs">
             {% if a.eventos_hoy %}
               <div class="al-chips">{% for e in a.eventos_hoy %}<span class="al-chip {{ e.tipo }}">{{ e.tipo_label }} · {{ e.hora }}</span>{% endfor %}</div>

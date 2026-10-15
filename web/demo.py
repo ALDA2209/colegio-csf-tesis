@@ -1,0 +1,131 @@
+"""Modo demostracion ("Ver como") del panel web.
+
+Solo para la cuenta Admin (campo es_admin en Mongo). Permite mirar el panel
+como Directora, como uno de tres docentes simulados (cada uno con su salon)
+o como la familia de ejemplo, sin cerrar sesion ni recordar otras claves.
+
+Es una SIMULACION DE VISTA: por dentro sigue siendo la misma cuenta. No
+reemplaza a un control de permisos real por docente.
+"""
+import re
+
+from bson import ObjectId
+from django.contrib import messages
+from django.shortcuts import redirect
+from django.views.decorators.http import require_http_methods
+
+from .auth import SESSION_KEY, requiere_login
+from .mongo import get_collection
+
+# clave -> (nombre mostrado, salon, etiqueta del selector)
+DOCENTES_DEMO = {
+    "mariano": ("Prof. Mariano", "4 años", "Rol: Docente · Mariano (4 años)"),
+    "rosa": ("Profa. Rosa", "5 años", "Rol: Docente · Rosa (5 años)"),
+    "carmen": ("Profa. Carmen", "Cuna", "Rol: Docente · Carmen (Cuna)"),
+}
+
+SALONES = ["Cuna", "4 años", "5 años"]
+
+
+def opciones_selector():
+    opciones = [("directora", "Rol: Directora")]
+    opciones += [(k, v[2]) for k, v in DOCENTES_DEMO.items()]
+    opciones.append(("familia", "Rol: Familia"))
+    return opciones
+
+
+def salon_por_edad(edad):
+    """Salon de una edad: 3 años o menos -> Cuna, 4 -> 4 años, 5 o mas -> 5 años."""
+    try:
+        edad = int(edad)
+    except (TypeError, ValueError):
+        return None
+    if edad <= 3:
+        return "Cuna"
+    if edad == 4:
+        return "4 años"
+    return "5 años"
+
+
+def es_admin(request):
+    return bool(request.session.get("usuario_es_admin")) and SESSION_KEY in request.session
+
+
+def salon_demo(request):
+    """Salon del docente simulado activo, o None si no hay docente simulado."""
+    return request.session.get("demo_salon") or None
+
+
+def nombres_alumnos_del_salon(salon):
+    """Conjunto de 'nombre apellidos' de los alumnos aprobados de ese salon."""
+    filas = get_collection("alumnos").find({"estado": "aprobado", "salon": salon})
+    return {f"{a.get('nombre', '')} {a.get('apellidos', '')}".strip() for a in filas}
+
+
+def _familia_demo():
+    """Cuenta de familia de ejemplo (Aldahir Silva, padre de Alda Silva)."""
+    usuarios = get_collection("usuarios")
+    padre = usuarios.find_one({"rol": "familia", "nombre": re.compile(r"^\s*aldahir\s+silva\s*$", re.I)})
+    if padre:
+        return padre
+    alumno = get_collection("alumnos").find_one(
+        {"nombre": re.compile(r"^\s*alda\s*$", re.I), "apellidos": re.compile(r"silva", re.I)}
+    )
+    if alumno and alumno.get("padre_id"):
+        return usuarios.find_one({"_id": alumno["padre_id"], "rol": "familia"})
+    return None
+
+
+def _guardar_real(request):
+    if "demo_real" not in request.session:
+        request.session["demo_real"] = {
+            "id": request.session.get(SESSION_KEY),
+            "nombre": request.session.get("usuario_nombre"),
+            "rol": request.session.get("usuario_rol", "personal"),
+            "es_director": bool(request.session.get("usuario_es_director")),
+        }
+
+
+def _restaurar_real(request):
+    real = request.session.get("demo_real")
+    if real:
+        request.session[SESSION_KEY] = real["id"]
+        request.session["usuario_nombre"] = real["nombre"]
+        request.session["usuario_rol"] = real["rol"]
+        request.session["usuario_es_director"] = real["es_director"]
+
+
+@requiere_login
+@require_http_methods(["POST"])
+def panel_ver_como(request):
+    if not es_admin(request):
+        messages.error(request, "Esta opcion es solo para el administrador.")
+        return redirect("panel_inicio")
+
+    vista = request.POST.get("vista", "directora")
+    _guardar_real(request)
+
+    if vista == "familia":
+        familia = _familia_demo()
+        if not familia:
+            messages.error(request, "No se encontro la familia de ejemplo (Aldahir Silva).")
+            return redirect("panel_inicio")
+        request.session[SESSION_KEY] = str(familia["_id"])
+        request.session["usuario_nombre"] = familia.get("nombre", "Familia")
+        request.session["usuario_rol"] = "familia"
+        request.session["usuario_es_director"] = False
+        request.session["demo_salon"] = ""
+    elif vista in DOCENTES_DEMO:
+        nombre, salon, _etiqueta = DOCENTES_DEMO[vista]
+        _restaurar_real(request)
+        request.session["usuario_nombre"] = nombre
+        request.session["usuario_rol"] = "personal"
+        request.session["usuario_es_director"] = False
+        request.session["demo_salon"] = salon
+    else:
+        vista = "directora"
+        _restaurar_real(request)
+        request.session["demo_salon"] = ""
+
+    request.session["demo_vista"] = vista
+    return redirect("panel_inicio")

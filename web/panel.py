@@ -20,6 +20,7 @@ from .auth import (
     usuario_rol,
 )
 from .correo import enviar_correo
+from .demo import nombres_alumnos_del_salon, salon_demo
 from .ml_asistencia import riesgo_inasistencia_alumnos
 from .movil import resumen_dashboard
 from .notificaciones import enviar_push_a_usuario
@@ -108,6 +109,10 @@ def panel_riesgo_inasistencia(request):
         return redirect("panel_inicio")
 
     riesgo_alumnos = riesgo_inasistencia_alumnos(limite=None)
+    salon = salon_demo(request)
+    if salon:
+        propios = nombres_alumnos_del_salon(salon)
+        riesgo_alumnos = [r for r in riesgo_alumnos if r.get("alumno") in propios]
     total_alto = sum(1 for r in riesgo_alumnos if r["riesgo"] == "Alto")
     total_medio = sum(1 for r in riesgo_alumnos if r["riesgo"] == "Medio")
 
@@ -153,6 +158,9 @@ def panel_inicio(request):
 @requiere_login
 def panel_matriculas(request):
     if usuario_rol(request) != "personal":
+        return redirect("panel_inicio")
+    if salon_demo(request):
+        messages.error(request, "Esta seccion no esta disponible para el docente.")
         return redirect("panel_inicio")
 
     pendientes_registro = listar_registros_pendientes()
@@ -229,6 +237,8 @@ def _hijos_pendientes_texto(usuario):
 
 @requiere_login
 def panel_aprobar_registro(request, usuario_id):
+    if salon_demo(request):
+        return redirect("panel_inicio")
     if request.method == "POST":
         usuario = aprobar_registro(usuario_id)
         if usuario:
@@ -261,6 +271,8 @@ MOTIVO_RECHAZO_TEXTOS = dict(MOTIVO_RECHAZO_CHOICES)
 
 @requiere_login
 def panel_rechazar_registro(request, usuario_id):
+    if salon_demo(request):
+        return redirect("panel_inicio")
     if request.method == "POST":
         motivo_clave = request.POST.get("motivo_clave", "").strip()
         motivo_texto = MOTIVO_RECHAZO_TEXTOS.get(motivo_clave, MOTIVO_RECHAZO_TEXTOS["otro"])

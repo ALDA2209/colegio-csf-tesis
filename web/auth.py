@@ -152,6 +152,10 @@ def iniciar_sesion(request, usuario):
     request.session["usuario_nombre"] = usuario.get("nombre", usuario["username"])
     request.session["usuario_rol"] = usuario.get("rol", "personal")
     request.session["usuario_es_director"] = bool(usuario.get("es_director"))
+    request.session["usuario_es_admin"] = bool(usuario.get("es_admin"))
+    # Modo demostracion: al iniciar sesion siempre se parte de la vista real.
+    for clave in ("demo_vista", "demo_salon", "demo_real"):
+        request.session.pop(clave, None)
 
 
 def cerrar_sesion(request):
