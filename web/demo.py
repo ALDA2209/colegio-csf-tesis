@@ -129,3 +129,61 @@ def panel_ver_como(request):
 
     request.session["demo_vista"] = vista
     return redirect("panel_inicio")
+
+
+def resumen_dashboard_salon(salon):
+    """Igual que movil.resumen_dashboard(), pero con alumnos, asistencias,
+    actividad de alumnos y riesgo solo del salon indicado. El timbre sigue
+    siendo general porque suena para toda la institucion."""
+    from datetime import datetime, timedelta
+
+    from . import alumnos as al
+    from . import timbre as tb
+    from .ml_asistencia import riesgo_inasistencia_alumnos
+
+    ids = [a["_id"] for a in get_collection("alumnos").find({"estado": "aprobado", "salon": salon})]
+    eventos = al._coleccion_eventos()
+
+    inicio, fin = al._rango_dia_utc(0)
+    asistencias_hoy = len(eventos.distinct(
+        "alumno_id",
+        {"tipo": "entrada", "alumno_id": {"$in": ids}, "timestamp": {"$gte": inicio, "$lt": fin}},
+    ))
+
+    serie_asistencias = []
+    for dias_atras in range(6, -1, -1):
+        i, f = al._rango_dia_utc(dias_atras)
+        fecha = (datetime.now(al._ZONA_PERU) - timedelta(days=dias_atras)).strftime("%Y-%m-%d")
+        total = eventos.count_documents(
+            {"tipo": "entrada", "alumno_id": {"$in": ids}, "timestamp": {"$gte": i, "$lt": f}}
+        )
+        serie_asistencias.append({"fecha": fecha, "total": total})
+
+    propios = {str(i) for i in ids}
+    recientes = [
+        r for r in al.eventos_recientes_alumnos(200)
+        if r.get("_alumno_id") in propios
+    ][:20]
+    registros = recientes + tb.eventos_timbre_recientes(20)
+    registros.sort(key=lambda r: r["_timestamp_orden"], reverse=True)
+    registros = registros[:20]
+    for r in registros:
+        r.pop("_timestamp_orden", None)
+        r.pop("_alumno_id", None)
+
+    nombres = nombres_alumnos_del_salon(salon)
+    riesgo = [r for r in riesgo_inasistencia_alumnos(limite=None) if r.get("alumno") in nombres]
+
+    return {
+        "total_alumnos": len(ids),
+        "asistencias_hoy": asistencias_hoy,
+        "eventos_timbre_hoy": tb.eventos_timbre_hoy_total(),
+        "serie_asistencias": serie_asistencias,
+        "serie_timbre": tb.serie_timbre_ultimos_7_dias(),
+        "registros": registros,
+        "riesgo_alumnos": riesgo[:10],
+        "riesgo_resumen": {
+            "alto": sum(1 for r in riesgo if r["riesgo"] == "Alto"),
+            "medio": sum(1 for r in riesgo if r["riesgo"] == "Medio"),
+        },
+    }

@@ -20,7 +20,7 @@ from .auth import (
     usuario_rol,
 )
 from .correo import enviar_correo
-from .demo import nombres_alumnos_del_salon, salon_demo
+from .demo import nombres_alumnos_del_salon, resumen_dashboard_salon, salon_demo
 from .ml_asistencia import riesgo_inasistencia_alumnos
 from .movil import resumen_dashboard
 from .notificaciones import enviar_push_a_usuario
@@ -100,6 +100,9 @@ def panel_dashboard(request):
 
 @requiere_login
 def panel_dashboard_datos(request):
+    salon = salon_demo(request)
+    if salon:
+        return JsonResponse(resumen_dashboard_salon(salon))
     return JsonResponse(resumen_dashboard())
 
 

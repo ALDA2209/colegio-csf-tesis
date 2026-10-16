@@ -857,6 +857,7 @@ def resumen_dashboard():
     registros = registros[:20]
     for r in registros:
         r.pop("_timestamp_orden", None)
+        r.pop("_alumno_id", None)
     riesgo_completo = riesgo_inasistencia_alumnos(limite=None)
     return {
         "total_alumnos": total_alumnos,

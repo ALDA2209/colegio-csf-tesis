@@ -422,5 +422,6 @@ def eventos_recientes_alumnos(limite=20):
             "hora": ts_local.strftime("%H:%M"),
             "fecha": ts_local.strftime("%d/%m"),
             "_timestamp_orden": ts_utc,
+            "_alumno_id": str(d["alumno_id"]),
         })
     return resultado
