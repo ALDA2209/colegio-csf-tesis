@@ -51,6 +51,7 @@ funcionalidad grande.
 | `solicitudes.py` | Solicitudes de contacto del formulario publico (coleccion `solicitudes`) -- lo que en el panel se llama "Asuntos". |
 | `correo.py` | Envio de correos via Brevo API. Ver seccion "Correo". |
 | `notificaciones.py` | Push notifications (Firebase) a usuarios de la app movil. |
+| `demo.py` | Modo demostracion "Ver como" del panel web (solo cuenta Admin). Ver seccion "Modo demostracion". |
 | `ml_asistencia.py` | Modelo de Machine Learning (RandomForestClassifier de scikit-learn, entrenado al vuelo en cada request) que predice riesgo de inasistencia por alumno. |
 | `movil.py` | **API completa para la app Android.** Todos los endpoints `/api/movil/...`. Ver seccion dedicada abajo. |
 | `urls.py` | Todas las rutas del proyecto. |
@@ -383,6 +384,34 @@ Mismos decoradores de acceso que el resto (`requiere_token_movil`,
   dias de historial antes de predecir (ver seccion del modelo de ML).
 - La app movil sigue redisenandose para igualar este panel (ver el README
   del repo `ColegioCSF_APP`).
+
+## Modo demostracion "Ver como" (solo panel web)
+
+Pensado para la sustentacion: con **una sola cuenta** (la de Admin) se puede
+mirar el panel como lo veria cada rol, sin cerrar sesion ni recordar otras
+claves. Es una **simulacion de vista**: por dentro sigue siendo la misma
+cuenta y no reemplaza a un control de permisos real por docente. La app
+movil no cambia.
+
+- **Quien lo ve:** solo usuarios con `es_admin: true` en Mongo. Se activa con
+  `python3 manage.py marcar_admin <usuario>` (marca tambien `es_director`);
+  `--quitar` lo desactiva. Una cuenta normal no ve el selector ni puede usar
+  la ruta `/panel/ver-como/`.
+- **Vistas disponibles** (cuadro amarillo "MODO DEMOSTRACION" en el menu):
+  Directora, Docente Mariano (4 anos), Docente Rosa (5 anos), Docente Carmen
+  (Cuna) y Familia (Aldahir Silva, padre de Alda Silva). Los docentes son
+  nombres inventados definidos en `web/demo.py` (`DOCENTES_DEMO`).
+- **Salones:** cada alumno aprobado tiene un campo `salon` ("Cuna", "4 anos"
+  o "5 anos"). `python3 manage.py cargar_demo` lo asigna segun la edad (3 o
+  menos = Cuna, 4, 5 o mas) solo a los que no lo tienen; es idempotente y
+  `--simular` muestra el reparto sin guardar.
+- **Que ve un docente simulado:** solo los alumnos de su salon en Alumnos,
+  Justificaciones, Riesgo de inasistencia y Dashboard (alumnos, asistencias,
+  actividad y riesgo; el timbre sigue siendo general). No ve Matriculas,
+  Registro ML ni Convivencia (esas siguen reservadas a directora/admin) y las
+  acciones de aprobar o rechazar matriculas quedan bloqueadas.
+- **Familia:** muestra el panel de la familia de ejemplo, con su hijo.
+- Al cerrar sesion se limpia el modo demostracion.
 
 ## Timbre digital
 
