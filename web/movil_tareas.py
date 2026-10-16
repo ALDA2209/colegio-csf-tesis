@@ -296,13 +296,18 @@ def api_movil_convivencia_analizar(request):
     resultado["tipo_archivo"] = tipo
     resultado["modelo"] = respuesta["modelo"]
     guardado = True
-    try:
-        resultado["id"] = convivencia.guardar_analisis(
-            str(request.usuario_movil["_id"]), archivo.name, tipo, respuesta["modelo"], resultado,
-        )
-    except Exception as exc:
-        print(f"[convivencia-debug] movil guardar fallo: {type(exc).__name__}: {exc}")
-        guardado = False
+    # Camara en vivo: se manda un fotograma cada pocos segundos. Para no llenar el
+    # historial, solo se guarda si la IA ve algo (alerta o posible agresion).
+    en_vivo = request.POST.get("en_vivo") == "1"
+    hay_novedad = bool(resultado.get("alerta") or resultado.get("posible_agresion"))
+    if not en_vivo or hay_novedad:
+        try:
+            resultado["id"] = convivencia.guardar_analisis(
+                str(request.usuario_movil["_id"]), archivo.name, tipo, respuesta["modelo"], resultado,
+            )
+        except Exception as exc:
+            print(f"[convivencia-debug] movil guardar fallo: {type(exc).__name__}: {exc}")
+            guardado = False
     resultado.pop("_id", None)
     return JsonResponse({"ok": True, "guardado": guardado, "resultado": resultado})
 
