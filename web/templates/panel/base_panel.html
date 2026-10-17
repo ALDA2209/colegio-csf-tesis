@@ -272,9 +272,13 @@
     .panel-sublink .panel-link-icon svg { width: 13px; height: 13px; }
     .panel-nav-links .panel-subsublink { margin-left: 22px; padding: 6px 10px; font-size: 12.5px; font-weight: 500; position: relative; }
     .panel-nav-links .panel-subsublink::before { content: ""; position: absolute; left: -10px; top: 50%; width: 8px; border-top: 2px solid rgba(255,255,255,.14); }
-    /* ---- Menu: compacto, sin barra visible (todo cabe) ---- */
-    .panel-nav-links { gap: clamp(4px, calc(4px + (100vh - 700px) * 0.03), 14px); scrollbar-width: none; -ms-overflow-style: none; }
-    .panel-nav-links::-webkit-scrollbar { display: none; width: 0; height: 0; }
+    /* ---- Menu: compacto; si no cabe todo, se desliza con una barra fina del mismo azul del menu ---- */
+    .panel-nav-links { gap: clamp(4px, calc(4px + (100vh - 700px) * 0.03), 14px); scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.18) transparent; padding-right: 4px; }
+    .panel-nav-links:focus { outline: none; }
+    .panel-nav-links::-webkit-scrollbar { width: 5px; height: auto; }
+    .panel-nav-links::-webkit-scrollbar-track { background: transparent; }
+    .panel-nav-links::-webkit-scrollbar-thumb { background: rgba(255,255,255,.18); border-radius: 6px; }
+    .panel-nav-links::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,.32); }
     @media (max-height: 940px) {
       .panel-today-card { display: none; }
     }
@@ -493,7 +497,7 @@
         </select>
       </form>
       {% endif %}
-      <nav class="panel-nav-links{% if usuario_rol == 'familia' %} panel-nav-familia{% endif %}">
+      <nav class="panel-nav-links{% if usuario_rol == 'familia' %} panel-nav-familia{% endif %}" tabindex="0">
         <a href="{% url 'panel_inicio' %}" class="panel-link {% if request.resolver_match.url_name == 'panel_inicio' %}active{% endif %}"><span class="panel-link-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg></span>Inicio</a>
         {% if usuario_rol == 'familia' %}
           <a href="{% url 'panel_mis_hijos' %}" class="panel-link {% if request.resolver_match.url_name == 'panel_mis_hijos' %}active{% endif %}"><span class="panel-link-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle></svg></span>Información familiar</a>
