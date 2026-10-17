@@ -3,7 +3,7 @@ from . import views
 from . import panel
 from . import panel_alumnos
 from . import panel_ml
-from . import panel_convivencia
+from . import panel_convivencia, panel_historiales
 from . import panel_justificaciones
 from . import panel_trabajos
 from . import demo
@@ -36,6 +36,8 @@ urlpatterns = [
     path('panel/chatbot/', panel.panel_chatbot, name='panel_chatbot'),
     path('panel/registro-ml/', panel_ml.panel_registro_ml, name='panel_registro_ml'),
     path('panel/convivencia/', panel_convivencia.panel_convivencia, name='panel_convivencia'),
+    path('panel/historial-ra/', panel_historiales.panel_historial_ra, name='panel_historial_ra'),
+    path('panel/historial-ce/', panel_historiales.panel_historial_ce, name='panel_historial_ce'),
     path('panel/matriculas/', panel.panel_matriculas, name='panel_matriculas'),
     path('panel/ver-como/', demo.panel_ver_como, name='panel_ver_como'),
     path('panel/asuntos/', panel.panel_asuntos, name='panel_asuntos'),

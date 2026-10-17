@@ -1,0 +1,46 @@
+{% extends "panel/base_panel.html" %}
+{% block title %}Historial de C.E.{% endblock %}
+{% block extra_css %}
+<style>
+  .hce-tabs { display:flex; gap:8px; flex-wrap:wrap; margin:8px 0 16px; }
+  .hce-tab { padding:6px 14px; border:1px solid rgba(13,27,62,.2); border-radius:8px; background:#fff; color:var(--azul);
+    font-size:13.5px; font-weight:600; text-decoration:none; }
+  .hce-tab.activo { background:rgba(58,99,232,.14); border-color:#3A63E8; }
+  .hce-reg { padding:12px 4px; border-bottom:1px solid rgba(13,27,62,.08); }
+  .hce-reg:last-child { border-bottom:none; }
+  .hce-cab { display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-bottom:4px; }
+  .hce-chip { padding:3px 11px; border-radius:999px; font-size:12px; font-weight:700; color:#fff; }
+  .hce-n-alta { background:#C62828; } .hce-n-media { background:#EF6C00; } .hce-n-baja { background:#64748B; } .hce-n-ninguna { background:#2E7D32; }
+  .hce-tag { padding:3px 10px; border-radius:999px; font-size:12px; font-weight:600; background:rgba(13,27,62,.08); color:var(--azul); }
+  .hce-tag.guarda { background:#DDF3E4; color:#166534; }
+  .hce-meta { font-size:12.5px; opacity:.75; }
+  [data-theme="dark"] .hce-tab { background:#0d1b3e; color:#eef1fa; border-color:rgba(255,255,255,.25); }
+  [data-theme="dark"] .hce-tab.activo { background:rgba(58,99,232,.35); }
+  [data-theme="dark"] .hce-tag { background:rgba(255,255,255,.12); color:#eef1fa; }
+</style>
+{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-1">
+  <h4 class="mb-0" style="color: var(--azul); font-weight:800;">Historial de C.E.</h4>
+  <a href="{% url 'panel_convivencia' %}" class="btn btn-sm btn-outline-secondary">Ir a Convivencia escolar</a>
+</div>
+<p class="text-muted small">Todo lo que analizo la camara en vivo, con y sin alerta. Lo que no tuvo novedad se borra solo a los {{ dias }} dias; las alertas se quedan hasta que las borres.</p>
+<div class="hce-tabs">
+  <a href="?filtro=todos" class="hce-tab {% if filtro == 'todos' %}activo{% endif %}">Todos ({{ total }})</a>
+  <a href="?filtro=alertas" class="hce-tab {% if filtro == 'alertas' %}activo{% endif %}">Alertas ({{ n_alertas }})</a>
+  <a href="?filtro=sin_novedad" class="hce-tab {% if filtro == 'sin_novedad' %}activo{% endif %}">Sin novedad ({{ n_sin_novedad }})</a>
+</div>
+<div class="card card-metric p-3">
+  {% for r in registros %}
+  <div class="hce-reg">
+    <div class="hce-cab">
+      <span class="hce-chip hce-n-{{ r.nivel }}">{% if r.nivel == 'ninguna' %}Sin alerta{% else %}Alerta {{ r.nivel }}{% endif %}</span>
+      <strong>{{ r.confianza_pct }}%</strong>
+      {% if r.se_borra_solo %}<span class="hce-tag">Se borra solo</span>{% else %}<span class="hce-tag guarda">Se conserva</span>{% endif %}
+    </div>
+    <div class="hce-meta">{{ r.fecha }}{% if r.modelo %} &middot; Analizado con: {{ r.modelo }}{% endif %}</div>
+    {% if r.descripcion %}<div class="mt-1">{{ r.descripcion }}</div>{% endif %}
+  </div>
+  {% empty %}<p class="text-muted mb-0">Todavia no hay registros de la camara en vivo en esta lista.</p>{% endfor %}
+</div>
+{% endblock %}

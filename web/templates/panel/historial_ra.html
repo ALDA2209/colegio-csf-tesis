@@ -1,0 +1,41 @@
+{% extends "panel/base_panel.html" %}
+{% block title %}Historial de R.A.{% endblock %}
+{% block extra_css %}
+<style>
+  .hra-fechas { display:flex; gap:8px; flex-wrap:wrap; margin:8px 0 16px; }
+  .hra-fecha { padding:6px 14px; border:1px solid rgba(13,27,62,.2); border-radius:8px; background:#fff; color:var(--azul);
+    font-size:13.5px; font-weight:600; text-decoration:none; }
+  .hra-fecha.activo { background:rgba(58,99,232,.14); border-color:#3A63E8; }
+  .hra-fila { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:10px 4px; border-bottom:1px solid rgba(13,27,62,.08); }
+  .hra-fila:last-child { border-bottom:none; }
+  .hra-nombre { font-weight:700; color:var(--azul); }
+  .hra-chip { padding:3px 12px; border-radius:999px; font-size:12.5px; font-weight:700; color:#fff; white-space:nowrap; }
+  .hra-asistio { background:#2E7D32; } .hra-no_asistio { background:#C62828; } .hra-tardanza { background:#F9A825; }
+  .hra-justifico { background:#1565C0; } .hra-sin_marcar { background:#64748B; }
+  [data-theme="dark"] .hra-fecha { background:#0d1b3e; color:#eef1fa; border-color:rgba(255,255,255,.25); }
+  [data-theme="dark"] .hra-fecha.activo { background:rgba(58,99,232,.35); }
+  [data-theme="dark"] .hra-nombre { color: var(--oro); }
+</style>
+{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-1">
+  <h4 class="mb-0" style="color: var(--azul); font-weight:800;">Historial de R.A.</h4>
+  <a href="{% url 'panel_registro_ml' %}" class="btn btn-sm btn-outline-secondary">Ir a Registro de asistencia</a>
+</div>
+<p class="text-muted small">Consulta como quedo el registro de asistencia de cada dia. Para marcar, usa Registro de asistencia.</p>
+{% if fechas %}
+  <div class="small text-muted">Elige un dia</div>
+  <div class="hra-fechas">
+    {% for f in fechas %}<a href="?fecha={{ f.fecha }}" class="hra-fecha {% if f.fecha == elegida %}activo{% endif %}">{{ f.fecha_txt|slice:":5" }}</a>{% endfor %}
+  </div>
+  <div class="card card-metric p-3">
+    <h5 style="font-weight:800;">{{ elegida_txt }}</h5>
+    {% if resumen %}<p class="text-muted small mb-2">Asistio {{ resumen.asistio }} &middot; No asistio {{ resumen.no_asistio }} &middot; Tardanza {{ resumen.tardanza }} &middot; Justifico {{ resumen.justifico }}</p>{% endif %}
+    {% for a in filas %}
+    <div class="hra-fila"><span class="hra-nombre">{{ a.nombre }}</span><span class="hra-chip hra-{{ a.estado }}">{{ a.etiqueta }}</span></div>
+    {% empty %}<p class="text-muted mb-0">No hay alumnos matriculados todavia.</p>{% endfor %}
+  </div>
+{% else %}
+  <div class="card card-metric p-3"><p class="text-muted mb-0">Todavia no hay dias con registro de asistencia.</p></div>
+{% endif %}
+{% endblock %}

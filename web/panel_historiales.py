@@ -1,0 +1,76 @@
+"""Historiales de consulta del panel (solo director), con los mismos nombres
+que en la app movil:
+
+- Historial de R.A.: como quedo el Registro de asistencia en cada dia.
+- Historial de C.E.: todo lo que analizo la camara en vivo de Convivencia
+  escolar, con y sin alerta (lo que no tuvo novedad se borra solo a los 7 dias).
+"""
+from datetime import datetime
+
+from django.shortcuts import render
+
+from . import convivencia
+from .alumnos import alumnos_aprobados
+from .auth import requiere_director, usuario_actual
+from .registro_ml import ESTADOS_LABELS, listar_registro_fecha, resumen_por_fechas
+
+
+def _fecha_txt(fecha_iso):
+    y, m, d = fecha_iso.split("-")
+    return f"{d}/{m}/{y}"
+
+
+@requiere_director
+def panel_historial_ra(request):
+    fechas = resumen_por_fechas()
+    elegida = request.GET.get("fecha", "")
+    validas = {f["fecha"] for f in fechas}
+    if elegida not in validas:
+        elegida = fechas[0]["fecha"] if fechas else ""
+
+    filas = []
+    if elegida:
+        alumnos = alumnos_aprobados()
+        fecha = datetime.strptime(elegida, "%Y-%m-%d").date()
+        registros = listar_registro_fecha(fecha, [a["_id"] for a in alumnos])
+        for a in alumnos:
+            reg = registros.get(a["_id"])
+            estado = reg["estado"] if reg else None
+            filas.append({
+                "nombre": f"{a.get('nombre', '')} {a.get('apellidos', '')}".strip(),
+                "estado": estado or "sin_marcar",
+                "etiqueta": ESTADOS_LABELS.get(estado, "Sin marcar"),
+            })
+
+    contexto = {
+        "usuario_nombre": usuario_actual(request),
+        "fechas": [{**f, "fecha_txt": _fecha_txt(f["fecha"])} for f in fechas],
+        "elegida": elegida,
+        "elegida_txt": _fecha_txt(elegida) if elegida else "",
+        "resumen": next((f for f in fechas if f["fecha"] == elegida), None),
+        "filas": filas,
+    }
+    return render(request, "panel/historial_ra.html", contexto)
+
+
+@requiere_director
+def panel_historial_ce(request):
+    filtro = request.GET.get("filtro", "todos")
+    if filtro not in convivencia.FILTROS_COMPLETO:
+        filtro = "todos"
+    try:
+        registros = convivencia.listar_registro_vivo(filtro)
+        total, con_novedad, sin_novedad = convivencia.contar_registro_vivo()
+    except Exception as error:
+        print(f"[convivencia-debug] historial C.E. fallo: {type(error).__name__}: {error}")
+        registros, total, con_novedad, sin_novedad = [], 0, 0, 0
+    contexto = {
+        "usuario_nombre": usuario_actual(request),
+        "filtro": filtro,
+        "registros": registros,
+        "total": total,
+        "n_alertas": con_novedad,
+        "n_sin_novedad": sin_novedad,
+        "dias": convivencia.DIAS_SIN_NOVEDAD,
+    }
+    return render(request, "panel/historial_ce.html", contexto)
