@@ -300,6 +300,13 @@ def api_movil_convivencia_analizar(request):
     # historial, solo se guarda si la IA ve algo (alerta o posible agresion).
     en_vivo = request.POST.get("en_vivo") == "1"
     hay_novedad = bool(resultado.get("alerta") or resultado.get("posible_agresion"))
+    if en_vivo:
+        try:
+            convivencia.guardar_registro_vivo(
+                str(request.usuario_movil["_id"]), archivo.name, respuesta["modelo"], resultado,
+            )
+        except Exception as exc:
+            print(f"[convivencia-debug] movil registro vivo fallo: {type(exc).__name__}: {exc}")
     if not en_vivo or hay_novedad:
         try:
             resultado["id"] = convivencia.guardar_analisis(
@@ -310,6 +317,31 @@ def api_movil_convivencia_analizar(request):
             guardado = False
     resultado.pop("_id", None)
     return JsonResponse({"ok": True, "guardado": guardado, "resultado": resultado})
+
+
+@require_http_methods(["GET"])
+@requiere_token_movil
+@requiere_director_movil
+def api_movil_convivencia_completo(request):
+    """Historial completo de la camara en vivo (con y sin alerta).
+    ?filtro=todos | alertas | sin_novedad"""
+    filtro = request.GET.get("filtro", "todos")
+    if filtro not in convivencia.FILTROS_COMPLETO:
+        filtro = "todos"
+    try:
+        registros = convivencia.listar_registro_vivo(filtro)
+        total, con_novedad, sin_novedad = convivencia.contar_registro_vivo()
+    except Exception as error:
+        print(f"[convivencia-debug] movil completo fallo: {type(error).__name__}: {error}")
+        registros, total, con_novedad, sin_novedad = [], 0, 0, 0
+    return JsonResponse({
+        "filtro": filtro,
+        "registros": registros,
+        "total": total,
+        "n_alertas": con_novedad,
+        "n_sin_novedad": sin_novedad,
+        "dias_sin_novedad": convivencia.DIAS_SIN_NOVEDAD,
+    })
 
 
 @csrf_exempt

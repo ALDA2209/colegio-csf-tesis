@@ -108,6 +108,13 @@ def panel_convivencia(request):
                         # llenar el historial, solo se guarda el fotograma si la IA ve algo.
                         en_vivo = request.POST.get("en_vivo") == "1"
                         hay_novedad = bool(resultado.get("alerta") or resultado.get("posible_agresion"))
+                        if en_vivo:
+                            try:
+                                convivencia.guardar_registro_vivo(
+                                    usuario_id_actual(request), archivo.name, respuesta["modelo"], resultado,
+                                )
+                            except Exception as exc:
+                                print(f"[convivencia-debug] registro vivo fallo: {type(exc).__name__}: {exc}")
                         if not en_vivo or hay_novedad:
                             try:
                                 convivencia.guardar_analisis(

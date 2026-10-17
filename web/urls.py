@@ -100,6 +100,7 @@ urlpatterns = [
     path('api/movil/tareas/personal/<str:entrega_id>/borrar/', movil_tareas.api_movil_tareas_borrar_personal, name='api_movil_tareas_borrar_personal'),
     path('api/movil/tareas/archivo/<str:entrega_id>/<int:indice>/', movil_tareas.api_movil_tareas_archivo, name='api_movil_tareas_archivo'),
     path('api/movil/convivencia/', movil_tareas.api_movil_convivencia, name='api_movil_convivencia'),
+    path('api/movil/convivencia/completo/', movil_tareas.api_movil_convivencia_completo, name='api_movil_convivencia_completo'),
     path('api/movil/convivencia/analizar/', movil_tareas.api_movil_convivencia_analizar, name='api_movil_convivencia_analizar'),
     path('api/movil/convivencia/limpiar/', movil_tareas.api_movil_convivencia_limpiar, name='api_movil_convivencia_limpiar'),
     path('api/movil/convivencia/<str:analisis_id>/revisar/', movil_tareas.api_movil_convivencia_revisar, name='api_movil_convivencia_revisar'),

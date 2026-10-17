@@ -449,3 +449,95 @@ def borrar_analisis(analisis_id):
 def borrar_todos():
     """Vacia el historial. Devuelve cuantos analisis borro."""
     return _coleccion().delete_many({}).deleted_count
+
+
+# ------------------------------------------------- historial completo (camara en vivo)
+# La camara en vivo manda un fotograma cada pocos segundos. Todos se guardan aqui
+# (solo texto, nunca la imagen). Los que NO tienen novedad se borran solos a los
+# DIAS_SIN_NOVEDAD dias (indice TTL de Mongo sobre "expira_en"); los que tienen
+# alerta o posible agresion no llevan "expira_en" y se quedan hasta que alguien
+# los borre. El historial de siempre (convivencia_analisis) no cambia.
+
+DIAS_SIN_NOVEDAD = 7
+FILTROS_COMPLETO = ("todos", "alertas", "sin_novedad")
+_indice_vivo_listo = False
+
+
+def _coleccion_vivo():
+    return get_collection("convivencia_vivo")
+
+
+def _asegurar_indice_vivo():
+    global _indice_vivo_listo
+    if _indice_vivo_listo:
+        return
+    try:
+        _coleccion_vivo().create_index("expira_en", expireAfterSeconds=0)
+        _coleccion_vivo().create_index([("fecha", -1)])
+        _indice_vivo_listo = True
+    except Exception as exc:
+        print(f"[convivencia-debug] indice vivo fallo: {type(exc).__name__}: {exc}")
+
+
+def guardar_registro_vivo(usuario_id, archivo, modelo, resultado):
+    """Guarda un fotograma de la camara en vivo (con o sin novedad). Solo texto."""
+    _asegurar_indice_vivo()
+    ahora = datetime.now(timezone.utc)
+    alerta = bool(resultado.get("alerta"))
+    con_novedad = alerta or bool(resultado.get("posible_agresion"))
+    documento = {
+        "fecha": ahora,
+        "usuario_id": usuario_id,
+        "archivo": (archivo or "")[:120],
+        "modelo": modelo,
+        "alerta": alerta,
+        "con_novedad": con_novedad,
+        "nivel": resultado.get("nivel", "ninguna"),
+        "confianza_pct": resultado.get("confianza_pct", 0),
+        "descripcion": resultado.get("descripcion", ""),
+    }
+    if not con_novedad:
+        documento["expira_en"] = ahora + timedelta(days=DIAS_SIN_NOVEDAD)
+    return str(_coleccion_vivo().insert_one(documento).inserted_id)
+
+
+def _filtro_completo(filtro):
+    if filtro == "alertas":
+        return {"con_novedad": True}
+    if filtro == "sin_novedad":
+        return {"con_novedad": {"$ne": True}}
+    return {}
+
+
+def contar_registro_vivo():
+    """Devuelve (total, con_novedad, sin_novedad) del historial completo."""
+    total = _coleccion_vivo().count_documents({})
+    con = _coleccion_vivo().count_documents({"con_novedad": True})
+    return total, con, total - con
+
+
+def listar_registro_vivo(filtro="todos", limite=100):
+    """Del mas reciente al mas antiguo. filtro: todos | alertas | sin_novedad."""
+    if filtro not in FILTROS_COMPLETO:
+        filtro = "todos"
+    filas = []
+    for doc in _coleccion_vivo().find(_filtro_completo(filtro)).sort("fecha", -1).limit(limite):
+        fecha = doc.get("fecha")
+        if fecha is not None:
+            if fecha.tzinfo is None:
+                fecha = fecha.replace(tzinfo=timezone.utc)
+            fecha_txt = fecha.astimezone(ZONA_PERU).strftime("%d/%m/%Y %H:%M:%S")
+        else:
+            fecha_txt = ""
+        filas.append({
+            "id": str(doc["_id"]),
+            "fecha": fecha_txt,
+            "nivel": doc.get("nivel", "ninguna"),
+            "alerta": bool(doc.get("alerta")),
+            "con_novedad": bool(doc.get("con_novedad")),
+            "confianza_pct": doc.get("confianza_pct", 0),
+            "descripcion": doc.get("descripcion", ""),
+            "modelo": doc.get("modelo", ""),
+            "se_borra_solo": "expira_en" in doc,
+        })
+    return filas
