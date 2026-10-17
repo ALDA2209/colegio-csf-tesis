@@ -156,19 +156,19 @@
 </div>
 
 <div class="row g-3 mb-3">
-  <div class="col-md-6 col-xl-4">
+  <div class="col-md-6 col-xl-3">
     <div class="card card-metric p-3 h-100">
       <div class="dash-chart-title">Asistencias &mdash; últimos 7 días</div>
       <div class="dash-bars" id="dashBarsAsistencias" role="img" aria-label="Gráfico de barras de asistencias de los últimos 7 días"></div>
     </div>
   </div>
-  <div class="col-md-6 col-xl-4">
+  <div class="col-md-6 col-xl-3">
     <div class="card card-metric p-3 h-100">
       <div class="dash-chart-title">Timbre &mdash; últimos 7 días</div>
       <div class="dash-bars" id="dashBarsTimbre" role="img" aria-label="Gráfico de barras de toques de timbre de los últimos 7 días"></div>
     </div>
   </div>
-  <div class="col-md-12 col-xl-4">
+  <div class="col-md-6 col-xl-3">
     <div class="card card-metric p-3 h-100">
       <div class="dash-chart-title">Riesgo de inasistencia</div>
       <div class="dash-donut-wrap" id="dashDonutWrap" style="display:none;">
@@ -194,6 +194,32 @@
       <div class="text-muted" id="dashDonutVacio" style="font-size:.88rem;">Sin alumnos en riesgo por ahora.</div>
     </div>
   </div>
+  <div class="col-md-6 col-xl-3">
+    <div class="card card-metric p-3 h-100">
+      <div class="dash-chart-title">Convivencia</div>
+      <div class="dash-donut-wrap" id="dashDonutConvWrap" style="display:none;">
+        <div class="dash-donut" id="dashDonutConv" role="img" aria-label="Analisis de convivencia con y sin alerta">
+          <div class="dash-donut-hole">
+            <span class="dash-donut-total" id="dashDonutConvTotal">0</span>
+            <span class="dash-donut-total-label">analizados</span>
+          </div>
+        </div>
+        <div class="dash-donut-legend">
+          <div class="dash-donut-legend-item">
+            <span class="dash-donut-dot" id="dashDonutConvDotAlerta"></span>
+            <span class="dash-donut-legend-label">Con alerta</span>
+            <span class="dash-donut-legend-value" id="dashDonutConvAlerta">0</span>
+          </div>
+          <div class="dash-donut-legend-item">
+            <span class="dash-donut-dot" id="dashDonutConvDotSinAlerta"></span>
+            <span class="dash-donut-legend-label">Sin alerta</span>
+            <span class="dash-donut-legend-value" id="dashDonutConvSinAlerta">0</span>
+          </div>
+        </div>
+      </div>
+      <div class="text-muted" id="dashDonutConvVacio" style="font-size:.88rem;">Sin analisis de convivencia por ahora.</div>
+    </div>
+  </div>
 </div>
 
 <div class="card card-metric p-3">
@@ -216,6 +242,8 @@
   var COLOR_TIMBRE = '#F2A6C2';
   var COLOR_RIESGO_ALTO = '#dc3545';
   var COLOR_RIESGO_MEDIO = '#3A63E8';
+  var COLOR_CONV_ALERTA = '#dc3545';
+  var COLOR_CONV_SIN_ALERTA = '#28a745';
   var LIMITE_FEED_CORTO = 6;
   var URL_DATOS = "{% url 'panel_dashboard_datos' %}";
 
@@ -332,6 +360,31 @@
     dona.setAttribute('aria-label', 'Alumnos en riesgo: ' + alto + ' alto, ' + medio + ' medio');
   }
 
+  function pintarDonaConvivencia(resumen) {
+    var wrap = document.getElementById('dashDonutConvWrap');
+    var vacio = document.getElementById('dashDonutConvVacio');
+    var dona = document.getElementById('dashDonutConv');
+    if (!wrap || !dona) return;
+    var alerta = resumen ? (+resumen.alerta || 0) : 0;
+    var sinAlerta = resumen ? (+resumen.sin_alerta || 0) : 0;
+    var total = alerta + sinAlerta;
+    if (total === 0) {
+      wrap.style.display = 'none';
+      if (vacio) vacio.style.display = '';
+      return;
+    }
+    wrap.style.display = 'flex';
+    if (vacio) vacio.style.display = 'none';
+    var pAlerta = (alerta / total) * 100;
+    dona.style.background = 'conic-gradient(' + COLOR_CONV_ALERTA + ' 0 ' + pAlerta + '%, ' + COLOR_CONV_SIN_ALERTA + ' ' + pAlerta + '% 100%)';
+    document.getElementById('dashDonutConvTotal').textContent = total;
+    document.getElementById('dashDonutConvAlerta').textContent = alerta;
+    document.getElementById('dashDonutConvSinAlerta').textContent = sinAlerta;
+    document.getElementById('dashDonutConvDotAlerta').style.background = COLOR_CONV_ALERTA;
+    document.getElementById('dashDonutConvDotSinAlerta').style.background = COLOR_CONV_SIN_ALERTA;
+    dona.setAttribute('aria-label', 'Convivencia: ' + alerta + ' con alerta, ' + sinAlerta + ' sin alerta');
+  }
+
   function renderDashboard(datos) {
     var elTotal = document.getElementById('dashTotalAlumnos');
     var elAsist = document.getElementById('dashAsistenciasHoy');
@@ -347,6 +400,7 @@
     pintarFeed();
 
     pintarDona(datos.riesgo_resumen);
+    pintarDonaConvivencia(datos.convivencia_resumen);
   }
 
   function actualizarDesdeServidor() {

@@ -384,6 +384,14 @@ def contar_analisis():
     return total - revisados, revisados
 
 
+def contar_alertas():
+    """Devuelve (con_alerta, sin_alerta) de todo el historial de analisis
+    de convivencia. Para la dona del Dashboard."""
+    con_alerta = _coleccion().count_documents({"resultado.alerta": True})
+    total = _coleccion().count_documents({})
+    return con_alerta, total - con_alerta
+
+
 def listar_analisis(limite=30, ver="pendientes"):
     """ver="pendientes": sin revisar. ver="revisados": ya marcados (confirmada / falsa alarma)."""
     if ver == "revisados":

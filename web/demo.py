@@ -139,6 +139,7 @@ def resumen_dashboard_salon(salon):
 
     from . import alumnos as al
     from . import timbre as tb
+    from .convivencia import contar_alertas
     from .ml_asistencia import riesgo_inasistencia_alumnos
 
     ids = [a["_id"] for a in get_collection("alumnos").find({"estado": "aprobado", "salon": salon})]
@@ -174,6 +175,12 @@ def resumen_dashboard_salon(salon):
     nombres = nombres_alumnos_del_salon(salon)
     riesgo = [r for r in riesgo_inasistencia_alumnos(limite=None) if r.get("alumno") in nombres]
 
+    try:
+        con_alerta, sin_alerta = contar_alertas()
+    except Exception as exc:
+        print(f"[dashboard-debug] contar_alertas fallo: {type(exc).__name__}: {exc}")
+        con_alerta, sin_alerta = 0, 0
+
     return {
         "total_alumnos": len(ids),
         "asistencias_hoy": asistencias_hoy,
@@ -185,5 +192,10 @@ def resumen_dashboard_salon(salon):
         "riesgo_resumen": {
             "alto": sum(1 for r in riesgo if r["riesgo"] == "Alto"),
             "medio": sum(1 for r in riesgo if r["riesgo"] == "Medio"),
+        },
+        # Convivencia es institucional (igual que el timbre), no por salon.
+        "convivencia_resumen": {
+            "alerta": con_alerta,
+            "sin_alerta": sin_alerta,
         },
     }

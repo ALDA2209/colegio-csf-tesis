@@ -51,6 +51,7 @@ from .auth import (
     rechazar_registro,
     registrar_historial_matricula,
 )
+from .convivencia import contar_alertas
 from .correo import enviar_correo
 from .ml_asistencia import riesgo_inasistencia_alumnos
 from .mongo import get_collection
@@ -906,6 +907,11 @@ def resumen_dashboard():
         r.pop("_timestamp_orden", None)
         r.pop("_alumno_id", None)
     riesgo_completo = riesgo_inasistencia_alumnos(limite=None)
+    try:
+        con_alerta, sin_alerta = contar_alertas()
+    except Exception as exc:
+        print(f"[dashboard-debug] contar_alertas fallo: {type(exc).__name__}: {exc}")
+        con_alerta, sin_alerta = 0, 0
     return {
         "total_alumnos": total_alumnos,
         "asistencias_hoy": asistencias_hoy,
@@ -917,6 +923,10 @@ def resumen_dashboard():
         "riesgo_resumen": {
             "alto": sum(1 for r in riesgo_completo if r["riesgo"] == "Alto"),
             "medio": sum(1 for r in riesgo_completo if r["riesgo"] == "Medio"),
+        },
+        "convivencia_resumen": {
+            "alerta": con_alerta,
+            "sin_alerta": sin_alerta,
         },
     }
 
