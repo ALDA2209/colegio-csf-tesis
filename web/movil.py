@@ -795,6 +795,53 @@ def api_movil_registro_ml(request):
     })
 
 
+@require_http_methods(["GET"])
+@requiere_token_movil
+@requiere_director_movil
+def api_movil_registro_ml_historial(request):
+    """Historial del registro de asistencia: las fechas que tienen registros
+    (con su resumen) y el estado de cada alumno en la fecha elegida
+    (?fecha=YYYY-MM-DD; por defecto la mas reciente con datos)."""
+    from .registro_ml import ESTADOS_LABELS, listar_registro_fecha, resumen_por_fechas
+
+    fechas = resumen_por_fechas()
+    fecha_str = request.GET.get("fecha")
+    if fecha_str:
+        try:
+            fecha = datetime.strptime(fecha_str, "%Y-%m-%d").date()
+        except ValueError:
+            return JsonResponse({"error": "fecha inválida, use YYYY-MM-DD"}, status=400)
+    elif fechas:
+        fecha = datetime.strptime(fechas[0]["fecha"], "%Y-%m-%d").date()
+    else:
+        fecha = None
+
+    alumnos_resultado = []
+    if fecha is not None:
+        alumnos = alumnos_aprobados()
+        registros = listar_registro_fecha(fecha, [a["_id"] for a in alumnos])
+        for a in alumnos:
+            reg = registros.get(a["_id"])
+            estado = reg["estado"] if reg else None
+            alumnos_resultado.append({
+                "alumno_id": str(a["_id"]),
+                "nombre": f"{a.get('nombre', '')} {a.get('apellidos', '')}".strip(),
+                "estado": estado,
+                "estado_label": ESTADOS_LABELS.get(estado, "Sin marcar"),
+            })
+
+    def _fmt(f):
+        y, m, d = f.split("-")
+        return f"{d}/{m}/{y}"
+
+    return JsonResponse({
+        "fecha": fecha.isoformat() if fecha else "",
+        "fecha_txt": _fmt(fecha.isoformat()) if fecha else "",
+        "fechas": [{**f, "fecha_txt": _fmt(f["fecha"])} for f in fechas],
+        "alumnos": alumnos_resultado,
+    })
+
+
 @csrf_exempt
 @require_http_methods(["POST"])
 @requiere_token_movil

@@ -98,3 +98,18 @@ def obtener_registros_ventana(alumnos_ids, desde_fecha):
         fecha = datetime.strptime(d["fecha"], "%Y-%m-%d").date()
         resultado.setdefault(alumno_id, {})[fecha] = d["estado"]
     return resultado
+
+
+def resumen_por_fechas(limite=30):
+    """Para el historial: las ultimas `limite` fechas que tienen registros, de la
+    mas reciente a la mas antigua, con cuantos alumnos hay en cada estado.
+    Devuelve una lista de {"fecha": "YYYY-MM-DD", "total": n, "asistio": n, ...}."""
+    por_fecha = {}
+    for d in _coleccion().find({}, {"fecha": 1, "estado": 1}):
+        fila = por_fecha.setdefault(
+            d["fecha"], {"fecha": d["fecha"], "total": 0, **{e: 0 for e in ESTADOS_VALIDOS}}
+        )
+        fila["total"] += 1
+        if d.get("estado") in ESTADOS_VALIDOS:
+            fila[d["estado"]] += 1
+    return sorted(por_fecha.values(), key=lambda f: f["fecha"], reverse=True)[:limite]
