@@ -53,6 +53,7 @@ from .auth import (
 )
 from .convivencia import contar_alertas
 from .correo import enviar_correo
+from .demo import hay_familia_demo, opciones_selector, resumen_dashboard_salon, vista_efectiva_movil
 from .ml_asistencia import riesgo_inasistencia_alumnos
 from .mongo import get_collection
 from .notificaciones import enviar_push_a_usuario
@@ -114,7 +115,12 @@ def requiere_token_movil(vista):
         usuario = usuario_por_token(token)
         if not usuario:
             return JsonResponse({"error": "token inválido o ausente"}, status=401)
-        request.usuario_movil = usuario
+        # Modo demostracion (solo admin): la app puede "ver como" otro rol.
+        efectivo, salon, vista_demo = vista_efectiva_movil(usuario)
+        request.usuario_movil_real = usuario
+        request.usuario_movil = efectivo
+        request.demo_salon = salon
+        request.demo_vista = vista_demo
         return vista(request, *args, **kwargs)
     return envoltura
 def requiere_personal_movil(vista):
@@ -148,6 +154,7 @@ def _usuario_publico(usuario):
         "email": usuario.get("email", ""),
         "rol": usuario.get("rol"),
         "es_director": bool(usuario.get("es_director", False)),
+        "es_admin": bool(usuario.get("es_admin", False)),
     }
 def _alumno_con_eventos_publico(alumno):
     return {
@@ -204,6 +211,8 @@ def api_movil_login(request):
             status=401,
         )
     token = generar_token(resultado["_id"])
+    # Modo demostracion: al iniciar sesion siempre se parte de la vista real.
+    _coleccion_usuarios().update_one({"_id": resultado["_id"]}, {"$unset": {"demo_vista": ""}})
     return JsonResponse({"token": token, "usuario": _usuario_publico(resultado)})
 @csrf_exempt
 @require_http_methods(["POST"])
@@ -937,7 +946,48 @@ def resumen_dashboard():
 def api_movil_estadisticas_resumen(request):
     """Resumen completo para la pantalla de 'Graficos y estadisticas' de
     la app movil -- ver resumen_dashboard()."""
+    if getattr(request, "demo_salon", ""):
+        return JsonResponse(resumen_dashboard_salon(request.demo_salon))
     return JsonResponse(resumen_dashboard())
+
+
+@require_http_methods(["GET"])
+@requiere_token_movil
+def api_movil_demo_info(request):
+    """Modo demostracion: vista activa y opciones. Solo la cuenta admin."""
+    real = request.usuario_movil_real
+    if not real.get("es_admin"):
+        return JsonResponse({"es_admin": False, "vista": "", "opciones": []})
+    return JsonResponse({
+        "es_admin": True,
+        "vista": real.get("demo_vista") or "directora",
+        "opciones": [{"clave": k, "etiqueta": e} for k, e in opciones_selector()],
+    })
+
+
+@csrf_exempt
+@require_http_methods(["POST"])
+@requiere_token_movil
+def api_movil_demo_ver_como(request):
+    """Modo demostracion: cambia la vista de la cuenta admin. Devuelve el
+    usuario "efectivo" para que la app arme el menu de ese rol."""
+    real = request.usuario_movil_real
+    if not real.get("es_admin"):
+        return JsonResponse({"error": "no autorizado"}, status=403)
+    try:
+        datos = json.loads(request.body or "{}")
+    except json.JSONDecodeError:
+        return JsonResponse({"error": "JSON inválido"}, status=400)
+    vista = datos.get("vista", "directora")
+    if vista not in {k for k, _ in opciones_selector()}:
+        vista = "directora"
+    if vista == "familia" and not hay_familia_demo():
+        return JsonResponse({"error": "No se encontro la familia de ejemplo (Aldahir Silva)."}, status=404)
+    _coleccion_usuarios().update_one({"_id": real["_id"]}, {"$set": {"demo_vista": vista}})
+    real = dict(real)
+    real["demo_vista"] = vista
+    efectivo, _salon, _vista = vista_efectiva_movil(real)
+    return JsonResponse({"ok": True, "vista": vista, "usuario": _usuario_publico(efectivo)})
 @csrf_exempt
 @require_http_methods(["POST"])
 @requiere_token_movil
