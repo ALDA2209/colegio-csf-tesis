@@ -103,6 +103,45 @@
     <svg viewBox="0 0 24 24" width="30" height="30" fill="#fff" aria-hidden="true"><path d="M24 12.07C24 5.4 18.63 0 12 0S0 5.4 0 12.07c0 6.02 4.39 11.02 10.13 11.93v-8.44H7.08v-3.49h3.05V9.41c0-3.02 1.79-4.69 4.53-4.69 1.31 0 2.69.24 2.69.24v2.97h-1.52c-1.49 0-1.96.93-1.96 1.88v2.26h3.33l-.53 3.49h-2.8V24C19.61 23.09 24 18.09 24 12.07z"/></svg>
   </a>
 
+  <button type="button" id="csfBotBubble" class="csfbot-bubble" aria-label="Abrir asistente del colegio" title="Asistente del colegio">
+    <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="3.5" x2="12" y2="6"></line><circle cx="12" cy="2.6" r="1.3" fill="#F5C800" stroke="none"></circle><rect x="4.5" y="6.5" width="15" height="12.5" rx="5"></rect><circle cx="9.3" cy="12" r="1.5" fill="#F5C800" stroke="none"></circle><circle cx="14.7" cy="12" r="1.5" fill="#F5C800" stroke="none"></circle><path d="M9.6 15.4c1.4 1.1 3.4 1.1 4.8 0"></path><line x1="2.6" y1="11" x2="2.6" y2="14.5"></line><line x1="21.4" y1="11" x2="21.4" y2="14.5"></line></svg>
+  </button>
+  <div id="csfBotBox" class="csfbot-box" role="dialog" aria-label="Asistente del colegio">
+    <div class="csfbot-header">
+      <div><div class="csfbot-titulo">Asistente CSF</div><div class="csfbot-sub">Preguntas sobre el colegio</div></div>
+      <button type="button" id="csfBotClose" class="csfbot-close" aria-label="Cerrar">&times;</button>
+    </div>
+    <div id="csfBotMsgs" class="csfbot-msgs">
+      <div class="csfbot-msg csfbot-bot">Hola, soy el asistente del colegio. &iquest;En qu&eacute; te ayudo?</div>
+    </div>
+    <form id="csfBotForm" class="csfbot-form">
+      <input type="text" id="csfBotInput" class="csfbot-input" placeholder="Escribe tu pregunta..." maxlength="300" autocomplete="off">
+      <button type="submit" class="csfbot-send" aria-label="Enviar">&#10148;</button>
+    </form>
+  </div>
+  <script>
+  (function(){
+    var bubble=document.getElementById('csfBotBubble'), box=document.getElementById('csfBotBox'),
+        cerrar=document.getElementById('csfBotClose'), form=document.getElementById('csfBotForm'),
+        input=document.getElementById('csfBotInput'), msgs=document.getElementById('csfBotMsgs');
+    if(!bubble||!box||!form){return;}
+    function add(texto,bot){var d=document.createElement('div');d.className='csfbot-msg '+(bot?'csfbot-bot':'csfbot-user');d.textContent=texto;msgs.appendChild(d);msgs.scrollTop=msgs.scrollHeight;return d;}
+    bubble.addEventListener('click',function(){var ab=box.style.display==='flex';box.style.display=ab?'none':'flex';if(!ab){input.focus();}});
+    cerrar.addEventListener('click',function(){box.style.display='none';});
+    form.addEventListener('submit',function(ev){
+      ev.preventDefault();
+      var p=input.value.trim(); if(!p){return;}
+      add(p,false); input.value=''; input.disabled=true;
+      var esp=add('Escribiendo...',true); esp.classList.add('csfbot-esperando');
+      fetch('{% url "chatbot_publico" %}',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({mensaje:p})})
+        .then(function(r){return r.json();})
+        .then(function(d){esp.remove();add(d.respuesta||'No pude responder, intenta de nuevo.',true);})
+        .catch(function(){esp.remove();add('Hubo un problema de conexion. Intenta de nuevo en un momento.',true);})
+        .finally(function(){input.disabled=false;input.focus();});
+    });
+  })();
+  </script>
+
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
   <script>
     window.addEventListener('scroll', () => {

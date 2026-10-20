@@ -1,6 +1,8 @@
 from django.contrib import messages
 from django.shortcuts import render, redirect
 from django.http import JsonResponse
+from django.views.decorators.csrf import csrf_exempt
+from django.views.decorators.http import require_POST
 from django.urls import reverse
 import requests
 import os
@@ -125,6 +127,41 @@ def confirmar_correo_vista(request, token):
         "exito": True,
         "rol": usuario.get("rol"),
     })
+
+def _ip_cliente(request):
+    adelante = request.META.get("HTTP_X_FORWARDED_FOR", "")
+    if adelante:
+        return adelante.split(",")[0].strip()
+    return request.META.get("REMOTE_ADDR", "desconocida")
+
+
+@csrf_exempt
+@require_POST
+def chatbot_publico(request):
+    """Asistente del colegio para visitantes de la pagina publica (sin login).
+    Solo responde preguntas generales (FAQ). Limita el uso por IP para que
+    nadie gaste la cuota de Gemini."""
+    import json
+    from django.core.cache import cache
+    ip = _ip_cliente(request)
+    clave = f"chatbot_pub_{ip}"
+    usos = cache.get(clave, 0)
+    if usos >= 10:
+        return JsonResponse({
+            "respuesta": "Has hecho muchas preguntas seguidas. Espera un minuto e intenta de nuevo, "
+                         "o escribenos desde la seccion de Contacto."
+        }, status=429)
+    cache.set(clave, usos + 1, 60)
+    try:
+        datos = json.loads(request.body or "{}")
+    except json.JSONDecodeError:
+        return JsonResponse({"error": "JSON invalido"}, status=400)
+    pregunta = (datos.get("mensaje") or "").strip()[:300]
+    if not pregunta:
+        return JsonResponse({"error": "mensaje requerido"}, status=400)
+    from .chatbot import responder_pregunta
+    return JsonResponse({"respuesta": responder_pregunta(pregunta)})
+
 
 def health(request):
     return JsonResponse({"status": "ok"})

@@ -25,6 +25,7 @@ urlpatterns = [
     path('registro/', views.registro, name='registro'),
     path('confirmar-correo/<str:token>/', views.confirmar_correo_vista, name='confirmar_correo'),
     path('health/', views.health, name='health'),
+    path('chatbot/', views.chatbot_publico, name='chatbot_publico'),
     path('panel/login/', panel.panel_login, name='panel_login'),
     path('panel/logout/', panel.panel_logout, name='panel_logout'),
     path('panel/', panel.panel_inicio, name='panel_inicio'),
