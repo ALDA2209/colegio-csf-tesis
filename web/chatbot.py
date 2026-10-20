@@ -13,11 +13,23 @@ import urllib.error
 
 from django.conf import settings
 
-LIMITE_SEGUNDOS = 10
+LIMITE_SEGUNDOS = 7
 # Se prueban en orden: si uno falla se intenta con el siguiente, en vez
 # de dejar al padre/apoderado sin respuesta. El ultimo es un modelo "pro"
 # (capacidad separada de los "flash") por si estos estan saturados.
-MODELOS = ["gemini-3.7-flash", "gemini-3.8-flash", "gemini-3.1-pro-preview"]
+MODELOS = ["gemini-3.7-flash", "gemini-3.8-flash", "gemini-3.1-pro-preview"]  # usado por convivencia.py (vision)
+
+# Modelos del chatbot de texto. Se evita el "pro" (la cuenta gratuita no tiene
+# cuota para ese) y gemini-3.7-flash (redirige a 3.8, seria el mismo servidor
+# saturado). Los "lite" casi nunca estan saturados y bastan para preguntas
+# frecuentes del colegio.
+MODELOS_CHATBOT = [
+    "gemini-3.8-flash",
+    "gemini-3.5-flash-lite",
+    "gemini-3.6-flash",
+    "gemini-3.1-flash-lite",
+]
+SEGUNDOS_CACHE = 3600  # una misma pregunta se responde desde memoria por 1 hora
 
 CONTEXTO_COLEGIO = """
 Eres el asistente virtual de la IEI Cuna Jardin "Carlos Showing Ferrari",
@@ -77,6 +89,17 @@ def _respuesta_horario():
 # seguridad para que el chat nunca se vea totalmente roto (por ejemplo,
 # durante una presentacion en vivo).
 RESPALDO_LOCAL = [
+    (("hola", "buenas", "buenos dias", "buenas tardes", "buenas noches"),
+     "Hola, soy el asistente del colegio. Puedes preguntarme por el horario, "
+     "la ubicacion, los niveles, la historia del colegio o la app."),
+    (("que colegio", "que es este", "quienes son", "quienes somos", "de que trata",
+      "informacion", "que ofrece", "que hacen"),
+     "Somos la IEI Cuna Jardin \"Carlos Showing Ferrari\" de Huanuco, un colegio de "
+     "educacion inicial (Cuna y Jardin) fundado en 1965. Contamos con una app movil "
+     "para que los padres vean la entrada y salida de sus hijos."),
+    (("matricula", "inscripcion", "vacante", "costo", "pension", "cuanto cuesta"),
+     "Para matriculas, vacantes y costos comunicate con la direccion del colegio "
+     "o escribenos desde la seccion de Contacto de esta pagina."),
     (("nombre", "como se llama", "cual es el nombre"),
      "El colegio se llama IEI Cuna Jardin \"Carlos Showing Ferrari\"."),
     (("historia", "carlos showing", "quien fue", "fundo", "fundacion",
@@ -133,13 +156,19 @@ def responder_pregunta(pregunta: str) -> str:
             "Por favor comunicate directamente con el colegio."
         )
 
+    from django.core.cache import cache
+    clave_cache = "chatbot_resp_" + " ".join(pregunta.lower().split())[:200]
+    en_cache = cache.get(clave_cache)
+    if en_cache:
+        return en_cache
+
     prompt = PLANTILLA_PREGUNTA.format(contexto=CONTEXTO_COLEGIO, pregunta=pregunta)
     cuerpo = json.dumps({
         "contents": [{"parts": [{"text": prompt}]}],
     }).encode("utf-8")
 
     import time
-    for modelo in MODELOS:
+    for modelo in MODELOS_CHATBOT:
         url = f"https://generativelanguage.googleapis.com/v1beta/models/{modelo}:generateContent?key={api_key}"
         peticion = urllib.request.Request(
             url,
@@ -160,6 +189,7 @@ def responder_pregunta(pregunta: str) -> str:
                     .get("text", "")
                 ).strip()
                 if texto:
+                    cache.set(clave_cache, texto, SEGUNDOS_CACHE)
                     return texto
         except urllib.error.HTTPError as error:
             duracion = time.time() - inicio
