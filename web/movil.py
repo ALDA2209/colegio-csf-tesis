@@ -133,6 +133,16 @@ def requiere_personal_movil(vista):
             return JsonResponse({"error": "no autorizado"}, status=403)
         return vista(request, *args, **kwargs)
     return envoltura
+
+def _solo_salon(request, alumnos):
+    """Modo demostracion: si la cuenta admin esta viendo como docente simulado,
+    deja solo los alumnos de su salon (igual que el panel web)."""
+    salon = getattr(request, "demo_salon", "")
+    if not salon:
+        return alumnos
+    return [a for a in alumnos if a.get("salon") == salon]
+
+
 def requiere_director_movil(vista):
     """Decorador extra: exige que el usuario tenga es_director=True.
     Protege Registro de asistencia (ML) y Convivencia escolar, igual
@@ -371,7 +381,7 @@ def api_movil_solicitar_matricula_hijo(request):
 def api_movil_alumnos(request):
     """Lista de alumnos aprobados, con sus toques de entrada/salida de
     hoy — para que el personal marque asistencia desde el celular."""
-    alumnos = alumnos_aprobados()
+    alumnos = _solo_salon(request, alumnos_aprobados())
     return JsonResponse({
         "alumnos": [_alumno_con_eventos_publico(a) for a in alumnos],
     })
@@ -431,8 +441,8 @@ def api_movil_alumnos_admin(request):
     de aprobacion y aprobados con sus eventos de hoy -- para
     aprobar/rechazar/editar/eliminar desde el app, igual que en el panel
     web."""
-    pendientes = alumnos_pendientes()
-    aprobados = alumnos_aprobados()
+    pendientes = _solo_salon(request, alumnos_pendientes())
+    aprobados = _solo_salon(request, alumnos_aprobados())
     return JsonResponse({
         "pendientes": [_alumno_pendiente_publico(a) for a in pendientes],
         "aprobados": [_alumno_con_eventos_publico(a) for a in aprobados],
@@ -599,6 +609,13 @@ def api_movil_matriculas_admin(request):
     """Datos para la seccion restringida 'Matriculas': registros de
     cuentas (personal o familia) pendientes de aprobacion, e historial de
     decisiones tomadas -- igual que el panel web."""
+    if getattr(request, "demo_salon", ""):
+        # Modo demostracion: el docente simulado no ve Matriculas (igual que en la web).
+        return JsonResponse({
+            "pendientes": [],
+            "historial": [],
+            "motivos_rechazo": [{"clave": c, "texto": t} for c, t in _MOTIVO_RECHAZO_CHOICES_MOVIL],
+        })
     pendientes = listar_registros_pendientes()
     resultado_pendientes = []
     for p in pendientes:
@@ -645,6 +662,8 @@ def api_movil_matriculas_admin(request):
 @requiere_token_movil
 @requiere_personal_movil
 def api_movil_aprobar_registro(request, usuario_id):
+    if getattr(request, "demo_salon", ""):
+        return JsonResponse({"error": "no disponible para el docente"}, status=403)
     usuario = aprobar_registro(usuario_id)
     if not usuario:
         return JsonResponse({"error": "no encontrado"}, status=404)
@@ -675,6 +694,8 @@ def api_movil_aprobar_registro(request, usuario_id):
 @requiere_token_movil
 @requiere_personal_movil
 def api_movil_rechazar_registro(request, usuario_id):
+    if getattr(request, "demo_salon", ""):
+        return JsonResponse({"error": "no disponible para el docente"}, status=403)
     try:
         datos = json.loads(request.body or "{}")
     except json.JSONDecodeError:

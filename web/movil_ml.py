@@ -23,6 +23,7 @@ from .alumnos import (
     listar_solicitudes_pendientes,
     rechazar_justificacion,
 )
+from .demo import nombres_alumnos_del_salon
 from .ml_asistencia import riesgo_inasistencia_alumnos
 from .movil import requiere_personal_movil, requiere_token_movil
 
@@ -47,6 +48,11 @@ def _justificacion_json(j):
 def api_movil_riesgo_inasistencia(request):
     """Clasificacion ML: alumnos con riesgo Alto o Medio, de mayor a menor."""
     alumnos = riesgo_inasistencia_alumnos(limite=None)
+    salon = getattr(request, "demo_salon", "")
+    if salon:
+        # Modo demostracion: el docente simulado solo ve los alumnos de su salon.
+        propios = nombres_alumnos_del_salon(salon)
+        alumnos = [r for r in alumnos if r.get("alumno") in propios]
     return JsonResponse({
         "total_alto": sum(1 for r in alumnos if r["riesgo"] == "Alto"),
         "total_medio": sum(1 for r in alumnos if r["riesgo"] == "Medio"),
@@ -59,12 +65,22 @@ def api_movil_riesgo_inasistencia(request):
 @requiere_personal_movil
 def api_movil_justificaciones(request):
     """Solicitudes pendientes, historial y alumnos aprobados (para justificar directo)."""
+    aprobados = alumnos_aprobados()
+    pend = listar_solicitudes_pendientes()
+    hist = listar_faltas_justificadas()
+    salon = getattr(request, "demo_salon", "")
+    if salon:
+        # Modo demostracion: el docente simulado solo ve los de su salon.
+        propios = nombres_alumnos_del_salon(salon)
+        aprobados = [a for a in aprobados if a.get("salon") == salon]
+        pend = [p for p in pend if p.get("alumno_nombre") in propios]
+        hist = [j for j in hist if j.get("alumno_nombre") in propios]
     alumnos = [
         {"id": str(a["_id"]), "nombre": f"{a.get('nombre', '')} {a.get('apellidos', '')}".strip()}
-        for a in alumnos_aprobados()
+        for a in aprobados
     ]
-    pendientes = [_justificacion_json(j) for j in listar_solicitudes_pendientes()]
-    historial = [_justificacion_json(j) for j in listar_faltas_justificadas()]
+    pendientes = [_justificacion_json(j) for j in pend]
+    historial = [_justificacion_json(j) for j in hist]
     return JsonResponse({
         "alumnos": alumnos,
         "pendientes": pendientes,
