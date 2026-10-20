@@ -199,3 +199,32 @@ def resumen_dashboard_salon(salon):
             "sin_alerta": sin_alerta,
         },
     }
+
+
+def vista_efectiva_movil(usuario):
+    """Modo demostracion para la app movil.
+
+    Devuelve (usuario_efectivo, salon, vista). Solo cambia algo si la cuenta es
+    admin y tiene una vista guardada (campo demo_vista en Mongo). Igual que en
+    la web, es una simulacion de vista: por dentro sigue siendo la misma cuenta.
+    """
+    vista = (usuario.get("demo_vista") or "") if usuario.get("es_admin") else ""
+    if not vista or vista == "directora":
+        return usuario, "", vista
+    if vista == "familia":
+        familia = _familia_demo()
+        if not familia:
+            return usuario, "", ""
+        efectivo = dict(familia)
+        efectivo["es_admin"] = True  # para que la app siga mostrando el selector
+        return efectivo, "", "familia"
+    if vista in DOCENTES_DEMO:
+        nombre, salon, _etiqueta = DOCENTES_DEMO[vista]
+        efectivo = dict(usuario)
+        efectivo.update({"nombre": nombre, "rol": "personal", "es_director": False})
+        return efectivo, salon, vista
+    return usuario, "", ""
+
+
+def hay_familia_demo():
+    return _familia_demo() is not None
