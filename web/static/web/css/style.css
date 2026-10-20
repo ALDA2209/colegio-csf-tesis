@@ -218,7 +218,7 @@ body {
   position: absolute;
   left: 0;
   top: 0;
-  width: 40%;
+  width: 14%;
   height: 100%;
   background: linear-gradient(to right, #0D1B3E, transparent);
   z-index: 2;
@@ -228,7 +228,7 @@ body {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center top;
+  object-position: 80% 35%;
 }
 
 /* ── PROMISE BAR ── */
@@ -710,7 +710,8 @@ footer {
   .testimonio-grid { grid-template-columns: 1fr; }
   .carrusel-item { min-width: calc(50% - 12px); }
   .hero { grid-template-columns: 1fr; }
-  .hero-right { height: 320px; }
+  .hero-right { height: auto; }
+  .hero-img { height: auto; }
   .footer-top { grid-template-columns: 1fr; }
 }
 
