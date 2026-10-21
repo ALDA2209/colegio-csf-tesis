@@ -520,8 +520,15 @@ footer {
 }
 
 .aula-icon {
-  font-size: 48px;
-  margin-bottom: 16px;
+  width: 64px;
+  height: 64px;
+  border-radius: 18px;
+  background: #0D1B3E;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 20px;
+  box-shadow: 0 8px 18px rgba(13,27,62,0.22);
 }
 
 .aula-card h3 {
