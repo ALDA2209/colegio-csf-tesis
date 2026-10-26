@@ -62,18 +62,18 @@
           </div>
 
           <div class="form-group">
-            <label for="nombre">Nombre *</label>
-            <input type="text" id="nombre" name="nombre" placeholder="Tu nombre" required style="width:100%;">
+            <label for="nombre" id="lbl-nombre">Nombre del apoderado *</label>
+            <input type="text" id="nombre" name="nombre" placeholder="Nombre del padre, madre o apoderado" required style="width:100%;">
           </div>
 
           <div class="form-group">
-            <label for="apellido">Apellidos *</label>
-            <input type="text" id="apellido" name="apellido" placeholder="Tus apellidos" required style="width:100%;">
+            <label for="apellido" id="lbl-apellido">Apellidos del apoderado *</label>
+            <input type="text" id="apellido" name="apellido" placeholder="Apellidos del padre, madre o apoderado" required style="width:100%;">
           </div>
 
           <div class="form-group">
-            <label for="dni">DNI *</label>
-            <input type="text" id="dni" name="dni" placeholder="Tu número de DNI" required style="width:100%;" maxlength="15">
+            <label for="dni" id="lbl-dni">DNI del apoderado *</label>
+            <input type="text" id="dni" name="dni" placeholder="DNI del padre, madre o apoderado" required style="width:100%;" maxlength="15">
           </div>
 
           <div class="form-group">
@@ -156,6 +156,12 @@
         t('pasos-titulo', '¿Cómo funciona?');
         t('btn-enviar', 'Enviar solicitud de cuenta');
       }
+      t('lbl-nombre', esFamilia ? 'Nombre del apoderado *' : 'Nombre *');
+      t('lbl-apellido', esFamilia ? 'Apellidos del apoderado *' : 'Apellidos *');
+      t('lbl-dni', esFamilia ? 'DNI del apoderado *' : 'DNI *');
+      document.getElementById('nombre').placeholder = esFamilia ? 'Nombre del padre, madre o apoderado' : 'Tu nombre';
+      document.getElementById('apellido').placeholder = esFamilia ? 'Apellidos del padre, madre o apoderado' : 'Tus apellidos';
+      document.getElementById('dni').placeholder = esFamilia ? 'DNI del padre, madre o apoderado' : 'Tu número de DNI';
       var lista = document.getElementById('pasos-lista');
       if (lista) {
         var pasos = esFamilia
