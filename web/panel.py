@@ -13,6 +13,7 @@ from .auth import (
     listar_historial_matriculas,
     listar_registros_pendientes,
     rechazar_registro,
+    armar_motivo_rechazo,
     registrar_historial_matricula,
     requiere_login,
     usuario_actual,
@@ -278,7 +279,10 @@ def panel_rechazar_registro(request, usuario_id):
         return redirect("panel_inicio")
     if request.method == "POST":
         motivo_clave = request.POST.get("motivo_clave", "").strip()
-        motivo_texto = MOTIVO_RECHAZO_TEXTOS.get(motivo_clave, MOTIVO_RECHAZO_TEXTOS["otro"])
+        motivo_texto = armar_motivo_rechazo(
+            MOTIVO_RECHAZO_TEXTOS.get(motivo_clave, MOTIVO_RECHAZO_TEXTOS["otro"]),
+            request.POST.get("motivo_detalle", ""),
+        )
         usuario = rechazar_registro(usuario_id)
         if usuario:
             nombres_hijos, hijos_pendientes = _hijos_pendientes_texto(usuario)

@@ -55,6 +55,7 @@
                 <option value="{{ clave }}">{{ texto|truncatechars:30 }}</option>
                 {% endfor %}
               </select>
+              <input type="text" name="motivo_detalle" maxlength="200" class="form-control form-control-sm" style="width:200px;" placeholder="Detalle del motivo (opcional)">
               <button class="btn btn-sm btn-outline-danger">Rechazar</button>
             </form>
           </td>

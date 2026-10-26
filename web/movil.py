@@ -49,6 +49,7 @@ from .auth import (
     listar_historial_matriculas,
     listar_registros_pendientes,
     rechazar_registro,
+    armar_motivo_rechazo,
     registrar_historial_matricula,
 )
 from .convivencia import contar_alertas
@@ -709,7 +710,10 @@ def api_movil_rechazar_registro(request, usuario_id):
     except json.JSONDecodeError:
         return JsonResponse({"error": "JSON invalido"}, status=400)
     motivo_clave = (datos.get("motivo_clave") or "").strip()
-    motivo_texto = _MOTIVO_RECHAZO_TEXTOS_MOVIL.get(motivo_clave, _MOTIVO_RECHAZO_TEXTOS_MOVIL["otro"])
+    motivo_texto = armar_motivo_rechazo(
+        _MOTIVO_RECHAZO_TEXTOS_MOVIL.get(motivo_clave, _MOTIVO_RECHAZO_TEXTOS_MOVIL["otro"]),
+        datos.get("motivo_detalle") or "",
+    )
 
     usuario = rechazar_registro(usuario_id)
     if not usuario:

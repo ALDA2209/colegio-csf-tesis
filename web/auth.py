@@ -118,6 +118,16 @@ def registrar_historial_matricula(usuario, decision, motivo="", hijos=None):
     return documento
 
 
+def armar_motivo_rechazo(motivo_base, detalle=""):
+    """Motivo final del rechazo de una matricula: el motivo elegido en la lista
+    y, si la persona escribio algo, su detalle a continuacion (max. 200
+    caracteres)."""
+    detalle = " ".join((detalle or "").split())[:200].rstrip(" .")
+    if not detalle:
+        return motivo_base
+    return motivo_base.rstrip(" .") + ". " + detalle
+
+
 def listar_historial_matriculas():
     return list(_coleccion_historial_matriculas().find().sort("fecha", -1))
 
