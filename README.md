@@ -220,6 +220,14 @@ dias sin marcar y los dias marcados "Justifico" se excluyen por completo:
 no se computan ni como asistencia ni como inasistencia, evitando que
 penalicen injustamente al alumno.
 
+**Nota sobre las pruebas:** el Registro de asistencia permite marcar varias
+veces al mismo alumno en un mismo dia; cada marca extra se guarda en el dia
+habil anterior que este libre (`marcar_estado_alumno` en `registro_ml.py`).
+Se hizo asi a proposito, para poder simular varios dias de historial sin
+esperar dias reales. Por eso las pruebas del modelo se hicieron con dias
+simulados; su validacion con dias reales queda para cuando el colegio
+acumule su propio historial.
+
 ### 3. Ingenieria de caracteristicas (feature engineering)
 
 Por cada alumno se calculan cuatro caracteristicas numericas, extraidas
