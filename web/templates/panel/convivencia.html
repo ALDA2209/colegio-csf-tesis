@@ -115,7 +115,8 @@
 <div style="margin-bottom:22px;">
   <div class="eyebrow">Alumnos</div>
   <h1 class="page-title">Convivencia escolar</h1>
-  <p class="page-subtitle">Sube una imagen o un video corto y el sistema te avisa si ve una posible agresion.</p>
+  <p class="page-subtitle">Sube una imagen o un video corto y el sistema te avisa si ve una posible agresion.
+    {% if salon %}Aula: <strong>{{ salon }}</strong>. Solo ves y revisas lo de tu salon.{% else %}Cada salon tiene su propia Convivencia: elige el salon que estas analizando y mira abajo el historial separado por salon.{% endif %}</p>
 </div>
 
 <div class="cv-aviso">
@@ -134,6 +135,13 @@
     <form method="post" enctype="multipart/form-data" id="cvForm">
       {% csrf_token %}
       <input type="hidden" name="accion" value="analizar">
+      {% if not salon %}
+      <label for="cvSalon" style="display:block; font-weight:600; margin-bottom:6px;">Salon que estas analizando</label>
+      <select name="salon" id="cvSalon" class="form-select mb-3" style="max-width:260px;">
+        <option value="">Elegir salon…</option>
+        {% for s in salones %}<option value="{{ s }}" {% if s == salon_elegido %}selected{% endif %}>{{ s }}</option>{% endfor %}
+      </select>
+      {% endif %}
       <label class="cv-drop" for="cvArchivo">
         <span><strong>Elegir imagen o video</strong></span>
         <small>JPG, PNG, WEBP, MP4, WEBM o MOV</small>
@@ -201,9 +209,10 @@
     <a href="?ver=pendientes" class="cv-tab {% if ver != 'revisados' %}activo{% endif %}">Pendientes ({{ n_pendientes }})</a>
     <a href="?ver=revisados" class="cv-tab {% if ver == 'revisados' %}activo{% endif %}">Revisados ({{ n_revisados }})</a>
   </div>
-  {% if historial %}
+  {% for g in grupos %}
+    <h3 class="cv-salon-titulo" style="font-size:1.05rem; font-weight:800; color:var(--azul); margin:18px 0 6px;">Salon: {{ g.salon }} <span class="text-muted" style="font-weight:500; font-size:.85rem;">({{ g.filas|length }})</span></h3>
     <div class="cv-fila cv-fila-cab"><span>Fecha</span><span>Archivo</span><span>Nivel</span><span>Que se observa</span><span>Revision</span></div>
-    {% for h in historial %}
+    {% for h in g.filas %}
     <div class="cv-fila">
       <span class="cv-c-fecha">{{ h.fecha }}</span>
       <span class="cv-c-archivo cv-archivo">{{ h.archivo }}{% if h.modelo %}<br><small style="opacity:.7;">Analizado con: {{ h.modelo }}</small>{% endif %}</span>
@@ -230,9 +239,9 @@
       </span>
     </div>
     {% endfor %}
-  {% else %}
+  {% empty %}
     <p class="cv-vacio">{% if ver == 'revisados' %}Todavia no has revisado ninguno.{% else %}No hay analisis pendientes de revisar.{% endif %}</p>
-  {% endif %}
+  {% endfor %}
 </div>
 
 <script>
@@ -522,6 +531,8 @@
       fd.append('csrfmiddlewaretoken', token ? token.value : '');
       fd.append('accion', 'analizar');
       fd.append('en_vivo', '1');
+      var selS = document.getElementById('cvSalon');
+      if (selS) { fd.append('salon', selS.value); }
       fd.append('archivo', blob, 'camara_en_vivo_' + Date.now() + '.jpg');
       fetch(window.location.pathname, { method: 'POST', body: fd, credentials: 'same-origin' })
         .then(function (r) { if (!r.ok) { throw new Error('http'); } return r.text(); })
@@ -555,6 +566,12 @@
 
   btn.addEventListener('click', function () {
     if (activo) { return; }
+    var selSalon = document.getElementById('cvSalon');
+    if (selSalon && !selSalon.value) {
+      panel.hidden = false; panel.classList.add('parado');
+      msg.textContent = 'Primero elige el salon que estas analizando.';
+      return;
+    }
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
       panel.hidden = false; panel.classList.add('parado');
       msg.textContent = 'Tu navegador no permite usar la camara (hace falta una conexion segura https).';

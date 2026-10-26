@@ -18,8 +18,8 @@ from django.views.decorators.http import require_http_methods
 
 from . import convivencia, trabajos
 from .alumnos import alumnos_aprobados, alumnos_de_padre
+from .demo import SALONES, salon_para_guardar, salon_registro_movil
 from .movil import (
-    requiere_director_movil,
     requiere_personal_movil,
     requiere_token_movil,
 )
@@ -233,9 +233,9 @@ def api_movil_tareas_archivo(request, entrega_id, indice):
 
 
 # ------------------------------------------------------------ Convivencia
-def _conteos_convivencia():
+def _conteos_convivencia(salon=None):
     try:
-        return convivencia.contar_analisis()
+        return convivencia.contar_analisis(salon)
     except Exception as error:
         print(f"[convivencia-debug] movil contar fallo: {type(error).__name__}: {error}")
         return 0, 0
@@ -243,17 +243,25 @@ def _conteos_convivencia():
 
 @require_http_methods(["GET"])
 @requiere_token_movil
-@requiere_director_movil
+@requiere_personal_movil
 def api_movil_convivencia(request):
+    """Convivencia independiente por salon: el docente recibe solo lo de su aula;
+    la direccion recibe todo, y cada fila trae su 'salon' (ordenado por salon)."""
     ver = "revisados" if request.GET.get("ver") == "revisados" else "pendientes"
+    salon = salon_registro_movil(request)
     try:
-        historial = convivencia.listar_analisis(ver=ver)
+        if salon:
+            historial = convivencia.listar_analisis(ver=ver, salon=salon)
+        else:
+            historial = [f for g in convivencia.listar_analisis_por_salon(ver=ver) for f in g["filas"]]
     except Exception as error:
         print(f"[convivencia-debug] movil listar fallo: {type(error).__name__}: {error}")
         historial = []
-    n_pendientes, n_revisados = _conteos_convivencia()
+    n_pendientes, n_revisados = _conteos_convivencia(salon)
     return JsonResponse({
         "ver": ver,
+        "salon": salon or "",
+        "salones": list(SALONES),
         "historial": historial,
         "n_pendientes": n_pendientes,
         "n_revisados": n_revisados,
@@ -266,12 +274,15 @@ def api_movil_convivencia(request):
 @csrf_exempt
 @require_http_methods(["POST"])
 @requiere_token_movil
-@requiere_director_movil
+@requiere_personal_movil
 def api_movil_convivencia_analizar(request):
     """multipart/form-data: archivo (imagen o video corto). Devuelve el resultado del analisis."""
     archivo = request.FILES.get("archivo")
     if not archivo:
         return _error("Elige una imagen o un video para analizar.")
+    salon = salon_para_guardar(salon_registro_movil(request), request.POST.get("salon", ""))
+    if not salon:
+        return _error("Elige el salon que estas analizando.")
     clasificado = convivencia.tipo_archivo(archivo.name, archivo.content_type)
     if clasificado is None:
         return _error("Formato no valido. Usa JPG, PNG o WEBP para imagenes, y MP4, WEBM o MOV para videos.")
@@ -303,14 +314,14 @@ def api_movil_convivencia_analizar(request):
     if en_vivo:
         try:
             convivencia.guardar_registro_vivo(
-                str(request.usuario_movil["_id"]), archivo.name, respuesta["modelo"], resultado,
+                str(request.usuario_movil["_id"]), archivo.name, respuesta["modelo"], resultado, salon,
             )
         except Exception as exc:
             print(f"[convivencia-debug] movil registro vivo fallo: {type(exc).__name__}: {exc}")
     if not en_vivo or hay_novedad:
         try:
             resultado["id"] = convivencia.guardar_analisis(
-                str(request.usuario_movil["_id"]), archivo.name, tipo, respuesta["modelo"], resultado,
+                str(request.usuario_movil["_id"]), archivo.name, tipo, respuesta["modelo"], resultado, salon,
             )
         except Exception as exc:
             print(f"[convivencia-debug] movil guardar fallo: {type(exc).__name__}: {exc}")
@@ -321,16 +332,19 @@ def api_movil_convivencia_analizar(request):
 
 @require_http_methods(["GET"])
 @requiere_token_movil
-@requiere_director_movil
+@requiere_personal_movil
 def api_movil_convivencia_completo(request):
     """Historial completo de la camara en vivo (con y sin alerta).
     ?filtro=todos | alertas | sin_novedad"""
     filtro = request.GET.get("filtro", "todos")
     if filtro not in convivencia.FILTROS_COMPLETO:
         filtro = "todos"
+    salon = salon_registro_movil(request)
+    if not salon and request.GET.get("salon") in convivencia.salones_con_orden():
+        salon = request.GET["salon"]  # la direccion puede ver un salon a la vez
     try:
-        registros = convivencia.listar_registro_vivo(filtro)
-        total, con_novedad, sin_novedad = convivencia.contar_registro_vivo()
+        registros = convivencia.listar_registro_vivo(filtro, salon=salon)
+        total, con_novedad, sin_novedad = convivencia.contar_registro_vivo(salon)
     except Exception as error:
         print(f"[convivencia-debug] movil completo fallo: {type(error).__name__}: {error}")
         registros, total, con_novedad, sin_novedad = [], 0, 0, 0
@@ -347,7 +361,7 @@ def api_movil_convivencia_completo(request):
 @csrf_exempt
 @require_http_methods(["POST"])
 @requiere_token_movil
-@requiere_director_movil
+@requiere_personal_movil
 def api_movil_convivencia_revisar(request, analisis_id):
     """Body: {"revision": "confirmada" | "falsa_alarma"}."""
     datos = _json_cuerpo(request)
@@ -357,6 +371,7 @@ def api_movil_convivencia_revisar(request, analisis_id):
     try:
         ok = convivencia.marcar_revision(
             analisis_id, str(datos.get("revision", "")), str(request.usuario_movil["_id"]),
+            salon_registro_movil(request),
         )
     except Exception as exc:
         print(f"[convivencia-debug] movil revisar fallo: {type(exc).__name__}: {exc}")
@@ -368,10 +383,10 @@ def api_movil_convivencia_revisar(request, analisis_id):
 @csrf_exempt
 @require_http_methods(["POST"])
 @requiere_token_movil
-@requiere_director_movil
+@requiere_personal_movil
 def api_movil_convivencia_borrar(request, analisis_id):
     try:
-        borrados = convivencia.borrar_analisis(analisis_id)
+        borrados = convivencia.borrar_analisis(analisis_id, salon_registro_movil(request))
     except Exception as exc:
         print(f"[convivencia-debug] movil borrar fallo: {type(exc).__name__}: {exc}")
         borrados = 0
@@ -383,10 +398,10 @@ def api_movil_convivencia_borrar(request, analisis_id):
 @csrf_exempt
 @require_http_methods(["POST"])
 @requiere_token_movil
-@requiere_director_movil
+@requiere_personal_movil
 def api_movil_convivencia_limpiar(request):
     try:
-        borrados = convivencia.borrar_todos()
+        borrados = convivencia.borrar_todos(salon_registro_movil(request))
     except Exception as exc:
         print(f"[convivencia-debug] movil limpiar fallo: {type(exc).__name__}: {exc}")
         borrados = 0

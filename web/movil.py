@@ -167,10 +167,9 @@ def requiere_docente_movil(vista):
 
 def requiere_director_movil(vista):
     """Decorador extra: exige que el usuario tenga es_director=True.
-    Protege Convivencia escolar, igual que requiere_director en la web.
-    Registro de asistencia (ML) NO lo usa: lo marca el docente de cada
-    aula (requiere_personal_movil). Alumnos, Timbre, Matriculas y
-    Asuntos son para cualquier personal, como en la web."""
+    Ya no protege Convivencia escolar: esa seccion es de todo el personal,
+    cada salon con la suya (el docente solo ve su aula; la direccion, todas).
+    Registro de asistencia (ML) lo marca el docente de cada aula."""
     @wraps(vista)
     def envoltura(request, *args, **kwargs):
         if not request.usuario_movil.get("es_director"):

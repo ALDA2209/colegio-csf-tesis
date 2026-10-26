@@ -11,7 +11,7 @@ from django.shortcuts import render
 
 from . import convivencia
 from .alumnos import alumnos_aprobados
-from .auth import requiere_director, requiere_personal, usuario_actual
+from .auth import requiere_personal, usuario_actual
 from .demo import SALONES, alumnos_del_registro, puede_marcar_registro_web, salon_registro_web
 from .registro_ml import ESTADOS_LABELS, listar_registro_fecha, resumen_por_fechas
 
@@ -62,20 +62,30 @@ def panel_historial_ra(request):
     return render(request, "panel/historial_ra.html", contexto)
 
 
-@requiere_director
+@requiere_personal
 def panel_historial_ce(request):
+    """Docente: solo el de su aula. Direccion: todos, con el salon de cada registro
+    y un filtro para ver un salon a la vez (?salon=)."""
+    salon = salon_registro_web(request)
+    salon_filtro = salon
+    if not salon:
+        pedido = request.GET.get("salon", "")
+        salon_filtro = pedido if pedido in convivencia.salones_con_orden() else None
     filtro = request.GET.get("filtro", "todos")
     if filtro not in convivencia.FILTROS_COMPLETO:
         filtro = "todos"
     try:
-        registros = convivencia.listar_registro_vivo(filtro)
-        total, con_novedad, sin_novedad = convivencia.contar_registro_vivo()
+        registros = convivencia.listar_registro_vivo(filtro, salon=salon_filtro)
+        total, con_novedad, sin_novedad = convivencia.contar_registro_vivo(salon_filtro)
     except Exception as error:
         print(f"[convivencia-debug] historial C.E. fallo: {type(error).__name__}: {error}")
         registros, total, con_novedad, sin_novedad = [], 0, 0, 0
     contexto = {
         "usuario_nombre": usuario_actual(request),
         "filtro": filtro,
+        "salon": salon,
+        "salon_filtro": salon_filtro or "",
+        "salones_filtro": convivencia.salones_con_orden(),
         "registros": registros,
         "total": total,
         "n_alertas": con_novedad,

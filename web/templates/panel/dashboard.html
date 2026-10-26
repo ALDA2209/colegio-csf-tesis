@@ -431,7 +431,9 @@
       fila.appendChild(dona); fila.appendChild(leyenda);
       var pie = document.createElement('div'); pie.className = 'text-muted'; pie.style.fontSize = '.85rem'; pie.style.marginTop = '8px';
       pie.textContent = total + ' alumnos · ' + (+s.asistencias_hoy || 0) + ' asistieron hoy';
-      card.appendChild(tit); card.appendChild(fila); card.appendChild(pie); col.appendChild(card); cont.appendChild(col);
+      var conv = document.createElement('div'); conv.className = 'text-muted'; conv.style.fontSize = '.85rem';
+      conv.textContent = 'Convivencia: ' + (+s.convivencia_alerta || 0) + ' con alerta · ' + (+s.convivencia_sin_alerta || 0) + ' sin alerta';
+      card.appendChild(tit); card.appendChild(fila); card.appendChild(pie); card.appendChild(conv); col.appendChild(card); cont.appendChild(col);
     });
   }
 

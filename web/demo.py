@@ -126,8 +126,27 @@ def resumen_por_salon(alumnos, riesgo_completo):
             fila["riesgo_alto"] += 1
         elif r.get("riesgo") == "Medio":
             fila["riesgo_medio"] += 1
+    try:
+        from .convivencia import contar_alertas_por_salon
+        conv = contar_alertas_por_salon()
+    except Exception as exc:
+        print(f"[dashboard-debug] convivencia por salon fallo: {type(exc).__name__}: {exc}")
+        conv = {}
+    for fila in por_salon.values():
+        con, sin = conv.get(fila["salon"], (0, 0))
+        fila["convivencia_alerta"] = con
+        fila["convivencia_sin_alerta"] = sin
     orden = SALONES + ["Sin salón"]
     return sorted(por_salon.values(), key=lambda f: orden.index(f["salon"]) if f["salon"] in orden else len(orden))
+
+
+def salon_para_guardar(salon_alcance, salon_elegido=""):
+    """Salon con el que se etiqueta un analisis de Convivencia: el del docente
+    (no puede elegir otro) o, para la direccion, el que elija en el formulario
+    (solo si es un salon valido). Devuelve None si no hay ninguno."""
+    if salon_alcance:
+        return salon_alcance
+    return salon_elegido if salon_elegido in SALONES else None
 
 
 def alumnos_del_registro(alumnos, salon):
@@ -257,7 +276,7 @@ def resumen_dashboard_salon(salon):
     riesgo = [r for r in riesgo_inasistencia_alumnos(limite=None) if r.get("alumno") in nombres]
 
     try:
-        con_alerta, sin_alerta = contar_alertas()
+        con_alerta, sin_alerta = contar_alertas(salon)
     except Exception as exc:
         print(f"[dashboard-debug] contar_alertas fallo: {type(exc).__name__}: {exc}")
         con_alerta, sin_alerta = 0, 0
@@ -274,7 +293,8 @@ def resumen_dashboard_salon(salon):
             "alto": sum(1 for r in riesgo if r["riesgo"] == "Alto"),
             "medio": sum(1 for r in riesgo if r["riesgo"] == "Medio"),
         },
-        # Convivencia es institucional (igual que el timbre), no por salon.
+        # Convivencia es independiente por salon; el timbre sigue siendo general
+        # porque suena para toda la institucion.
         "convivencia_resumen": {
             "alerta": con_alerta,
             "sin_alerta": sin_alerta,

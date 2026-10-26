@@ -24,17 +24,24 @@
   <h4 class="mb-0" style="color: var(--azul); font-weight:800;">Historial de C.E.</h4>
   <a href="{% url 'panel_convivencia' %}" class="btn btn-sm btn-outline-secondary">Ir a Convivencia escolar</a>
 </div>
-<p class="text-muted small">Todo lo que analizo la camara en vivo, con y sin alerta. Lo que no tuvo novedad se borra solo a los {{ dias }} dias; las alertas se quedan hasta que las borres.</p>
+<p class="text-muted small">{% if salon %}Aula: <strong>{{ salon }}</strong>. {% endif %}Todo lo que analizo la camara en vivo, con y sin alerta. Lo que no tuvo novedad se borra solo a los {{ dias }} dias; las alertas se quedan hasta que las borres.</p>
+{% if not salon %}
 <div class="hce-tabs">
-  <a href="?filtro=todos" class="hce-tab {% if filtro == 'todos' %}activo{% endif %}">Todos ({{ total }})</a>
-  <a href="?filtro=alertas" class="hce-tab {% if filtro == 'alertas' %}activo{% endif %}">Alertas ({{ n_alertas }})</a>
-  <a href="?filtro=sin_novedad" class="hce-tab {% if filtro == 'sin_novedad' %}activo{% endif %}">Sin novedad ({{ n_sin_novedad }})</a>
+  <a href="?filtro={{ filtro }}" class="hce-tab {% if not salon_filtro %}activo{% endif %}">Todos los salones</a>
+  {% for s in salones_filtro %}<a href="?filtro={{ filtro }}&salon={{ s|urlencode }}" class="hce-tab {% if salon_filtro == s %}activo{% endif %}">{{ s }}</a>{% endfor %}
+</div>
+{% endif %}
+<div class="hce-tabs">
+  <a href="?filtro=todos{% if salon_filtro and not salon %}&salon={{ salon_filtro|urlencode }}{% endif %}" class="hce-tab {% if filtro == 'todos' %}activo{% endif %}">Todos ({{ total }})</a>
+  <a href="?filtro=alertas{% if salon_filtro and not salon %}&salon={{ salon_filtro|urlencode }}{% endif %}" class="hce-tab {% if filtro == 'alertas' %}activo{% endif %}">Alertas ({{ n_alertas }})</a>
+  <a href="?filtro=sin_novedad{% if salon_filtro and not salon %}&salon={{ salon_filtro|urlencode }}{% endif %}" class="hce-tab {% if filtro == 'sin_novedad' %}activo{% endif %}">Sin novedad ({{ n_sin_novedad }})</a>
 </div>
 <div class="card card-metric p-3">
   {% for r in registros %}
   <div class="hce-reg">
     <div class="hce-cab">
       <span class="hce-chip hce-n-{{ r.nivel }}">{% if r.nivel == 'ninguna' %}Sin alerta{% else %}Alerta {{ r.nivel }}{% endif %}</span>
+      {% if not salon %}<span class="hce-tag">Salón: {{ r.salon }}</span>{% endif %}
       <strong>{{ r.confianza_pct }}%</strong>
       {% if r.se_borra_solo %}<span class="hce-tag">Se borra solo</span>{% else %}<span class="hce-tag guarda">Se conserva</span>{% endif %}
     </div>

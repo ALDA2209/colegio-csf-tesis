@@ -363,9 +363,33 @@ def _coleccion():
     return get_collection("convivencia_analisis")
 
 
-def guardar_analisis(usuario_id, archivo, tipo, modelo, resultado):
-    """Guarda SOLO el resultado (nunca la imagen ni el video)."""
+SIN_SALON = "Sin salón"
+
+
+def _salones():
+    from .demo import SALONES
+    return list(SALONES)
+
+
+def salones_con_orden():
+    """Salones en orden (Cuna, 4 años, 5 años) y al final 'Sin salón'."""
+    return _salones() + [SIN_SALON]
+
+
+def _filtro_salon(salon):
+    """Filtro de Mongo por aula. None = todas; 'Sin salón' = lo que no tiene aula."""
+    if not salon:
+        return {}
+    if salon == SIN_SALON:
+        return {"salon": {"$nin": _salones()}}
+    return {"salon": salon}
+
+
+def guardar_analisis(usuario_id, archivo, tipo, modelo, resultado, salon=None):
+    """Guarda SOLO el resultado (nunca la imagen ni el video). Cada analisis queda
+    asociado al salon de la camara, para que cada aula tenga su propio historial."""
     documento = {
+        "salon": salon or None,
         "fecha": datetime.now(timezone.utc),
         "usuario_id": usuario_id,
         "archivo": (archivo or "")[:120],
@@ -377,27 +401,36 @@ def guardar_analisis(usuario_id, archivo, tipo, modelo, resultado):
     return str(_coleccion().insert_one(documento).inserted_id)
 
 
-def contar_analisis():
-    """Devuelve (pendientes, revisados)."""
-    revisados = _coleccion().count_documents({"revision": {"$in": list(REVISIONES)}})
-    total = _coleccion().count_documents({})
+def contar_analisis(salon=None):
+    """Devuelve (pendientes, revisados). Con salon, solo de esa aula."""
+    base = _filtro_salon(salon)
+    revisados = _coleccion().count_documents({**base, "revision": {"$in": list(REVISIONES)}})
+    total = _coleccion().count_documents(base)
     return total - revisados, revisados
 
 
-def contar_alertas():
-    """Devuelve (con_alerta, sin_alerta) de todo el historial de analisis
-    de convivencia. Para la dona del Dashboard."""
-    con_alerta = _coleccion().count_documents({"resultado.alerta": True})
-    total = _coleccion().count_documents({})
+def contar_alertas(salon=None):
+    """Devuelve (con_alerta, sin_alerta) del historial de analisis de convivencia
+    (de un salon, o de todos). Para la dona del Dashboard."""
+    base = _filtro_salon(salon)
+    con_alerta = _coleccion().count_documents({**base, "resultado.alerta": True})
+    total = _coleccion().count_documents(base)
     return con_alerta, total - con_alerta
 
 
-def listar_analisis(limite=30, ver="pendientes"):
-    """ver="pendientes": sin revisar. ver="revisados": ya marcados (confirmada / falsa alarma)."""
+def contar_alertas_por_salon():
+    """{salon: (con_alerta, sin_alerta)} para cada aula (Dashboard de la direccion)."""
+    return {s: contar_alertas(s) for s in salones_con_orden()}
+
+
+def listar_analisis(limite=30, ver="pendientes", salon=None):
+    """ver="pendientes": sin revisar. ver="revisados": ya marcados (confirmada / falsa alarma).
+    Con salon, solo los de esa aula."""
     if ver == "revisados":
         filtro = {"revision": {"$in": list(REVISIONES)}}
     else:
         filtro = {"revision": {"$nin": list(REVISIONES)}}
+    filtro.update(_filtro_salon(salon))
     filas = []
     for doc in _coleccion().find(filtro).sort("fecha", -1).limit(limite):
         res = doc.get("resultado") or {}
@@ -411,6 +444,7 @@ def listar_analisis(limite=30, ver="pendientes"):
         revision = doc.get("revision")
         filas.append({
             "id": str(doc["_id"]),
+            "salon": doc.get("salon") or SIN_SALON,
             "fecha": fecha_txt,
             "archivo": doc.get("archivo", ""),
             "tipo": doc.get("tipo", ""),
@@ -425,7 +459,17 @@ def listar_analisis(limite=30, ver="pendientes"):
     return filas
 
 
-def marcar_revision(analisis_id, revision, usuario_id=None):
+def listar_analisis_por_salon(ver="pendientes", limite=30):
+    """Para la direccion: [{'salon', 'filas'}] con cada aula separada (solo las que tienen algo)."""
+    grupos = []
+    for salon in salones_con_orden():
+        filas = listar_analisis(limite=limite, ver=ver, salon=salon)
+        if filas:
+            grupos.append({"salon": salon, "filas": filas})
+    return grupos
+
+
+def marcar_revision(analisis_id, revision, usuario_id=None, salon=None):
     """El director confirma la alerta o la descarta como falsa alarma.
     Sirve para medir los aciertos del sistema en la tesis."""
     if revision not in REVISIONES:
@@ -435,7 +479,7 @@ def marcar_revision(analisis_id, revision, usuario_id=None):
     except (InvalidId, TypeError):
         return False
     resultado = _coleccion().update_one(
-        {"_id": oid},
+        {"_id": oid, **_filtro_salon(salon)},
         {"$set": {
             "revision": revision,
             "revisado_por": usuario_id,
@@ -445,18 +489,18 @@ def marcar_revision(analisis_id, revision, usuario_id=None):
     return resultado.matched_count == 1
 
 
-def borrar_analisis(analisis_id):
-    """Borra UN analisis del historial. Devuelve cuantos borro (0 o 1)."""
+def borrar_analisis(analisis_id, salon=None):
+    """Borra UN analisis del historial (solo de ese salon, si se indica). Devuelve cuantos borro (0 o 1)."""
     try:
         oid = ObjectId(analisis_id)
     except (InvalidId, TypeError):
         return 0
-    return _coleccion().delete_one({"_id": oid}).deleted_count
+    return _coleccion().delete_one({"_id": oid, **_filtro_salon(salon)}).deleted_count
 
 
-def borrar_todos():
-    """Vacia el historial. Devuelve cuantos analisis borro."""
-    return _coleccion().delete_many({}).deleted_count
+def borrar_todos(salon=None):
+    """Vacia el historial (solo el de ese salon, si se indica). Devuelve cuantos analisis borro."""
+    return _coleccion().delete_many(_filtro_salon(salon)).deleted_count
 
 
 # ------------------------------------------------- historial completo (camara en vivo)
@@ -487,13 +531,14 @@ def _asegurar_indice_vivo():
         print(f"[convivencia-debug] indice vivo fallo: {type(exc).__name__}: {exc}")
 
 
-def guardar_registro_vivo(usuario_id, archivo, modelo, resultado):
+def guardar_registro_vivo(usuario_id, archivo, modelo, resultado, salon=None):
     """Guarda un fotograma de la camara en vivo (con o sin novedad). Solo texto."""
     _asegurar_indice_vivo()
     ahora = datetime.now(timezone.utc)
     alerta = bool(resultado.get("alerta"))
     con_novedad = alerta or bool(resultado.get("posible_agresion"))
     documento = {
+        "salon": salon or None,
         "fecha": ahora,
         "usuario_id": usuario_id,
         "archivo": (archivo or "")[:120],
@@ -517,19 +562,22 @@ def _filtro_completo(filtro):
     return {}
 
 
-def contar_registro_vivo():
-    """Devuelve (total, con_novedad, sin_novedad) del historial completo."""
-    total = _coleccion_vivo().count_documents({})
-    con = _coleccion_vivo().count_documents({"con_novedad": True})
+def contar_registro_vivo(salon=None):
+    """Devuelve (total, con_novedad, sin_novedad) del historial completo (de un salon, o de todos)."""
+    base = _filtro_salon(salon)
+    total = _coleccion_vivo().count_documents(base)
+    con = _coleccion_vivo().count_documents({**base, "con_novedad": True})
     return total, con, total - con
 
 
-def listar_registro_vivo(filtro="todos", limite=100):
-    """Del mas reciente al mas antiguo. filtro: todos | alertas | sin_novedad."""
+def listar_registro_vivo(filtro="todos", limite=100, salon=None):
+    """Del mas reciente al mas antiguo. filtro: todos | alertas | sin_novedad.
+    Con salon, solo ese salon."""
     if filtro not in FILTROS_COMPLETO:
         filtro = "todos"
     filas = []
-    for doc in _coleccion_vivo().find(_filtro_completo(filtro)).sort("fecha", -1).limit(limite):
+    consulta = {**_filtro_completo(filtro), **_filtro_salon(salon)}
+    for doc in _coleccion_vivo().find(consulta).sort("fecha", -1).limit(limite):
         fecha = doc.get("fecha")
         if fecha is not None:
             if fecha.tzinfo is None:
@@ -539,6 +587,7 @@ def listar_registro_vivo(filtro="todos", limite=100):
             fecha_txt = ""
         filas.append({
             "id": str(doc["_id"]),
+            "salon": doc.get("salon") or SIN_SALON,
             "fecha": fecha_txt,
             "nivel": doc.get("nivel", "ninguna"),
             "alerta": bool(doc.get("alerta")),

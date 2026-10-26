@@ -1,13 +1,16 @@
-"""Vista del panel web para "Convivencia escolar": el director sube una
-imagen o un video corto, Gemini lo analiza y devuelve una alerta con su
-nivel de confianza. Solo para el director (igual que Registro de asistencia).
+"""Vista del panel web para "Convivencia escolar": se sube una imagen,
+un video corto o se usa la camara en vivo, Gemini lo analiza y devuelve una
+alerta con su nivel de confianza. Cada salon tiene su Convivencia
+independiente: el docente solo ve y revisa lo de su aula; la direccion ve
+todos los salones por separado, con el nombre del salon.
 La IA solo alerta: la decision siempre es de una persona."""
 from django.contrib import messages
 from django.shortcuts import redirect, render
 from django.urls import reverse
 
 from . import convivencia
-from .auth import requiere_director, usuario_actual, usuario_id_actual
+from .auth import requiere_personal, usuario_actual, usuario_id_actual
+from .demo import SALONES, salon_para_guardar, salon_registro_web
 
 
 def _volver(ver):
@@ -15,24 +18,30 @@ def _volver(ver):
     return redirect(destino + ("?ver=revisados" if ver == "revisados" else ""))
 
 
-def _conteos():
+def _conteos(salon):
     try:
-        return convivencia.contar_analisis()
+        return convivencia.contar_analisis(salon)
     except Exception as error:
         print(f"[convivencia-debug] contar_analisis fallo: {type(error).__name__}: {error}")
         return 0, 0
 
 
-def _historial(ver):
+def _historial(ver, salon):
+    """Lista de grupos [{'salon', 'filas'}]: un grupo (su aula) para el docente,
+    uno por salon para la direccion."""
     try:
-        return convivencia.listar_analisis(ver=ver)
+        if salon:
+            filas = convivencia.listar_analisis(ver=ver, salon=salon)
+            return [{"salon": salon, "filas": filas}] if filas else []
+        return convivencia.listar_analisis_por_salon(ver=ver)
     except Exception as error:
         print(f"[convivencia-debug] listar_analisis fallo: {type(error).__name__}: {error}")
         return []
 
 
-@requiere_director
+@requiere_personal
 def panel_convivencia(request):
+    salon = salon_registro_web(request)  # None = direccion (o docente sin salon): ve todos
     ver = "revisados" if request.GET.get("ver") == "revisados" else "pendientes"
     resultado = None
     error = None
@@ -48,6 +57,7 @@ def panel_convivencia(request):
                     request.POST.get("analisis_id", ""),
                     request.POST.get("revision", ""),
                     usuario_id_actual(request),
+                    salon,
                 )
             except Exception as exc:
                 print(f"[convivencia-debug] marcar_revision fallo: {type(exc).__name__}: {exc}")
@@ -61,9 +71,9 @@ def panel_convivencia(request):
             borrados = 0
             try:
                 if accion == "borrar":
-                    borrados = convivencia.borrar_analisis(request.POST.get("analisis_id", ""))
+                    borrados = convivencia.borrar_analisis(request.POST.get("analisis_id", ""), salon)
                 else:
-                    borrados = convivencia.borrar_todos()
+                    borrados = convivencia.borrar_todos(salon)
             except Exception as exc:
                 print(f"[convivencia-debug] {accion} fallo: {type(exc).__name__}: {exc}")
             if borrados:
@@ -76,8 +86,11 @@ def panel_convivencia(request):
             return _volver(ver)
 
         archivo = request.FILES.get("archivo")
+        salon_guardar = salon_para_guardar(salon, request.POST.get("salon", ""))
         if not archivo:
             error = "Elige una imagen o un video para analizar."
+        elif not salon_guardar:
+            error = "Elige el salon que estas analizando."
         else:
             clasificado = convivencia.tipo_archivo(archivo.name, archivo.content_type)
             if clasificado is None:
@@ -112,6 +125,7 @@ def panel_convivencia(request):
                             try:
                                 convivencia.guardar_registro_vivo(
                                     usuario_id_actual(request), archivo.name, respuesta["modelo"], resultado,
+                                    salon_guardar,
                                 )
                             except Exception as exc:
                                 print(f"[convivencia-debug] registro vivo fallo: {type(exc).__name__}: {exc}")
@@ -119,7 +133,7 @@ def panel_convivencia(request):
                             try:
                                 convivencia.guardar_analisis(
                                     usuario_id_actual(request), archivo.name, tipo,
-                                    respuesta["modelo"], resultado,
+                                    respuesta["modelo"], resultado, salon_guardar,
                                 )
                             except Exception as exc:
                                 print(f"[convivencia-debug] guardar_analisis fallo: {type(exc).__name__}: {exc}")
@@ -127,12 +141,15 @@ def panel_convivencia(request):
                     else:
                         error = respuesta["error"]
 
-    conteos = _conteos()
+    conteos = _conteos(salon)
     contexto = {
         "usuario_nombre": usuario_actual(request),
+        "salon": salon,
+        "salones": SALONES,
+        "salon_elegido": request.POST.get("salon", ""),
         "resultado": resultado,
         "error": error,
-        "historial": _historial(ver),
+        "grupos": _historial(ver, salon),
         "ver": ver,
         "n_pendientes": conteos[0],
         "n_revisados": conteos[1],

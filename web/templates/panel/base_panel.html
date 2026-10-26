@@ -521,10 +521,8 @@
                   {% else %}
                 <a href="{% url 'panel_historial_ra' %}" class="panel-link panel-sublink {% if request.resolver_match.url_name == 'panel_historial_ra' %}active{% endif %}"><span class="panel-link-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg></span>Historial de R.A.</a>
                   {% endif %}
-                  {% if es_director %}
                   <a href="{% url 'panel_convivencia' %}" class="panel-link panel-sublink {% if request.resolver_match.url_name == 'panel_convivencia' %}active{% endif %}"><span class="panel-link-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v5c0 5 3.4 8.5 8 10 4.6-1.5 8-5 8-10V6l-8-3Z"></path><path d="M9 12l2 2 4-4"></path></svg></span>Convivencia escolar</a>
                 <a href="{% url 'panel_historial_ce' %}" class="panel-link panel-sublink panel-subsublink {% if request.resolver_match.url_name == 'panel_historial_ce' %}active{% endif %}"><span class="panel-link-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg></span>Historial de C.E.</a>
-                  {% endif %}
                 {% endif %}
                 <a href="{% url 'panel_riesgo_inasistencia' %}" class="panel-link panel-sublink {% if request.resolver_match.url_name == 'panel_riesgo_inasistencia' %}active{% endif %}"><span class="panel-link-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg></span>Clasificación ML</a>
               </div>
