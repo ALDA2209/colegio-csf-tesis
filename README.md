@@ -81,6 +81,15 @@ cuenta de SENATI (`1176049@senati.pe`), con `Reply-To` apuntando a
 "simplifica" esto y vuelve a poner un remitente Gmail falso, los correos
 se van a bloquear otra vez.**
 
+**Avisos a la administracion:** cada registro nuevo de `/registro/` (cuenta
+de familia con la matricula del hijo/a, o cuenta de personal) y cada mensaje
+del formulario de contacto mandan un correo de aviso a la direccion fija
+`CORREO_ADMIN` (constante en `web/correo.py`, hoy `pasivi22@gmail.com`),
+con asunto "Nuevo registro pendiente de aprobacion" o "Nuevo mensaje - ...".
+Asi el personal se entera de las solicitudes sin tener que abrir el panel.
+Para cambiar el destinatario hay que editar esa constante y volver a
+desplegar.
+
 `enviar_correo(destinatario, asunto, cuerpo)` es la funcion compartida que
 usan `views.py` (formulario de contacto), `panel.py`/`panel_alumnos.py`
 (aprobaciones) y `movil.py` (las mismas acciones pero desde el app). El
