@@ -38,7 +38,7 @@
           <p style="font-weight:700; margin:0 0 6px; color:#1a3a5c;" id="pasos-titulo">¿Cómo funciona la matrícula?</p>
           <ol style="margin:0; padding-left:20px; line-height:1.55;" id="pasos-lista">
             <li>Completas este formulario con tus datos y los de tu hijo/a.</li>
-            <li>La administración del colegio revisa la solicitud y la aprueba o la rechaza.</li>
+            <li>La administración del colegio revisa tu cuenta y la matrícula de tu hijo/a, y las aprueba o las rechaza.</li>
             <li>Si se aprueba, te llega un correo para confirmar tu cuenta.</li>
             <li>Inicias sesión y ves sus entradas y salidas desde el panel o la app.</li>
           </ol>
@@ -159,7 +159,7 @@
       var lista = document.getElementById('pasos-lista');
       if (lista) {
         var pasos = esFamilia
-          ? ['Completas este formulario con tus datos y los de tu hijo/a.', 'La administración del colegio revisa la solicitud y la aprueba o la rechaza.', 'Si se aprueba, te llega un correo para confirmar tu cuenta.', 'Inicias sesión y ves sus entradas y salidas desde el panel o la app.']
+          ? ['Completas este formulario con tus datos y los de tu hijo/a.', 'La administración del colegio revisa tu cuenta y la matrícula de tu hijo/a, y las aprueba o las rechaza.', 'Si se aprueba, te llega un correo para confirmar tu cuenta.', 'Inicias sesión y ves sus entradas y salidas desde el panel o la app.']
           : ['Completas este formulario con tus datos.', 'La administración del colegio revisa la solicitud y la aprueba o la rechaza.', 'Si se aprueba, te llega un correo para confirmar tu cuenta.', 'Inicias sesión y usas el panel o la app del personal.'];
         lista.innerHTML = '';
         pasos.forEach(function(x) { var li = document.createElement('li'); li.textContent = x; lista.appendChild(li); });
