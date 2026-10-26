@@ -23,7 +23,7 @@ from .alumnos import (
     listar_solicitudes_pendientes,
     rechazar_justificacion,
 )
-from .demo import nombres_alumnos_del_salon
+from .demo import nombres_alumnos_del_salon, salon_registro_movil
 from .ml_asistencia import riesgo_inasistencia_alumnos
 from .movil import requiere_personal_movil, requiere_token_movil
 
@@ -48,7 +48,7 @@ def _justificacion_json(j):
 def api_movil_riesgo_inasistencia(request):
     """Clasificacion ML: alumnos con riesgo Alto o Medio, de mayor a menor."""
     alumnos = riesgo_inasistencia_alumnos(limite=None)
-    salon = getattr(request, "demo_salon", "")
+    salon = salon_registro_movil(request)
     if salon:
         # Modo demostracion: el docente simulado solo ve los alumnos de su salon.
         propios = nombres_alumnos_del_salon(salon)
@@ -68,7 +68,7 @@ def api_movil_justificaciones(request):
     aprobados = alumnos_aprobados()
     pend = listar_solicitudes_pendientes()
     hist = listar_faltas_justificadas()
-    salon = getattr(request, "demo_salon", "")
+    salon = salon_registro_movil(request)
     if salon:
         # Modo demostracion: el docente simulado solo ve los de su salon.
         propios = nombres_alumnos_del_salon(salon)

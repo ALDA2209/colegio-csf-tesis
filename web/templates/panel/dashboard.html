@@ -222,6 +222,11 @@
   </div>
 </div>
 
+<div id="dashPorSalonWrap" class="mb-3" style="display:none;">
+  <div class="dash-chart-title mb-2">Por salón <span class="text-muted" style="font-weight:500; font-size:.85rem;">(el gráfico de riesgo de arriba es el total de todos los salones juntos)</span></div>
+  <div class="row g-3" id="dashPorSalon"></div>
+</div>
+
 <div class="card card-metric p-3">
   <div class="d-flex justify-content-between align-items-center mb-2">
     <div class="dash-chart-title mb-0"><span class="dash-live-dot"></span>Actividad en vivo</div>
@@ -385,6 +390,51 @@
     dona.setAttribute('aria-label', 'Convivencia: ' + alerta + ' con alerta, ' + sinAlerta + ' sin alerta');
   }
 
+  function pintarPorSalon(lista) {
+    var wrap = document.getElementById('dashPorSalonWrap');
+    var cont = document.getElementById('dashPorSalon');
+    if (!wrap || !cont) return;
+    if (!lista || !lista.length) { wrap.style.display = 'none'; return; }
+    wrap.style.display = '';
+    cont.innerHTML = '';
+    lista.forEach(function (s) {
+      var alto = +s.riesgo_alto || 0, medio = +s.riesgo_medio || 0, total = +s.total_alumnos || 0;
+      var resto = Math.max(total - alto - medio, 0);
+      var fondo;
+      if (total === 0) { fondo = '#d9dee8'; }
+      else {
+        var pAlto = (alto / total) * 100, pMedio = pAlto + (medio / total) * 100;
+        fondo = 'conic-gradient(' + COLOR_RIESGO_ALTO + ' 0 ' + pAlto + '%, ' + COLOR_RIESGO_MEDIO + ' ' + pAlto + '% ' + pMedio + '%, #d9dee8 ' + pMedio + '% 100%)';
+      }
+      var col = document.createElement('div'); col.className = 'col-md-6 col-xl-4';
+      var card = document.createElement('div'); card.className = 'card card-metric p-3 h-100';
+      var tit = document.createElement('div'); tit.className = 'dash-chart-title'; tit.textContent = 'Salón: ' + s.salon;
+      var fila = document.createElement('div'); fila.className = 'dash-donut-wrap';
+      var dona = document.createElement('div'); dona.className = 'dash-donut'; dona.style.background = fondo;
+      dona.setAttribute('role', 'img');
+      dona.setAttribute('aria-label', s.salon + ': ' + alto + ' en riesgo alto, ' + medio + ' en riesgo medio, ' + resto + ' sin riesgo');
+      var hueco = document.createElement('div'); hueco.className = 'dash-donut-hole';
+      var num = document.createElement('span'); num.className = 'dash-donut-total'; num.textContent = alto + medio;
+      var lbl = document.createElement('span'); lbl.className = 'dash-donut-total-label'; lbl.textContent = 'en riesgo';
+      hueco.appendChild(num); hueco.appendChild(lbl); dona.appendChild(hueco);
+      var leyenda = document.createElement('div'); leyenda.className = 'dash-donut-legend';
+      function item(color, texto, valor) {
+        var it = document.createElement('div'); it.className = 'dash-donut-legend-item';
+        var dot = document.createElement('span'); dot.className = 'dash-donut-dot'; dot.style.background = color;
+        var l = document.createElement('span'); l.className = 'dash-donut-legend-label'; l.textContent = texto;
+        var v = document.createElement('span'); v.className = 'dash-donut-legend-value'; v.textContent = valor;
+        it.appendChild(dot); it.appendChild(l); it.appendChild(v); leyenda.appendChild(it);
+      }
+      item(COLOR_RIESGO_ALTO, 'Riesgo alto', alto);
+      item(COLOR_RIESGO_MEDIO, 'Riesgo medio', medio);
+      item('#d9dee8', 'Sin riesgo', resto);
+      fila.appendChild(dona); fila.appendChild(leyenda);
+      var pie = document.createElement('div'); pie.className = 'text-muted'; pie.style.fontSize = '.85rem'; pie.style.marginTop = '8px';
+      pie.textContent = total + ' alumnos · ' + (+s.asistencias_hoy || 0) + ' asistieron hoy';
+      card.appendChild(tit); card.appendChild(fila); card.appendChild(pie); col.appendChild(card); cont.appendChild(col);
+    });
+  }
+
   function renderDashboard(datos) {
     var elTotal = document.getElementById('dashTotalAlumnos');
     var elAsist = document.getElementById('dashAsistenciasHoy');
@@ -401,6 +451,7 @@
 
     pintarDona(datos.riesgo_resumen);
     pintarDonaConvivencia(datos.convivencia_resumen);
+    pintarPorSalon(datos.por_salon);
   }
 
   function actualizarDesdeServidor() {

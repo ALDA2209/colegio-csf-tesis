@@ -27,7 +27,7 @@ from .alumnos import (
 )
 from .auth import requiere_login, usuario_actual, usuario_id_actual, usuario_rol
 from .correo import enviar_correo
-from .demo import salon_demo
+from .demo import salon_registro_web
 from .mongo import get_collection
 def _correo_del_padre(padre_id):
     """Devuelve (nombre, email) del padre dueño de ese alumno, o (None, None)
@@ -94,7 +94,7 @@ def panel_alumnos(request):
         return redirect("panel_inicio")
     pendientes = alumnos_pendientes()
     aprobados = alumnos_aprobados()
-    salon = salon_demo(request)
+    salon = salon_registro_web(request)
     if salon:
         # Modo demostracion: el docente simulado solo ve los alumnos de su salon.
         pendientes = [a for a in pendientes if a.get("salon") == salon]

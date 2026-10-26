@@ -59,6 +59,7 @@ from .demo import (
     hay_familia_demo,
     opciones_selector,
     puede_marcar_registro_movil,
+    resumen_por_salon,
     resumen_dashboard_salon,
     salon_registro_movil,
     vista_efectiva_movil,
@@ -144,9 +145,10 @@ def requiere_personal_movil(vista):
     return envoltura
 
 def _solo_salon(request, alumnos):
-    """Modo demostracion: si la cuenta admin esta viendo como docente simulado,
-    deja solo los alumnos de su salon (igual que el panel web)."""
-    salon = getattr(request, "demo_salon", "")
+    """Si quien consulta es un docente (real con salon asignado, o simulado en el
+    modo demostracion), deja solo los alumnos de su salon (igual que el panel
+    web). La direccion ve todos."""
+    salon = salon_registro_movil(request)
     if not salon:
         return alumnos
     return [a for a in alumnos if a.get("salon") == salon]
@@ -980,6 +982,7 @@ def resumen_dashboard():
         con_alerta, sin_alerta = 0, 0
     return {
         "total_alumnos": total_alumnos,
+        "por_salon": resumen_por_salon(alumnos_aprobados(), riesgo_completo),
         "asistencias_hoy": asistencias_hoy,
         "eventos_timbre_hoy": eventos_timbre_hoy,
         "serie_asistencias": serie_asistencias,
@@ -1003,8 +1006,9 @@ def resumen_dashboard():
 def api_movil_estadisticas_resumen(request):
     """Resumen completo para la pantalla de 'Graficos y estadisticas' de
     la app movil -- ver resumen_dashboard()."""
-    if getattr(request, "demo_salon", ""):
-        return JsonResponse(resumen_dashboard_salon(request.demo_salon))
+    salon_datos = salon_registro_movil(request)
+    if salon_datos:
+        return JsonResponse(resumen_dashboard_salon(salon_datos))
     return JsonResponse(resumen_dashboard())
 
 

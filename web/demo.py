@@ -96,6 +96,40 @@ def salon_registro_movil(request):
     return usuario.get("salon") or None
 
 
+def resumen_por_salon(alumnos, riesgo_completo):
+    """Para la direccion: un resumen por salon (alumnos, asistencias de hoy y
+    riesgo alto/medio), para ver cada aula por separado ademas del total."""
+    from . import alumnos as al
+
+    inicio, fin = al._rango_dia_utc(0)
+    entradas_hoy = {
+        str(i) for i in al._coleccion_eventos().distinct(
+            "alumno_id", {"tipo": "entrada", "timestamp": {"$gte": inicio, "$lt": fin}}
+        )
+    }
+    nombre_a_salon = {}
+    por_salon = {}
+    for a in alumnos:
+        salon = a.get("salon") or "Sin salón"
+        nombre = f"{a.get('nombre', '')} {a.get('apellidos', '')}".strip()
+        nombre_a_salon[nombre] = salon
+        fila = por_salon.setdefault(salon, {"salon": salon, "total_alumnos": 0, "asistencias_hoy": 0,
+                                            "riesgo_alto": 0, "riesgo_medio": 0})
+        fila["total_alumnos"] += 1
+        if str(a["_id"]) in entradas_hoy:
+            fila["asistencias_hoy"] += 1
+    for r in riesgo_completo:
+        fila = por_salon.get(nombre_a_salon.get(r.get("alumno")))
+        if fila is None:
+            continue
+        if r.get("riesgo") == "Alto":
+            fila["riesgo_alto"] += 1
+        elif r.get("riesgo") == "Medio":
+            fila["riesgo_medio"] += 1
+    orden = SALONES + ["Sin salón"]
+    return sorted(por_salon.values(), key=lambda f: orden.index(f["salon"]) if f["salon"] in orden else len(orden))
+
+
 def alumnos_del_registro(alumnos, salon):
     """Deja solo los alumnos de ese salon (o todos si salon es None)."""
     if not salon:
