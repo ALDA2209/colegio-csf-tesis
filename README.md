@@ -352,7 +352,8 @@ un submenu desplegable. Orden actual:
 3. **Matriculas** y **Asuntos** (solo personal)
 4. **Registro de asistencia** (`/panel/registro-ml/`, con su Historial de
    R.A.) -- lo marca el docente de cada aula; y **Convivencia escolar**
-   (`/panel/convivencia/`) -- solo director
+   (`/panel/convivencia/`, con su Historial de C.E.) -- de todo el personal,
+   cada salon con la suya
 5. **Clasificacion ML** (`/panel/riesgo-inasistencia/`)
 
 La familia ve un menu mas corto: Inicio, Informacion familiar (`mis-hijos`)
@@ -366,7 +367,7 @@ azul, modo claro y oscuro.
 | `panel_justificaciones.py` | Pagina Justificaciones: el personal aprueba o rechaza las solicitudes de los padres, ve el historial y puede justificar una falta directamente (cuando el padre aviso por otro medio). |
 | `trabajos.py`, `panel_trabajos.py` | **Tareas** (antes "Trabajos"): el personal autoriza a un alumno que no puede asistir (motivo, indicaciones, fecha limite opcional); solo mientras la autorizacion este vigente la familia sube tareas y evidencias (foto, PDF o video corto, guardados en MongoDB con GridFS); el personal revisa y comenta. Colecciones `trabajos_autorizaciones` y `trabajos_entregas`. La misma URL muestra una pantalla u otra segun el rol. |
 | `registro_ml.py`, `panel_ml.py` | **Registro de asistencia**: registro diario manual (asistio / no asistio / tardanza / justifico) que alimenta el modelo de ML. Coleccion `registro_asistencia_ml`. Lo marca el **docente de cada aula** (ve y marca solo su salon; direccion o docente sin salon ve todos). |
-| `convivencia.py`, `panel_convivencia.py` | **Convivencia escolar**: analisis de una imagen o video corto con Gemini para alertar posibles agresiones. La IA solo alerta, nunca sanciona; no se guarda la imagen ni el video, solo el resultado (coleccion `convivencia_analisis`). Solo director. |
+| `convivencia.py`, `panel_convivencia.py` | **Convivencia escolar**: analisis de una imagen o video corto con Gemini para alertar posibles agresiones. La IA solo alerta, nunca sanciona; no se guarda la imagen ni el video, solo el resultado (coleccion `convivencia_analisis`). **Independiente por salon**: cada analisis guarda su `salon`; el docente ve y revisa solo el de su aula y la direccion ve todos separados por salon (al analizar elige el salon). |
 | `movil_ml.py` | Endpoints moviles de Clasificacion ML y Justificaciones (ver abajo). |
 | `movil_tareas.py` | Endpoints moviles de Tareas y Convivencia escolar; reutilizan la logica de `trabajos.py` y `convivencia.py`. |
 
@@ -429,10 +430,14 @@ movil no cambia.
   `--simular` muestra el reparto sin guardar.
 - **Que ve un docente simulado:** solo los alumnos de su salon en Alumnos,
   Justificaciones, Riesgo de inasistencia y Dashboard (alumnos, asistencias,
-  actividad y riesgo; el timbre sigue siendo general). Si ve y marca el
-  Registro de asistencia de su salon. No ve Matriculas ni Convivencia (esas
-  siguen reservadas a directora/admin) y las
+  actividad, riesgo y convivencia; el timbre sigue siendo general porque suena
+  para toda la institucion). Si ve y marca el
+  Registro de asistencia y la Convivencia de su salon. No ve Matriculas y las
   acciones de aprobar o rechazar matriculas quedan bloqueadas.
+- **Docente real:** con un salon asignado (`asignar_salon`) ve lo mismo que el
+  docente simulado de ese salon. **Direccion:** ve todos los salones separados
+  (con el nombre del salon) y el total junto; en el Dashboard hay una tarjeta
+  con donut por salon (riesgo y convivencia) ademas de los graficos generales.
 - **Familia:** muestra el panel de la familia de ejemplo, con su hijo.
 - Al cerrar sesion se limpia el modo demostracion.
 
