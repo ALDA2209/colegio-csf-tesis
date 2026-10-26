@@ -9,6 +9,8 @@
   .hra-fila { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:10px 4px; border-bottom:1px solid rgba(13,27,62,.08); }
   .hra-fila:last-child { border-bottom:none; }
   .hra-nombre { font-weight:700; color:var(--azul); }
+  .hra-salon { margin:16px 0 4px; padding:6px 10px; background:rgba(58,99,232,.10); border-radius:8px; font-weight:800; color:var(--azul); }
+  [data-theme="dark"] .hra-salon { color:var(--oro); background:rgba(255,255,255,.08); }
   .hra-chip { padding:3px 12px; border-radius:999px; font-size:12.5px; font-weight:700; color:#fff; white-space:nowrap; }
   .hra-asistio { background:#2E7D32; } .hra-no_asistio { background:#C62828; } .hra-tardanza { background:#F9A825; }
   .hra-justifico { background:#1565C0; } .hra-sin_marcar { background:#64748B; }
@@ -20,9 +22,9 @@
 {% block content %}
 <div class="d-flex justify-content-between align-items-center mb-1">
   <h4 class="mb-0" style="color: var(--azul); font-weight:800;">Historial de R.A.</h4>
-  <a href="{% url 'panel_registro_ml' %}" class="btn btn-sm btn-outline-secondary">Ir a Registro de asistencia</a>
+  {% if puede_marcar %}<a href="{% url 'panel_registro_ml' %}" class="btn btn-sm btn-outline-secondary">Ir a Registro de asistencia</a>{% endif %}
 </div>
-<p class="text-muted small">{% if salon %}Aula: <strong>{{ salon }}</strong>. {% endif %}Consulta como quedo el registro de asistencia de cada dia. Para marcar, usa Registro de asistencia.</p>
+<p class="text-muted small">{% if salon %}Aula: <strong>{{ salon }}</strong>. {% endif %}Consulta como quedo el registro de asistencia de cada dia.{% if puede_marcar %} Para marcar, usa Registro de asistencia.{% else %} Lo marcan los docentes de cada aula; aqui lo ves por salones.{% endif %}</p>
 {% if fechas %}
   <div class="small text-muted">Elige un dia</div>
   <div class="hra-fechas">
@@ -31,8 +33,12 @@
   <div class="card card-metric p-3">
     <h5 style="font-weight:800;">{{ elegida_txt }}</h5>
     {% if resumen %}<p class="text-muted small mb-2">Asistio {{ resumen.asistio }} &middot; No asistio {{ resumen.no_asistio }} &middot; Tardanza {{ resumen.tardanza }} &middot; Justifico {{ resumen.justifico }}</p>{% endif %}
-    {% for a in filas %}
+    {% regroup filas by salon as grupos %}
+    {% for g in grupos %}
+    {% if grupos|length > 1 %}<div class="hra-salon">Salón: {{ g.grouper }} <span class="text-muted">({{ g.list|length }} alumnos)</span></div>{% endif %}
+    {% for a in g.list %}
     <div class="hra-fila"><span class="hra-nombre">{{ a.nombre }}</span><span class="hra-chip hra-{{ a.estado }}">{{ a.etiqueta }}</span></div>
+    {% endfor %}
     {% empty %}<p class="text-muted mb-0">No hay alumnos matriculados todavia.</p>{% endfor %}
   </div>
 {% else %}

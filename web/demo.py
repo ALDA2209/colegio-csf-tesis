@@ -56,6 +56,22 @@ def salon_demo(request):
     return request.session.get("demo_salon") or None
 
 
+def puede_marcar_registro_web(request):
+    """Marca el Registro de asistencia (ML) quien esta cerca de los ninos: el
+    docente (real o simulado). La direccion solo consulta su historial."""
+    if request.session.get("usuario_rol", "personal") != "personal":
+        return False
+    return bool(request.session.get("demo_salon")) or not request.session.get("usuario_es_director")
+
+
+def puede_marcar_registro_movil(request):
+    """Igual que puede_marcar_registro_web, para la API de la app movil."""
+    usuario = request.usuario_movil
+    if usuario.get("rol") != "personal":
+        return False
+    return bool(getattr(request, "demo_salon", "")) or not usuario.get("es_director")
+
+
 def salon_registro_web(request):
     """Salon cuyos alumnos puede ver y marcar quien usa Registro de asistencia.
 

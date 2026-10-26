@@ -8,7 +8,7 @@ from django.shortcuts import redirect, render
 
 from .alumnos import alumnos_aprobados
 from .auth import requiere_personal, usuario_actual, usuario_id_actual
-from .demo import alumnos_del_registro, salon_registro_web
+from .demo import alumnos_del_registro, puede_marcar_registro_web, salon_registro_web
 from .mongo import get_collection
 from .registro_ml import (
     ESTADOS_LABELS,
@@ -21,6 +21,12 @@ from .registro_ml import (
 
 @requiere_personal
 def panel_registro_ml(request):
+    # La directora no marca este registro (lo marca el docente de cada aula);
+    # ella consulta lo que marcaron los docentes en el Historial de R.A.
+    if not puede_marcar_registro_web(request):
+        if request.method == "POST":
+            messages.error(request, "El Registro de asistencia lo marca el docente de cada aula.")
+        return redirect("panel_historial_ra")
     if request.method == "POST":
         alumno_id_str = request.POST.get("alumno_id", "").strip()
         estado = request.POST.get("estado", "").strip()

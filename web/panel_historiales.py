@@ -12,7 +12,7 @@ from django.shortcuts import render
 from . import convivencia
 from .alumnos import alumnos_aprobados
 from .auth import requiere_director, requiere_personal, usuario_actual
-from .demo import alumnos_del_registro, salon_registro_web
+from .demo import SALONES, alumnos_del_registro, puede_marcar_registro_web, salon_registro_web
 from .registro_ml import ESTADOS_LABELS, listar_registro_fecha, resumen_por_fechas
 
 
@@ -35,10 +35,15 @@ def panel_historial_ra(request):
     if elegida:
         fecha = datetime.strptime(elegida, "%Y-%m-%d").date()
         registros = listar_registro_fecha(fecha, [a["_id"] for a in alumnos])
-        for a in alumnos:
+        def _orden_salon(a):
+            s = a.get("salon") or ""
+            return (SALONES.index(s) if s in SALONES else len(SALONES), a.get("nombre", ""))
+
+        for a in sorted(alumnos, key=_orden_salon):
             reg = registros.get(a["_id"])
             estado = reg["estado"] if reg else None
             filas.append({
+                "salon": a.get("salon") or "Sin salón",
                 "nombre": f"{a.get('nombre', '')} {a.get('apellidos', '')}".strip(),
                 "estado": estado or "sin_marcar",
                 "etiqueta": ESTADOS_LABELS.get(estado, "Sin marcar"),
@@ -47,6 +52,7 @@ def panel_historial_ra(request):
     contexto = {
         "usuario_nombre": usuario_actual(request),
         "salon": salon,
+        "puede_marcar": puede_marcar_registro_web(request),
         "fechas": [{**f, "fecha_txt": _fecha_txt(f["fecha"])} for f in fechas],
         "elegida": elegida,
         "elegida_txt": _fecha_txt(elegida) if elegida else "",

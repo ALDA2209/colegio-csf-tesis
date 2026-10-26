@@ -58,6 +58,7 @@ from .demo import (
     alumnos_del_registro,
     hay_familia_demo,
     opciones_selector,
+    puede_marcar_registro_movil,
     resumen_dashboard_salon,
     salon_registro_movil,
     vista_efectiva_movil,
@@ -149,6 +150,17 @@ def _solo_salon(request, alumnos):
     if not salon:
         return alumnos
     return [a for a in alumnos if a.get("salon") == salon]
+
+
+def requiere_docente_movil(vista):
+    """Decorador extra: Registro de asistencia (ML) lo marca el docente de
+    cada aula. La direccion no lo marca (solo consulta el Historial de R.A.)."""
+    @wraps(vista)
+    def envoltura(request, *args, **kwargs):
+        if not puede_marcar_registro_movil(request):
+            return JsonResponse({"error": "el registro lo marca el docente de cada aula"}, status=403)
+        return vista(request, *args, **kwargs)
+    return envoltura
 
 
 def requiere_director_movil(vista):
@@ -802,7 +814,7 @@ def api_movil_atender_solicitud(request, solicitud_id):
 
 @require_http_methods(["GET"])
 @requiere_token_movil
-@requiere_personal_movil
+@requiere_docente_movil
 def api_movil_registro_ml(request):
     """Lista de alumnos aprobados junto a su estado de asistencia (para
     el modelo de ML) en una fecha dada (por defecto, hoy). No tiene nada
@@ -849,6 +861,9 @@ def api_movil_registro_ml_historial(request):
     from .registro_ml import ESTADOS_LABELS, listar_registro_fecha, resumen_por_fechas
 
     alumnos = alumnos_del_registro(alumnos_aprobados(), salon_registro_movil(request))
+    # Por salones: Cuna, 4 años, 5 años y luego los que no tienen salon.
+    _orden = ["Cuna", "4 años", "5 años"]
+    alumnos.sort(key=lambda a: (_orden.index(a.get("salon")) if a.get("salon") in _orden else len(_orden), a.get("nombre", "")))
     fechas = resumen_por_fechas(alumnos_ids=[a["_id"] for a in alumnos])
     fecha_str = request.GET.get("fecha")
     if fecha_str:
@@ -868,6 +883,7 @@ def api_movil_registro_ml_historial(request):
             reg = registros.get(a["_id"])
             estado = reg["estado"] if reg else None
             alumnos_resultado.append({
+                "salon": a.get("salon") or "",
                 "alumno_id": str(a["_id"]),
                 "nombre": f"{a.get('nombre', '')} {a.get('apellidos', '')}".strip(),
                 "estado": estado,
@@ -889,7 +905,7 @@ def api_movil_registro_ml_historial(request):
 @csrf_exempt
 @require_http_methods(["POST"])
 @requiere_token_movil
-@requiere_personal_movil
+@requiere_docente_movil
 def api_movil_marcar_registro_ml(request):
     """Marca (o corrige) el estado de asistencia de un alumno en una
     fecha, dentro del registro dedicado al modelo de ML."""
