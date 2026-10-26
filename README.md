@@ -333,11 +333,16 @@ personal autorizado. Como trabajo futuro se contempla:
 El panel de personal ahora agrupa las secciones dentro de **Alumnos**, con
 un submenu desplegable. Orden actual:
 
-1. **Justificaciones** (`/panel/justificaciones/`)
+1. **Justificaciones** (`/panel/justificaciones/`): el personal aprueba o
+   rechaza las solicitudes que envian los padres y, ademas, puede **justificar
+   una falta directamente** cuando el padre aviso por otro medio (llamada,
+   WhatsApp o en persona) y no uso la app. Asi esa falta queda justificada y
+   no cuenta en contra del alumno en el modelo de riesgo.
 2. **Tareas** (`/panel/trabajos/`)
 3. **Matriculas** y **Asuntos** (solo personal)
-4. **Registro de asistencia** (`/panel/registro-ml/`) y **Convivencia
-   escolar** (`/panel/convivencia/`) -- solo director
+4. **Registro de asistencia** (`/panel/registro-ml/`, con su Historial de
+   R.A.) -- lo marca el docente de cada aula; y **Convivencia escolar**
+   (`/panel/convivencia/`) -- solo director
 5. **Clasificacion ML** (`/panel/riesgo-inasistencia/`)
 
 La familia ve un menu mas corto: Inicio, Informacion familiar (`mis-hijos`)
