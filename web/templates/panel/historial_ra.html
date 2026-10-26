@@ -22,7 +22,7 @@
   <h4 class="mb-0" style="color: var(--azul); font-weight:800;">Historial de R.A.</h4>
   <a href="{% url 'panel_registro_ml' %}" class="btn btn-sm btn-outline-secondary">Ir a Registro de asistencia</a>
 </div>
-<p class="text-muted small">Consulta como quedo el registro de asistencia de cada dia. Para marcar, usa Registro de asistencia.</p>
+<p class="text-muted small">{% if salon %}Aula: <strong>{{ salon }}</strong>. {% endif %}Consulta como quedo el registro de asistencia de cada dia. Para marcar, usa Registro de asistencia.</p>
 {% if fechas %}
   <div class="small text-muted">Elige un dia</div>
   <div class="hra-fechas">

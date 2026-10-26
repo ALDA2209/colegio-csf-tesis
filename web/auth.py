@@ -153,6 +153,9 @@ def iniciar_sesion(request, usuario):
     request.session["usuario_rol"] = usuario.get("rol", "personal")
     request.session["usuario_es_director"] = bool(usuario.get("es_director"))
     request.session["usuario_es_admin"] = bool(usuario.get("es_admin"))
+    # Salon asignado al docente (campo opcional "salon" en usuarios). Sirve para
+    # que en Registro de asistencia vea y marque solo a los ninos de su aula.
+    request.session["usuario_salon"] = usuario.get("salon") or ""
     # Modo demostracion: al iniciar sesion siempre se parte de la vista real.
     for clave in ("demo_vista", "demo_salon", "demo_real"):
         request.session.pop(clave, None)
@@ -195,10 +198,26 @@ def usuario_es_director(request):
     return bool(request.session.get("usuario_es_director"))
 
 
+def requiere_personal(vista):
+    """Como requiere_login, pero ademas exige rol "personal" (docentes y
+    direccion; no familias). Protege Registro de asistencia en el panel web,
+    igual que requiere_personal_movil lo hace en el celular."""
+    @wraps(vista)
+    def envoltura(request, *args, **kwargs):
+        if SESSION_KEY not in request.session:
+            return redirect(f"{reverse('panel_login')}?siguiente={request.path}")
+        if request.session.get("usuario_rol", "personal") != "personal":
+            messages.error(request, "Esta seccion es solo para el personal del colegio.")
+            return redirect("panel_inicio")
+        return vista(request, *args, **kwargs)
+
+    return envoltura
+
+
 def requiere_director(vista):
     """Como requiere_login, pero ademas exige es_director=True. Protege
-    Registro ML en el panel web, igual que requiere_director_movil lo
-    hace en el celular."""
+    Convivencia escolar en el panel web, igual que requiere_director_movil
+    lo hace en el celular."""
     @wraps(vista)
     def envoltura(request, *args, **kwargs):
         if SESSION_KEY not in request.session:

@@ -53,7 +53,14 @@ from .auth import (
 )
 from .convivencia import contar_alertas
 from .correo import enviar_correo
-from .demo import hay_familia_demo, opciones_selector, resumen_dashboard_salon, vista_efectiva_movil
+from .demo import (
+    alumnos_del_registro,
+    hay_familia_demo,
+    opciones_selector,
+    resumen_dashboard_salon,
+    salon_registro_movil,
+    vista_efectiva_movil,
+)
 from .ml_asistencia import riesgo_inasistencia_alumnos
 from .mongo import get_collection
 from .notificaciones import enviar_push_a_usuario
@@ -145,8 +152,9 @@ def _solo_salon(request, alumnos):
 
 def requiere_director_movil(vista):
     """Decorador extra: exige que el usuario tenga es_director=True.
-    Protege Registro de asistencia (ML) y Convivencia escolar, igual
-    que requiere_director en la web. Alumnos, Timbre, Matriculas y
+    Protege Convivencia escolar, igual que requiere_director en la web.
+    Registro de asistencia (ML) NO lo usa: lo marca el docente de cada
+    aula (requiere_personal_movil). Alumnos, Timbre, Matriculas y
     Asuntos son para cualquier personal, como en la web."""
     @wraps(vista)
     def envoltura(request, *args, **kwargs):
@@ -790,7 +798,7 @@ def api_movil_atender_solicitud(request, solicitud_id):
 
 @require_http_methods(["GET"])
 @requiere_token_movil
-@requiere_director_movil
+@requiere_personal_movil
 def api_movil_registro_ml(request):
     """Lista de alumnos aprobados junto a su estado de asistencia (para
     el modelo de ML) en una fecha dada (por defecto, hoy). No tiene nada
@@ -807,7 +815,8 @@ def api_movil_registro_ml(request):
     else:
         fecha = fecha_hoy_peru()
 
-    alumnos = alumnos_aprobados()
+    # El docente solo ve a los alumnos de su aula; la direccion, a todos.
+    alumnos = alumnos_del_registro(alumnos_aprobados(), salon_registro_movil(request))
     alumnos_ids = [a["_id"] for a in alumnos]
     registros = listar_registro_fecha(fecha, alumnos_ids)
 
@@ -828,14 +837,15 @@ def api_movil_registro_ml(request):
 
 @require_http_methods(["GET"])
 @requiere_token_movil
-@requiere_director_movil
+@requiere_personal_movil
 def api_movil_registro_ml_historial(request):
     """Historial del registro de asistencia: las fechas que tienen registros
     (con su resumen) y el estado de cada alumno en la fecha elegida
     (?fecha=YYYY-MM-DD; por defecto la mas reciente con datos)."""
     from .registro_ml import ESTADOS_LABELS, listar_registro_fecha, resumen_por_fechas
 
-    fechas = resumen_por_fechas()
+    alumnos = alumnos_del_registro(alumnos_aprobados(), salon_registro_movil(request))
+    fechas = resumen_por_fechas(alumnos_ids=[a["_id"] for a in alumnos])
     fecha_str = request.GET.get("fecha")
     if fecha_str:
         try:
@@ -849,7 +859,6 @@ def api_movil_registro_ml_historial(request):
 
     alumnos_resultado = []
     if fecha is not None:
-        alumnos = alumnos_aprobados()
         registros = listar_registro_fecha(fecha, [a["_id"] for a in alumnos])
         for a in alumnos:
             reg = registros.get(a["_id"])
@@ -876,7 +885,7 @@ def api_movil_registro_ml_historial(request):
 @csrf_exempt
 @require_http_methods(["POST"])
 @requiere_token_movil
-@requiere_director_movil
+@requiere_personal_movil
 def api_movil_marcar_registro_ml(request):
     """Marca (o corrige) el estado de asistencia de un alumno en una
     fecha, dentro del registro dedicado al modelo de ML."""
@@ -902,6 +911,13 @@ def api_movil_marcar_registro_ml(request):
         alumno_id = ObjectId(alumno_id_str)
     except (InvalidId, TypeError):
         return JsonResponse({"error": "alumno_id inválido"}, status=400)
+
+    # Un docente solo puede marcar a los alumnos de su aula.
+    salon = salon_registro_movil(request)
+    if salon:
+        alumno = get_collection("alumnos").find_one({"_id": alumno_id, "estado": "aprobado"})
+        if not alumno or alumno.get("salon") != salon:
+            return JsonResponse({"error": "ese alumno no es de tu aula"}, status=403)
 
     if fecha_str:
         try:

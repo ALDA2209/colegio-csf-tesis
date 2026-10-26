@@ -20,7 +20,7 @@
 <div class="d-flex justify-content-between align-items-center mb-3">
   <h4 class="mb-0" style="color: var(--azul); font-weight:800;">Registro de asistencia (ML)</h4>
 </div>
-<p class="text-muted small">Fecha: {{ fecha|date:"d/m/Y" }}. Este registro es independiente del marcado de entrada/salida que avisa a los padres &mdash; solo alimenta al modelo de riesgo de inasistencia.</p>
+<p class="text-muted small">{% if salon %}Aula: <strong>{{ salon }}</strong>. {% endif %}Fecha: {{ fecha|date:"d/m/Y" }}. Este registro es independiente del marcado de entrada/salida que avisa a los padres &mdash; solo alimenta al modelo de riesgo de inasistencia.</p>
 <div class="card card-metric p-3">
   {% if alumnos %}
     {% for a in alumnos %}

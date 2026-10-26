@@ -1,4 +1,4 @@
-"""Historiales de consulta del panel (solo director), con los mismos nombres
+"""Historiales de consulta del panel (R.A.: docentes; C.E.: solo director), con los mismos nombres
 que en la app movil:
 
 - Historial de R.A.: como quedo el Registro de asistencia en cada dia.
@@ -11,7 +11,8 @@ from django.shortcuts import render
 
 from . import convivencia
 from .alumnos import alumnos_aprobados
-from .auth import requiere_director, usuario_actual
+from .auth import requiere_director, requiere_personal, usuario_actual
+from .demo import alumnos_del_registro, salon_registro_web
 from .registro_ml import ESTADOS_LABELS, listar_registro_fecha, resumen_por_fechas
 
 
@@ -20,9 +21,11 @@ def _fecha_txt(fecha_iso):
     return f"{d}/{m}/{y}"
 
 
-@requiere_director
+@requiere_personal
 def panel_historial_ra(request):
-    fechas = resumen_por_fechas()
+    salon = salon_registro_web(request)
+    alumnos = alumnos_del_registro(alumnos_aprobados(), salon)
+    fechas = resumen_por_fechas(alumnos_ids=[a["_id"] for a in alumnos])
     elegida = request.GET.get("fecha", "")
     validas = {f["fecha"] for f in fechas}
     if elegida not in validas:
@@ -30,7 +33,6 @@ def panel_historial_ra(request):
 
     filas = []
     if elegida:
-        alumnos = alumnos_aprobados()
         fecha = datetime.strptime(elegida, "%Y-%m-%d").date()
         registros = listar_registro_fecha(fecha, [a["_id"] for a in alumnos])
         for a in alumnos:
@@ -44,6 +46,7 @@ def panel_historial_ra(request):
 
     contexto = {
         "usuario_nombre": usuario_actual(request),
+        "salon": salon,
         "fechas": [{**f, "fecha_txt": _fecha_txt(f["fecha"])} for f in fechas],
         "elegida": elegida,
         "elegida_txt": _fecha_txt(elegida) if elegida else "",

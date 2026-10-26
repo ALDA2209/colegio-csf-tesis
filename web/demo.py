@@ -56,6 +56,37 @@ def salon_demo(request):
     return request.session.get("demo_salon") or None
 
 
+def salon_registro_web(request):
+    """Salon cuyos alumnos puede ver y marcar quien usa Registro de asistencia.
+
+    - Docente simulado (modo demostracion): su salon.
+    - Docente real: el salon asignado a su cuenta (campo "salon" en usuarios).
+    - Direccion, o docente sin salon asignado: None (ve a todos los alumnos).
+    """
+    if request.session.get("demo_salon"):
+        return request.session["demo_salon"]
+    if request.session.get("usuario_es_director"):
+        return None
+    return request.session.get("usuario_salon") or None
+
+
+def salon_registro_movil(request):
+    """Igual que salon_registro_web, pero para la API de la app movil."""
+    if getattr(request, "demo_salon", ""):
+        return request.demo_salon
+    usuario = request.usuario_movil
+    if usuario.get("es_director"):
+        return None
+    return usuario.get("salon") or None
+
+
+def alumnos_del_registro(alumnos, salon):
+    """Deja solo los alumnos de ese salon (o todos si salon es None)."""
+    if not salon:
+        return alumnos
+    return [a for a in alumnos if a.get("salon") == salon]
+
+
 def nombres_alumnos_del_salon(salon):
     """Conjunto de 'nombre apellidos' de los alumnos aprobados de ese salon."""
     filas = get_collection("alumnos").find({"estado": "aprobado", "salon": salon})

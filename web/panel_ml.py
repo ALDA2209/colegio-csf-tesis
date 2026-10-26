@@ -7,7 +7,9 @@ from django.contrib import messages
 from django.shortcuts import redirect, render
 
 from .alumnos import alumnos_aprobados
-from .auth import requiere_director, usuario_actual, usuario_id_actual
+from .auth import requiere_personal, usuario_actual, usuario_id_actual
+from .demo import alumnos_del_registro, salon_registro_web
+from .mongo import get_collection
 from .registro_ml import (
     ESTADOS_LABELS,
     ESTADOS_VALIDOS,
@@ -17,7 +19,7 @@ from .registro_ml import (
 )
 
 
-@requiere_director
+@requiere_personal
 def panel_registro_ml(request):
     if request.method == "POST":
         alumno_id_str = request.POST.get("alumno_id", "").strip()
@@ -31,13 +33,22 @@ def panel_registro_ml(request):
             messages.error(request, "Alumno invalido.")
             return redirect("panel_registro_ml")
 
+        # Un docente solo puede marcar a los alumnos de su aula.
+        salon = salon_registro_web(request)
+        if salon:
+            alumno = get_collection("alumnos").find_one({"_id": alumno_id, "estado": "aprobado"})
+            if not alumno or alumno.get("salon") != salon:
+                messages.error(request, "Ese alumno no es de tu aula.")
+                return redirect("panel_registro_ml")
+
         marcado_por_str = usuario_id_actual(request)
         marcado_por_id = ObjectId(marcado_por_str) if marcado_por_str else None
         marcar_estado_alumno(alumno_id, fecha_hoy_peru(), estado, marcado_por_id=marcado_por_id)
         messages.success(request, "Registro guardado.")
         return redirect("panel_registro_ml")
 
-    alumnos = alumnos_aprobados()
+    salon = salon_registro_web(request)
+    alumnos = alumnos_del_registro(alumnos_aprobados(), salon)
     alumnos_ids = [a["_id"] for a in alumnos]
     fecha = fecha_hoy_peru()
     registros = listar_registro_fecha(fecha, alumnos_ids)
@@ -54,6 +65,7 @@ def panel_registro_ml(request):
     contexto = {
         "usuario_nombre": usuario_actual(request),
         "fecha": fecha,
+        "salon": salon,
         "alumnos": filas,
         "estados_labels": ESTADOS_LABELS,
     }

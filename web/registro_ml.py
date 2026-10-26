@@ -6,8 +6,8 @@ el modelo de Machine Learning de riesgo de inasistencia
 Es independiente del marcado individual de asistencia que ya existe (el
 que manda notificacion push a los padres) -- ese sigue funcionando igual
 para su propio proposito operativo, pero ya no alimenta al modelo. Aqui
-el director (o personal con acceso a la zona restringida) marca, alumno
-por alumno y dia por dia, uno de cuatro estados: asistio, no_asistio,
+el docente de cada aula (la persona que esta cerca de los ninos) marca,
+alumno por alumno y dia por dia, uno de cuatro estados: asistio, no_asistio,
 tardanza o justifico.
 """
 from datetime import datetime, timedelta, timezone
@@ -100,12 +100,14 @@ def obtener_registros_ventana(alumnos_ids, desde_fecha):
     return resultado
 
 
-def resumen_por_fechas(limite=30):
+def resumen_por_fechas(limite=30, alumnos_ids=None):
     """Para el historial: las ultimas `limite` fechas que tienen registros, de la
     mas reciente a la mas antigua, con cuantos alumnos hay en cada estado.
-    Devuelve una lista de {"fecha": "YYYY-MM-DD", "total": n, "asistio": n, ...}."""
+    Devuelve una lista de {"fecha": "YYYY-MM-DD", "total": n, "asistio": n, ...}.
+    Si se pasa `alumnos_ids`, solo cuenta a esos alumnos (ej. el salon de un docente)."""
     por_fecha = {}
-    for d in _coleccion().find({}, {"fecha": 1, "estado": 1}):
+    filtro = {} if alumnos_ids is None else {"alumno_id": {"$in": alumnos_ids}}
+    for d in _coleccion().find(filtro, {"fecha": 1, "estado": 1}):
         fila = por_fecha.setdefault(
             d["fecha"], {"fecha": d["fecha"], "total": 0, **{e: 0 for e in ESTADOS_VALIDOS}}
         )
