@@ -126,6 +126,13 @@ Autenticacion: header `Authorization: Bearer <token>` (obtenido en
   modelos en cascada + respaldo local) -- diagnosticado y corregido,
   funcionando en produccion.
 
+**Registro de asistencia (ML):** lo marca el docente de cada aula
+(`requiere_personal_movil`). Cada docente ve y marca solo los alumnos de su
+salon (campo `salon` en `usuarios`; se asigna con `python3 manage.py
+asignar_salon <usuario> "4 años"`); el servidor responde 403 si intenta
+marcar a un alumno de otra aula. Direccion, o un docente sin salon asignado,
+ve a todos.
+
 **Secciones restringidas (requieren `es_director: true`):**
 
 - Alumnos: `GET /api/movil/alumnos/admin/`, aprobar/rechazar/editar/
@@ -343,7 +350,7 @@ azul, modo claro y oscuro.
 |---|---|
 | `panel_justificaciones.py` | Pagina Justificaciones: el personal aprueba o rechaza las solicitudes de los padres, ve el historial y puede justificar una falta directamente (cuando el padre aviso por otro medio). |
 | `trabajos.py`, `panel_trabajos.py` | **Tareas** (antes "Trabajos"): el personal autoriza a un alumno que no puede asistir (motivo, indicaciones, fecha limite opcional); solo mientras la autorizacion este vigente la familia sube tareas y evidencias (foto, PDF o video corto, guardados en MongoDB con GridFS); el personal revisa y comenta. Colecciones `trabajos_autorizaciones` y `trabajos_entregas`. La misma URL muestra una pantalla u otra segun el rol. |
-| `registro_ml.py`, `panel_ml.py` | **Registro de asistencia**: registro diario manual (asistio / no asistio / tardanza / justifico) que alimenta el modelo de ML. Coleccion `registro_asistencia_ml`. Solo director. |
+| `registro_ml.py`, `panel_ml.py` | **Registro de asistencia**: registro diario manual (asistio / no asistio / tardanza / justifico) que alimenta el modelo de ML. Coleccion `registro_asistencia_ml`. Lo marca el **docente de cada aula** (ve y marca solo su salon; direccion o docente sin salon ve todos). |
 | `convivencia.py`, `panel_convivencia.py` | **Convivencia escolar**: analisis de una imagen o video corto con Gemini para alertar posibles agresiones. La IA solo alerta, nunca sanciona; no se guarda la imagen ni el video, solo el resultado (coleccion `convivencia_analisis`). Solo director. |
 | `movil_ml.py` | Endpoints moviles de Clasificacion ML y Justificaciones (ver abajo). |
 | `movil_tareas.py` | Endpoints moviles de Tareas y Convivencia escolar; reutilizan la logica de `trabajos.py` y `convivencia.py`. |
@@ -407,8 +414,9 @@ movil no cambia.
   `--simular` muestra el reparto sin guardar.
 - **Que ve un docente simulado:** solo los alumnos de su salon en Alumnos,
   Justificaciones, Riesgo de inasistencia y Dashboard (alumnos, asistencias,
-  actividad y riesgo; el timbre sigue siendo general). No ve Matriculas,
-  Registro ML ni Convivencia (esas siguen reservadas a directora/admin) y las
+  actividad y riesgo; el timbre sigue siendo general). Si ve y marca el
+  Registro de asistencia de su salon. No ve Matriculas ni Convivencia (esas
+  siguen reservadas a directora/admin) y las
   acciones de aprobar o rechazar matriculas quedan bloqueadas.
 - **Familia:** muestra el panel de la familia de ejemplo, con su hijo.
 - Al cerrar sesion se limpia el modo demostracion.
