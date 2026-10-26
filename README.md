@@ -203,18 +203,22 @@ combinaciones de asistencia moderada con tendencia negativa).
 ### 2. Fuente de datos y ventana de analisis
 
 El modelo trabaja exclusivamente con datos reales de produccion, sin
-datos sinteticos ni de prueba:
+datos sinteticos ni de prueba. Su unica fuente es el **Registro de
+asistencia (ML)**, coleccion `registro_asistencia_ml`, donde el docente de
+cada aula marca dia a dia, alumno por alumno, uno de cuatro estados:
+asistio, no asistio, tardanza o justifico (`registro_ml.py`).
 
-- Coleccion `eventos_alumno` (eventos de tipo `entrada`, con marca de
-  tiempo y bandera opcional de tardanza).
-- Coleccion `faltas_justificadas` (fechas de falta con justificacion
-  registrada por el personal administrativo).
+Es independiente del marcado de entrada/salida (que avisa a las familias)
+y de las justificaciones de la pantalla Justificaciones: **esas dos cosas
+no alimentan al modelo**. Un dia solo se trata como justificado si el
+docente lo marca como "Justifico" en el Registro de asistencia.
 
-La ventana de analisis considera los ultimos **30 dias habiles**
-(`VENTANA_DIAS = 30`), es decir, de lunes a viernes, calculados en huso
-horario de Peru (UTC-5). Los dias con falta justificada se excluyen por
-completo de la ventana: no se computan ni como asistencia ni como
-inasistencia, evitando que penalicen injustamente al alumno.
+La ventana de analisis considera los ultimos **30 dias corridos**
+(`VENTANA_DIAS = 30`), de los cuales solo se toman los dias habiles
+(lunes a viernes, aprox. 21 o 22), en huso horario de Peru (UTC-5). Los
+dias sin marcar y los dias marcados "Justifico" se excluyen por completo:
+no se computan ni como asistencia ni como inasistencia, evitando que
+penalicen injustamente al alumno.
 
 ### 3. Ingenieria de caracteristicas (feature engineering)
 
@@ -281,24 +285,11 @@ respuesta.
   directamente la etiqueta calculada por reglas, en lugar de una
   prediccion del Random Forest.
 
-### 7. Tratamiento de alumnos recien matriculados
+### 7. Alumnos sin datos
 
-Para evitar que un alumno recien registrado sea evaluado con una ventana
-de 30 dias en la que gran parte del periodo es anterior a su ingreso
-(lo que generaria una tasa de asistencia artificialmente baja), la
-ventana de analisis se recorta individualmente a los dias habiles
-posteriores a su `fecha_registro`. Esto asegura que cada alumno se
-evalue unicamente con datos posteriores a su incorporacion real al
-sistema.
-
-**Limitacion identificada**: si bien se ajusta el punto de inicio de la
-ventana, actualmente no existe un minimo de dias registrados por alumno
-antes de generar una prediccion. Esto implica que un alumno evaluado en
-su primer dia, sin haber marcado entrada aun, puede recibir una etiqueta
-de riesgo "Alto" basada en una sola observacion, lo cual no es
-estadisticamente representativo. Se identifica como mejora futura
-incorporar un periodo minimo de observacion antes de incluir a un
-alumno en el calculo de riesgo.
+Los alumnos que todavia no tienen ningun dia marcado en el Registro de
+asistencia se excluyen del resultado: no hay nada que evaluar, y no se
+asume ni asistencia ni falta.
 
 ### 8. Consumo del modelo (arquitectura compartida web/movil)
 
@@ -345,8 +336,10 @@ un submenu desplegable. Orden actual:
 1. **Justificaciones** (`/panel/justificaciones/`): el personal aprueba o
    rechaza las solicitudes que envian los padres y, ademas, puede **justificar
    una falta directamente** cuando el padre aviso por otro medio (llamada,
-   WhatsApp o en persona) y no uso la app. Asi esa falta queda justificada y
-   no cuenta en contra del alumno en el modelo de riesgo.
+   WhatsApp o en persona) y no uso la app. La justificacion queda guardada
+   con su fecha y motivo. Ojo: no cambia el Registro de asistencia; para que
+   ese dia no cuente en el modelo de riesgo, el docente debe marcarlo como
+   "Justifico" en el Registro de asistencia.
 2. **Tareas** (`/panel/trabajos/`)
 3. **Matriculas** y **Asuntos** (solo personal)
 4. **Registro de asistencia** (`/panel/registro-ml/`, con su Historial de
