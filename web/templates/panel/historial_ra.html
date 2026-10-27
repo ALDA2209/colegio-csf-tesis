@@ -39,7 +39,7 @@
     {% for a in g.list %}
     <div class="hra-fila"><span class="hra-nombre">{{ a.nombre }}</span><span class="hra-chip hra-{{ a.estado }}">{{ a.etiqueta }}</span></div>
     {% endfor %}
-    {% empty %}<p class="text-muted mb-0">No hay alumnos matriculados todavia.</p>{% endfor %}
+    {% empty %}<p class="text-muted mb-0">No hay alumnos inscritos todavia.</p>{% endfor %}
   </div>
 {% else %}
   <div class="card card-metric p-3"><p class="text-muted mb-0">Todavia no hay dias con registro de asistencia.</p></div>

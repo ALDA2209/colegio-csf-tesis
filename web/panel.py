@@ -257,7 +257,7 @@ def panel_aprobar_registro(request, usuario_id):
                 print("LINK DE CONFIRMACION DE CORREO:", link)
                 cuerpo = ("Hola " + usuario.get("nombre", "") + ",\n\nTu registro fue aprobado por la institución.")
                 if nombres_hijos:
-                    cuerpo += " La matrícula de " + ", ".join(nombres_hijos) + " también quedó confirmada."
+                    cuerpo += " La inscripción de " + ", ".join(nombres_hijos) + " también quedó aprobada."
                 cuerpo += ("\n\nPara activar tu cuenta, confirma tu correo electrónico entrando a este link:\n\n" + link + "\n\nDespués de confirmarlo ya podrás iniciar sesión con tu usuario y contraseña" + (" y ver los registros de entrada/salida de tu hijo/a." if nombres_hijos else "."))
                 enviar_correo(usuario["email"], "Tu registro fue aprobado - confirma tu correo", cuerpo)
         messages.success(request, "Registro aprobado (junto con su hijo/a, si aplica). Se le envió el correo de confirmación.")

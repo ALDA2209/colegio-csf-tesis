@@ -8,8 +8,8 @@
   <section class="contact-hero">
     <div class="contact-hero__content">
       <span class="contact-hero__tag">Únete a nuestra comunidad</span>
-      <h1 class="contact-hero__title" id="hero-titulo">Solicitud de matrícula</h1>
-      <p class="contact-hero__subtitle" id="hero-sub">Solicita la matrícula de tu hijo/a y crea tu cuenta de familia. La administración del colegio revisará y aprobará tu solicitud.</p>
+      <h1 class="contact-hero__title" id="hero-titulo">Inscripción al colegio</h1>
+      <p class="contact-hero__subtitle" id="hero-sub">Inscribe a tu hijo/a y crea tu cuenta de familia. La administración del colegio revisará tu inscripción. No reemplaza la matrícula oficial.</p>
     </div>
     <div class="contact-hero__wave">
       <svg viewBox="0 0 1440 80" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none">
@@ -31,17 +31,18 @@
       {% endif %}
 
       <div class="contact-form-wrapper" style="padding: 24px 16px;">
-        <h2 class="contact-form-wrapper__title" id="form-titulo">Solicitud de matrícula y cuenta de familia</h2>
+        <h2 class="contact-form-wrapper__title" id="form-titulo">Inscripción y cuenta de familia</h2>
         <p class="contact-form-wrapper__subtitle">Todos los campos son obligatorios, salvo donde se indique.</p>
 
         <div id="pasos-registro" style="background:#fff8e1; border:1px solid #f5c500; border-radius:12px; padding:14px 16px; margin: 4px 0 18px; font-size:0.9rem; color:#4a3b00;">
-          <p style="font-weight:700; margin:0 0 6px; color:#1a3a5c;" id="pasos-titulo">¿Cómo funciona la matrícula?</p>
+          <p style="font-weight:700; margin:0 0 6px; color:#1a3a5c;" id="pasos-titulo">¿Cómo funciona la inscripción?</p>
           <ol style="margin:0; padding-left:20px; line-height:1.55;" id="pasos-lista">
             <li>Completas este formulario con tus datos y los de tu hijo/a.</li>
-            <li>La administración del colegio revisa tu cuenta y la matrícula de tu hijo/a, y las aprueba o las rechaza.</li>
+            <li>La administración del colegio revisa tu cuenta y la inscripción de tu hijo/a, y las aprueba o las rechaza.</li>
             <li>Si se aprueba, te llega un correo para confirmar tu cuenta.</li>
             <li>Inicias sesión y ves sus entradas y salidas desde el panel o la app.</li>
           </ol>
+          <p id="pasos-aviso" style="margin:10px 0 0; font-size:0.85rem;"><strong>Importante:</strong> la inscripción no reemplaza la matrícula oficial ni garantiza vacante. La matrícula se hace con el colegio según el proceso del Ministerio de Educación.</p>
         </div>
 
         <form class="contact-form" method="POST" action="/registro/" novalidate>
@@ -92,9 +93,9 @@
           </div>
 
           <div id="seccion-hijo" style="background:#f4f6fb; border-radius:12px; padding:16px; margin: 20px 0;">
-            <p style="font-weight:700; margin-bottom:10px; color:#1a3a5c;">Datos del alumno/a para la matrícula *</p>
+            <p style="font-weight:700; margin-bottom:10px; color:#1a3a5c;">Datos del alumno/a para la inscripción *</p>
             <p style="font-size:0.85rem; color:#666; margin-bottom:14px;">
-              Esto es una <strong>solicitud de matrícula</strong>: la administración revisará estos datos junto con tu cuenta antes de aprobarla.
+              Esto es una <strong>solicitud de inscripción</strong>: la administración revisará estos datos junto con tu cuenta antes de aprobarla.
               Vas a poder ver sus entradas/salidas desde el panel y la app apenas quede aprobada.
             </p>
             <div class="form-group">
@@ -118,7 +119,7 @@
             </label>
           </div>
 
-          <button type="submit" class="btn-submit" id="btn-enviar">Enviar solicitud de matrícula</button>
+          <button type="submit" class="btn-submit" id="btn-enviar">Enviar inscripción</button>
         </form>
 
         <p style="margin-top:16px; text-align:center;">
@@ -132,7 +133,7 @@
     <div style="background:#fff;border-radius:16px;padding:40px;max-width:440px;text-align:center;box-shadow:0 8px 32px rgba(0,0,0,0.2);">
       <div style="font-size:60px;">🕓</div>
       <h2 style="color:#1a3a5c;margin:16px 0 8px;">¡Solicitud recibida!</h2>
-      <p style="color:#555;">La administración del colegio va a revisar tu solicitud (tu cuenta y, si eres familia, la matrícula del alumno/a). En cuanto sea aprobada, te enviaremos un correo con un link para confirmar tu cuenta y poder iniciar sesión.</p>
+      <p style="color:#555;">La administración del colegio va a revisar tu solicitud (tu cuenta y, si eres familia, la inscripción del alumno/a). En cuanto sea aprobada, te enviaremos un correo con un link para confirmar tu cuenta y poder iniciar sesión.</p>
       <button onclick="document.getElementById('modal-registrado').style.display='none'" style="margin-top:20px;background:#f5c500;color:#1a3a5c;border:none;padding:12px 32px;border-radius:8px;font-weight:700;font-size:16px;cursor:pointer;">Entendido</button>
     </div>
   </div>
@@ -144,11 +145,11 @@
       seccion.style.display = esFamilia ? 'block' : 'none';
       var t = function(id, txt) { var e = document.getElementById(id); if (e) e.textContent = txt; };
       if (esFamilia) {
-        t('hero-titulo', 'Solicitud de matrícula');
-        t('hero-sub', 'Solicita la matrícula de tu hijo/a y crea tu cuenta de familia. La administración del colegio revisará y aprobará tu solicitud.');
-        t('form-titulo', 'Solicitud de matrícula y cuenta de familia');
-        t('pasos-titulo', '¿Cómo funciona la matrícula?');
-        t('btn-enviar', 'Enviar solicitud de matrícula');
+        t('hero-titulo', 'Inscripción al colegio');
+        t('hero-sub', 'Inscribe a tu hijo/a y crea tu cuenta de familia. La administración del colegio revisará tu inscripción. No reemplaza la matrícula oficial.');
+        t('form-titulo', 'Inscripción y cuenta de familia');
+        t('pasos-titulo', '¿Cómo funciona la inscripción?');
+        t('btn-enviar', 'Enviar inscripción');
       } else {
         t('hero-titulo', 'Cuenta de personal');
         t('hero-sub', 'Si trabajas en la institución, solicita tu cuenta de personal. La administración la revisará y aprobará.');
@@ -162,10 +163,12 @@
       document.getElementById('nombre').placeholder = esFamilia ? 'Nombre del padre, madre o apoderado' : 'Tu nombre';
       document.getElementById('apellido').placeholder = esFamilia ? 'Apellidos del padre, madre o apoderado' : 'Tus apellidos';
       document.getElementById('dni').placeholder = esFamilia ? 'DNI del padre, madre o apoderado' : 'Tu número de DNI';
+      var aviso = document.getElementById('pasos-aviso');
+      if (aviso) { aviso.style.display = esFamilia ? 'block' : 'none'; }
       var lista = document.getElementById('pasos-lista');
       if (lista) {
         var pasos = esFamilia
-          ? ['Completas este formulario con tus datos y los de tu hijo/a.', 'La administración del colegio revisa tu cuenta y la matrícula de tu hijo/a, y las aprueba o las rechaza.', 'Si se aprueba, te llega un correo para confirmar tu cuenta.', 'Inicias sesión y ves sus entradas y salidas desde el panel o la app.']
+          ? ['Completas este formulario con tus datos y los de tu hijo/a.', 'La administración del colegio revisa tu cuenta y la inscripción de tu hijo/a, y las aprueba o las rechaza.', 'Si se aprueba, te llega un correo para confirmar tu cuenta.', 'Inicias sesión y ves sus entradas y salidas desde el panel o la app.']
           : ['Completas este formulario con tus datos.', 'La administración del colegio revisa la solicitud y la aprueba o la rechaza.', 'Si se aprueba, te llega un correo para confirmar tu cuenta.', 'Inicias sesión y usas el panel o la app del personal.'];
         lista.innerHTML = '';
         pasos.forEach(function(x) { var li = document.createElement('li'); li.textContent = x; lista.appendChild(li); });

@@ -118,10 +118,10 @@ def panel_aprobar_alumno(request, alumno_id):
             if email_padre:
                 enviar_correo(
                     email_padre,
-                    "Matrícula confirmada - IEI Cuna Jardín Carlos Showing Ferrari",
-                    "Hola " + (nombre_padre or "") + ",\n\nLa matrícula de tu hijo/a " +
+                    "Inscripción aprobada - IEI Cuna Jardín Carlos Showing Ferrari",
+                    "Hola " + (nombre_padre or "") + ",\n\nLa inscripción de tu hijo/a " +
                     alumno.get("nombre", "") + " " + alumno.get("apellidos", "") +
-                    " ha sido confirmada exitosamente.\n\nYa puedes ver sus registros de "
+                    " ha sido aprobada.\n\nYa puedes ver sus registros de "
                     "entrada y salida desde el panel (\"Mis hijos\") y desde la aplicación "
                     "móvil.",
                 )

@@ -483,10 +483,10 @@ def api_movil_aprobar_alumno(request, alumno_id):
     if email_padre:
         enviar_correo(
             email_padre,
-            "Matricula confirmada - IEI Cuna Jardin Carlos Showing Ferrari",
-            "Hola " + (nombre_padre or "") + ",\n\nLa matricula de tu hijo/a " +
+            "Inscripcion aprobada - IEI Cuna Jardin Carlos Showing Ferrari",
+            "Hola " + (nombre_padre or "") + ",\n\nLa inscripcion de tu hijo/a " +
             alumno.get("nombre", "") + " " + alumno.get("apellidos", "") +
-            " ha sido confirmada exitosamente.\n\nYa puedes ver sus registros de "
+            " ha sido aprobada.\n\nYa puedes ver sus registros de "
             "entrada y salida desde el panel (\"Mis hijos\") y desde la aplicacion "
             "movil.",
         )
@@ -699,7 +699,7 @@ def api_movil_aprobar_registro(request, usuario_id):
         link = request.build_absolute_uri(reverse("confirmar_correo", args=[usuario["token_confirmacion"]]))
         cuerpo = "Hola " + usuario.get("nombre", "") + ",\n\nTu registro fue aprobado por la institucion."
         if nombres_hijos:
-            cuerpo += " La matricula de " + ", ".join(nombres_hijos) + " tambien quedo confirmada."
+            cuerpo += " La inscripcion de " + ", ".join(nombres_hijos) + " tambien quedo aprobada."
         cuerpo += (
             "\n\nPara activar tu cuenta, confirma tu correo electronico entrando a este link:\n\n"
             + link

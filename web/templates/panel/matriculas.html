@@ -1,8 +1,8 @@
 {% extends 'panel/base_panel.html' %}
-{% block title %}Matrículas{% endblock %}
+{% block title %}Inscripciones{% endblock %}
 {% block content %}
 
-<h4 class="mb-3" style="color: var(--azul); font-weight:800;">Matrículas</h4>
+<h4 class="mb-3" style="color: var(--azul); font-weight:800;">Inscripciones</h4>
 
 {% if pendientes_registro %}
 <div class="card card-metric p-3 mb-4">
@@ -73,7 +73,7 @@
 {% endif %}
 
 <div class="card card-metric p-3">
-  <h5 class="mb-3" style="color: var(--azul); font-weight:800;">Historial de matrículas</h5>
+  <h5 class="mb-3" style="color: var(--azul); font-weight:800;">Historial de inscripciones</h5>
   <div class="table-responsive">
     <table class="table align-middle">
       <thead>
@@ -115,7 +115,7 @@
           </td>
         </tr>
         {% empty %}
-        <tr><td colspan="6" class="text-center text-muted py-4">Todavía no hay historial de matrículas.</td></tr>
+        <tr><td colspan="6" class="text-center text-muted py-4">Todavía no hay historial de inscripciones.</td></tr>
         {% endfor %}
       </tbody>
     </table>
