@@ -265,7 +265,9 @@ def resumen_dashboard_salon(salon):
         r for r in al.eventos_recientes_alumnos(200)
         if r.get("_alumno_id") in propios
     ][:20]
-    registros = recientes + tb.eventos_timbre_recientes(20)
+    # Actividad en vivo del docente: solo los toques de los alumnos de su salon
+    # (el timbre es de toda la institucion y lo ve la direccion).
+    registros = recientes
     registros.sort(key=lambda r: r["_timestamp_orden"], reverse=True)
     registros = registros[:20]
     for r in registros:

@@ -430,8 +430,9 @@ movil no cambia.
   `--simular` muestra el reparto sin guardar.
 - **Que ve un docente simulado:** solo los alumnos de su salon en Alumnos,
   Justificaciones, Riesgo de inasistencia y Dashboard (alumnos, asistencias,
-  actividad, riesgo y convivencia; el timbre sigue siendo general porque suena
-  para toda la institucion). Si ve y marca el
+  actividad en vivo solo de sus alumnos, riesgo y convivencia; la grafica de timbre
+  sigue siendo general porque suena para toda la institucion, y el timbre en la
+  Actividad en vivo lo ve solo la direccion). Si ve y marca el
   Registro de asistencia y la Convivencia de su salon. No ve Matriculas y las
   acciones de aprobar o rechazar matriculas quedan bloqueadas.
 - **Docente real:** con un salon asignado (`asignar_salon`) ve lo mismo que el
