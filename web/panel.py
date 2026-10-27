@@ -17,6 +17,7 @@ from .auth import (
     registrar_historial_matricula,
     requiere_login,
     usuario_actual,
+    usuario_es_director,
     usuario_id_actual,
     usuario_rol,
 )
@@ -166,6 +167,9 @@ def panel_matriculas(request):
     if salon_demo(request):
         messages.error(request, "Esta seccion no esta disponible para el docente.")
         return redirect("panel_inicio")
+    if not usuario_es_director(request):
+        messages.error(request, "Las inscripciones solo las revisa la direccion.")
+        return redirect("panel_inicio")
 
     pendientes_registro = listar_registros_pendientes()
     for p in pendientes_registro:
@@ -241,7 +245,7 @@ def _hijos_pendientes_texto(usuario):
 
 @requiere_login
 def panel_aprobar_registro(request, usuario_id):
-    if salon_demo(request):
+    if salon_demo(request) or not usuario_es_director(request):
         return redirect("panel_inicio")
     if request.method == "POST":
         usuario = aprobar_registro(usuario_id)
@@ -275,7 +279,7 @@ MOTIVO_RECHAZO_TEXTOS = dict(MOTIVO_RECHAZO_CHOICES)
 
 @requiere_login
 def panel_rechazar_registro(request, usuario_id):
-    if salon_demo(request):
+    if salon_demo(request) or not usuario_es_director(request):
         return redirect("panel_inicio")
     if request.method == "POST":
         motivo_clave = request.POST.get("motivo_clave", "").strip()

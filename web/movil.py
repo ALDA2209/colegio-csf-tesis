@@ -618,6 +618,7 @@ def _hijos_pendientes_de(usuario):
 @require_http_methods(["GET"])
 @requiere_token_movil
 @requiere_personal_movil
+@requiere_director_movil
 def api_movil_matriculas_admin(request):
     """Datos para la seccion restringida 'Matriculas': registros de
     cuentas (personal o familia) pendientes de aprobacion, e historial de
@@ -674,6 +675,7 @@ def api_movil_matriculas_admin(request):
 @require_http_methods(["POST"])
 @requiere_token_movil
 @requiere_personal_movil
+@requiere_director_movil
 def api_movil_aprobar_registro(request, usuario_id):
     if getattr(request, "demo_salon", ""):
         return JsonResponse({"error": "no disponible para el docente"}, status=403)
@@ -706,6 +708,7 @@ def api_movil_aprobar_registro(request, usuario_id):
 @require_http_methods(["POST"])
 @requiere_token_movil
 @requiere_personal_movil
+@requiere_director_movil
 def api_movil_rechazar_registro(request, usuario_id):
     if getattr(request, "demo_salon", ""):
         return JsonResponse({"error": "no disponible para el docente"}, status=403)

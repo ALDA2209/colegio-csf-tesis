@@ -167,7 +167,7 @@
   </a>
 </div>
 
-<div class="stats-grid"{% if demo_docente %} style="grid-template-columns: repeat(2, 1fr);"{% endif %}>
+<div class="stats-grid"{% if not es_director %} style="grid-template-columns: repeat(2, 1fr);"{% endif %}>
   <a href="{% url 'panel_asuntos' %}" class="stat-card" style="--accent:#0D1B3E; --accent-shadow: rgba(13,27,62,.22);">
     <div class="stat-icon" style="background:#0D1B3E; color:#fff; --icon-shadow: rgba(13,27,62,.35);">
       <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"></polyline><path d="M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"></path></svg>
@@ -180,7 +180,7 @@
     </div>
     <div><div class="stat-label">Pendientes por atender</div><div class="stat-value">{{ pendientes }}</div></div>
   </a>
-  {% if not demo_docente %}
+  {% if es_director %}
   <a href="{% url 'panel_matriculas' %}" class="stat-card" style="--accent:#16a34a; --accent-shadow: rgba(22,163,74,.28);">
     <div class="stat-icon" style="background:#16a34a; color:#fff; --icon-shadow: rgba(22,163,74,.4);">
       <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
