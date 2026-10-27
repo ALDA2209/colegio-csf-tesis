@@ -61,17 +61,9 @@ def panel_mis_hijos(request):
             solicitar_justificacion_falta(alumno_id, fecha_local, motivo=motivo, padre_id=padre_id)
             messages.success(request, "Tu solicitud fue enviada. El colegio la revisará pronto.")
             return redirect("panel_mis_hijos")
-        nombre = request.POST.get("nombre", "").strip()
-        apellidos = request.POST.get("apellidos", "").strip()
-        edad = request.POST.get("edad", "").strip()
-        if nombre and apellidos and edad:
-            crear_alumno(usuario_id_actual(request), nombre, apellidos, edad)
-            messages.success(
-                request,
-                "Se agregó a tu hijo/a. Quedará visible en cuanto el colegio lo apruebe.",
-            )
-        else:
-            messages.error(request, "Completa nombre, apellidos y edad del alumno.")
+        # Ya no se agregan hijos desde la cuenta de familia: cada hijo/a se inscribe
+        # desde la cuenta de su propio apoderado (pueden ser padres separados).
+        messages.error(request, "Cada hijo/a se inscribe desde la cuenta de su apoderado, en la página de inscripción.")
         return redirect("panel_mis_hijos")
     padre_id = usuario_id_actual(request)
     hijos = alumnos_de_padre(padre_id)

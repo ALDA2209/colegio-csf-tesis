@@ -381,20 +381,11 @@ def api_movil_solicitar_matricula_hijo(request):
     """El padre agrega, desde la app, a un hijo/a adicional. Queda
     pendiente de aprobacion del personal, igual que '+ Agregar hijo/a' en
     el panel web. Body: {"nombre": "...", "apellidos": "...", "edad": 3}."""
-    try:
-        datos = json.loads(request.body or "{}")
-    except json.JSONDecodeError:
-        return JsonResponse({"error": "JSON invalido"}, status=400)
-
-    nombre = (datos.get("nombre") or "").strip()
-    apellidos = (datos.get("apellidos") or "").strip()
-    edad = datos.get("edad")
-
-    if not nombre or not apellidos or edad in (None, ""):
-        return JsonResponse({"error": "nombre, apellidos y edad son requeridos"}, status=400)
-
-    crear_alumno(request.usuario_movil["_id"], nombre, apellidos, edad)
-    return JsonResponse({"ok": True})
+    # Desactivado: cada hijo/a se inscribe desde la cuenta de su propio apoderado.
+    return JsonResponse(
+        {"error": "Cada hijo/a se inscribe desde la cuenta de su apoderado, en la pagina de inscripcion."},
+        status=403,
+    )
 
 
 @require_http_methods(["GET"])
