@@ -281,7 +281,9 @@ def api_movil_convivencia_analizar(request):
     if not archivo:
         return _error("Elige una imagen o un video para analizar.")
     salon = salon_para_guardar(salon_registro_movil(request), request.POST.get("salon", ""))
-    if not salon:
+    # La direccion puede analizar sin elegir salon: queda en "Sin salon".
+    # El personal docente si necesita tener un salon asignado.
+    if not salon and not request.usuario_movil.get("es_director"):
         return _error("Elige el salon que estas analizando.")
     clasificado = convivencia.tipo_archivo(archivo.name, archivo.content_type)
     if clasificado is None:
