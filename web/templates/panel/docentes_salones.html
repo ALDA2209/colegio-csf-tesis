@@ -1,0 +1,42 @@
+{% extends 'panel/base_panel.html' %}
+{% block title %}Docentes y salones{% endblock %}
+{% block content %}
+<div style="margin-bottom:18px;">
+  <div class="eyebrow">Alumnos</div>
+  <h4 class="mb-1" style="color: var(--azul); font-weight:800;">Docentes y salones</h4>
+  <p class="text-muted small mb-0">Elige el salon de cada docente. Un docente con salon ve solo a los alumnos y la convivencia de ese salon (en el panel y en la app). Sin salon, ve a todos los alumnos. El cambio se aplica de inmediato.</p>
+</div>
+
+<div class="card card-metric p-3">
+  {% if docentes %}
+  <div class="table-responsive">
+    <table class="table align-middle mb-0">
+      <thead>
+        <tr><th>Docente</th><th>Usuario</th><th>Salon</th><th></th></tr>
+      </thead>
+      <tbody>
+        {% for d in docentes %}
+        <tr>
+          <td>{{ d.nombre }}</td>
+          <td class="text-muted">{{ d.username }}</td>
+          <td colspan="2">
+            <form method="post" class="d-flex gap-2 align-items-center">
+              {% csrf_token %}
+              <input type="hidden" name="usuario_id" value="{{ d.id }}">
+              <select name="salon" class="form-select form-select-sm" style="max-width:220px;">
+                <option value="" {% if not d.salon %}selected{% endif %}>Sin salon (ve todos)</option>
+                {% for s in salones %}<option value="{{ s }}" {% if d.salon == s %}selected{% endif %}>{{ s }}</option>{% endfor %}
+              </select>
+              <button type="submit" class="btn btn-sm btn-outline-success">Guardar</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="text-muted mb-0">Todavia no hay docentes registrados. Cuando el personal se registre y lo apruebes en Matriculas, aparecera aqui.</p>
+  {% endif %}
+</div>
+{% endblock %}

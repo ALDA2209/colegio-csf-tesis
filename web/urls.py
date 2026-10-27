@@ -2,6 +2,7 @@ from django.urls import path
 from . import views
 from . import panel
 from . import panel_alumnos
+from . import panel_docentes
 from . import panel_ml
 from . import panel_convivencia, panel_historiales
 from . import panel_justificaciones
@@ -40,6 +41,7 @@ urlpatterns = [
     path('panel/historial-ra/', panel_historiales.panel_historial_ra, name='panel_historial_ra'),
     path('panel/historial-ce/', panel_historiales.panel_historial_ce, name='panel_historial_ce'),
     path('panel/matriculas/', panel.panel_matriculas, name='panel_matriculas'),
+    path('panel/docentes-salones/', panel_docentes.panel_docentes_salones, name='panel_docentes_salones'),
     path('panel/ver-como/', demo.panel_ver_como, name='panel_ver_como'),
     path('panel/asuntos/', panel.panel_asuntos, name='panel_asuntos'),
     path('panel/justificaciones/', panel_justificaciones.panel_justificaciones, name='panel_justificaciones'),

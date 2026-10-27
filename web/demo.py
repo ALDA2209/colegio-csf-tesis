@@ -83,6 +83,16 @@ def salon_registro_web(request):
         return request.session["demo_salon"]
     if request.session.get("usuario_es_director"):
         return None
+    # Se lee de la base (no solo de la sesion) para que un cambio hecho en
+    # "Docentes y salones" se aplique de inmediato, sin cerrar sesion.
+    try:
+        usuario = get_collection("usuarios").find_one(
+            {"_id": ObjectId(request.session.get(SESSION_KEY))}, {"salon": 1}
+        )
+        if usuario is not None:
+            return usuario.get("salon") or None
+    except Exception:
+        pass
     return request.session.get("usuario_salon") or None
 
 

@@ -137,8 +137,10 @@ Autenticacion: header `Authorization: Bearer <token>` (obtenido en
 
 **Registro de asistencia (ML):** lo marca el docente de cada aula
 (`requiere_personal_movil`). Cada docente ve y marca solo los alumnos de su
-salon (campo `salon` en `usuarios`; se asigna con `python3 manage.py
-asignar_salon <usuario> "4 años"`); el servidor responde 403 si intenta
+salon (campo `salon` en `usuarios`; la direccion lo asigna en el panel web,
+en **Alumnos > Docentes y salones** (`/panel/docentes-salones/`), o con el
+comando `python3 manage.py asignar_salon <usuario> "4 años"`; el cambio vale de
+inmediato, sin cerrar sesion); el servidor responde 403 si intenta
 marcar a un alumno de otra aula. Direccion, o un docente sin salon asignado,
 ve a todos.
 
@@ -435,7 +437,7 @@ movil no cambia.
   Actividad en vivo lo ve solo la direccion). Si ve y marca el
   Registro de asistencia y la Convivencia de su salon. No ve Matriculas y las
   acciones de aprobar o rechazar matriculas quedan bloqueadas.
-- **Docente real:** con un salon asignado (`asignar_salon`) ve lo mismo que el
+- **Docente real:** con un salon asignado (pantalla Docentes y salones, o `asignar_salon`) ve lo mismo que el
   docente simulado de ese salon. **Direccion:** ve todos los salones separados
   (con el nombre del salon) y el total junto; en el Dashboard hay una tarjeta
   con donut por salon (riesgo y convivencia) ademas de los graficos generales.
