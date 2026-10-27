@@ -12,13 +12,20 @@ from .demo import SALONES
 from .mongo import get_collection
 
 
+def _es_docente(u):
+    """Personal activo que no es direccion ni admin. Se compara con la verdad
+    de Python (no con $ne de Mongo) para aceptar la marca guardada como true, 1, etc."""
+    return (
+        u.get("rol") == "personal"
+        and u.get("activo", True) is not False
+        and not u.get("es_director")
+        and not u.get("es_admin")
+    )
+
+
 def _docentes():
-    """Cuentas de personal activas que no son director (los docentes)."""
-    filas = get_collection("usuarios").find({
-        "rol": "personal",
-        "es_director": {"$ne": True},
-        "activo": {"$ne": False},
-    })
+    """Cuentas de personal activas que no son director ni admin (los docentes)."""
+    filas = [u for u in get_collection("usuarios").find({"rol": "personal"}) if _es_docente(u)]
     docentes = [
         {
             "id": str(u["_id"]),
@@ -45,8 +52,8 @@ def panel_docentes_salones(request):
             messages.error(request, "Docente no valido.")
             return redirect("panel_docentes_salones")
         usuarios = get_collection("usuarios")
-        docente = usuarios.find_one({"_id": oid, "rol": "personal", "es_director": {"$ne": True}})
-        if not docente:
+        docente = usuarios.find_one({"_id": oid})
+        if not docente or not _es_docente(docente):
             messages.error(request, "No se encontro al docente.")
             return redirect("panel_docentes_salones")
         if salon:
