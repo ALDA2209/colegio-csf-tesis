@@ -25,7 +25,7 @@ from .alumnos import (
     rechazar_alumno,
     solicitar_justificacion_falta,
 )
-from .auth import requiere_login, usuario_actual, usuario_id_actual, usuario_rol
+from .auth import requiere_login, usuario_actual, usuario_es_director, usuario_id_actual, usuario_rol
 from .correo import enviar_correo
 from .demo import salon_registro_web
 from .mongo import get_collection
@@ -103,6 +103,9 @@ def panel_alumnos(request):
     })
 @requiere_login
 def panel_aprobar_alumno(request, alumno_id):
+    if request.method == "POST" and not usuario_es_director(request):
+        messages.error(request, "Solo la direccion puede aprobar o rechazar inscripciones.")
+        return redirect("panel_alumnos")
     if request.method == "POST" and usuario_rol(request) == "personal":
         alumno = aprobar_alumno(alumno_id)
         if alumno:
@@ -121,6 +124,9 @@ def panel_aprobar_alumno(request, alumno_id):
     return redirect("panel_alumnos")
 @requiere_login
 def panel_rechazar_alumno(request, alumno_id):
+    if request.method == "POST" and not usuario_es_director(request):
+        messages.error(request, "Solo la direccion puede aprobar o rechazar inscripciones.")
+        return redirect("panel_alumnos")
     if request.method == "POST" and usuario_rol(request) == "personal":
         alumno = rechazar_alumno(alumno_id)
         if alumno:

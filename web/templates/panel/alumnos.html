@@ -197,6 +197,7 @@
         <div class="al-pend-name">{{ a.nombre }} {{ a.apellidos }}</div>
         <div class="al-pend-meta">{% if a.edad %}{{ a.edad }} año{{ a.edad|pluralize }} · {% endif %}Padre/Madre: {{ a.padre_nombre }} · {{ a.fecha_registro|date:"d/m/Y H:i" }}</div>
       </div>
+      {% if es_director %}
       <div class="al-pend-acts">
         <form method="post" action="{% url 'panel_aprobar_alumno' a.id %}">
           {% csrf_token %}
@@ -207,6 +208,7 @@
           <button class="btn-al btn-al-rojo">Rechazar</button>
         </form>
       </div>
+      {% endif %}
     </div>
     {% endfor %}
   </div>

@@ -466,6 +466,7 @@ def api_movil_alumnos_admin(request):
 @require_http_methods(["POST"])
 @requiere_token_movil
 @requiere_personal_movil
+@requiere_director_movil
 def api_movil_aprobar_alumno(request, alumno_id):
     alumno = aprobar_alumno(alumno_id)
     if not alumno:
@@ -488,6 +489,7 @@ def api_movil_aprobar_alumno(request, alumno_id):
 @require_http_methods(["POST"])
 @requiere_token_movil
 @requiere_personal_movil
+@requiere_director_movil
 def api_movil_rechazar_alumno(request, alumno_id):
     alumno = rechazar_alumno(alumno_id)
     if not alumno:
