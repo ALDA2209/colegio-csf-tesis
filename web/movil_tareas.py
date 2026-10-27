@@ -281,10 +281,8 @@ def api_movil_convivencia_analizar(request):
     if not archivo:
         return _error("Elige una imagen o un video para analizar.")
     salon = salon_para_guardar(salon_registro_movil(request), request.POST.get("salon", ""))
-    # La direccion puede analizar sin elegir salon: queda en "Sin salon".
-    # El personal docente si necesita tener un salon asignado.
-    if not salon and not request.usuario_movil.get("es_director"):
-        return _error("Elige el salon que estas analizando.")
+    # El salon es opcional para todo el personal: si no hay uno (la direccion no
+    # lo elige, o el docente no tiene salon asignado), el analisis queda en "Sin salon".
     clasificado = convivencia.tipo_archivo(archivo.name, archivo.content_type)
     if clasificado is None:
         return _error("Formato no valido. Usa JPG, PNG o WEBP para imagenes, y MP4, WEBM o MOV para videos.")
