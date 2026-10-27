@@ -57,9 +57,14 @@ funcionalidad grande.
 | `urls.py` | Todas las rutas del proyecto. |
 | `mongo.py` | Conexion a MongoDB Atlas (`get_collection(nombre)`). |
 
-Colecciones de Mongo en uso: `usuarios`, `alumnos`, `eventos_alumno`,
+Colecciones de Mongo en uso (14): `usuarios`, `alumnos`, `eventos_alumno`,
 `faltas_justificadas`, `horarios`, `eventos_timbre`, `solicitudes`,
-`historial_matriculas`, `tokens_movil`.
+`historial_matriculas`, `tokens_movil`, `registro_asistencia_ml` (Registro ML),
+`trabajos_autorizaciones` y `trabajos_entregas` (Tareas),
+`convivencia_analisis` (analisis por imagen o video) y `convivencia_vivo`
+(camara en vivo; los registros sin novedad se borran solos a los 7 dias).
+Los archivos de Tareas van en GridFS (`trabajos_archivos`). Las dos colecciones
+de convivencia guardan el campo `salon`.
 
 ## Variables de entorno (configuradas en Render, no en el repo)
 

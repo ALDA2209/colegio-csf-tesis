@@ -6,6 +6,8 @@
 >
 > Producción: https://colegio-csf-tesis.onrender.com/ (Render, plan gratuito — el primer request tras inactividad puede tardar 50+ segundos).
 
+> **Actualización (26 de octubre de 2026):** las descripciones de pantallas de este documento vienen de capturas del 3 de octubre. Desde entonces cambió lo siguiente, y es lo que vale hoy: (1) el menú del personal ahora es **Inicio, Alumnos** (con las secciones Justificaciones, Tareas, Matrículas, Asuntos, Registro de asistencia, Historial de R.A., Convivencia escolar, Historial de C.E. y Clasificación ML), **Timbre** y **Dashboard**; (2) cada docente ve solo los alumnos, el riesgo, las justificaciones, la convivencia y el dashboard de su salón, y la dirección ve todos los salones por separado y el total; (3) el Registro de asistencia (Registro ML) lo marca el docente de cada aula y la directora solo consulta el Historial de R.A.; (4) la Convivencia escolar es independiente por salón y la usa todo el personal; (5) el chatbot funciona con Gemini en producción. Los datos de prueba y las cifras de las capturas (19 alumnos, 10 en riesgo) corresponden a esa fecha.
+
 ---
 
 ## 1. Qué es
@@ -51,7 +53,7 @@ El menú lateral que se muestra **depende del rol de la cuenta**. Se confirmaron
 
 ### 4.1 Vista de familia (cuenta con hijos matriculados)
 
-Menú lateral: **Inicio, Información familiar, Timbre**.
+Menú lateral: **Inicio, Información familiar, Tareas, Timbre**.
 
 - **Inicio**: saludo personalizado ("¡Hola, [NOMBRE]!"), mensaje de bienvenida y enlace a Contacto para cualquier consulta.
 - **Información familiar** (`/panel/mis-hijos/`): una tarjeta por cada hijo/a registrado, con nombre, edad, estado de aprobación (ej. "Aprobado") y los registros de asistencia del día ("Todavía no hay registros de hoy" si no marcó entrada). Debajo, dos formularios desplegables:
@@ -63,7 +65,7 @@ Menú lateral: **Inicio, Información familiar, Timbre**.
 
 ### 4.2 Vista de personal / dirección
 
-Menú lateral: **Inicio, Alumnos (con sub-ítem Justificaciones), Timbre, Matrículas, Asuntos, Registro ML, Dashboard**.
+Menú lateral (captura del 3 de octubre: Inicio, Alumnos con sub-ítem Justificaciones, Timbre, Matrículas, Asuntos, Registro ML, Dashboard). **Menú actual:** Inicio; **Alumnos** con las secciones Justificaciones, Tareas, Matrículas, Asuntos, Registro de asistencia (solo en la vista del docente), Historial de R.A., Convivencia escolar, Historial de C.E. y Clasificación ML; Timbre; Dashboard. En la vista de docente simulado no aparece Matrículas.
 
 #### 4.2.1 Inicio
 Cuatro tarjetas de resumen: **Solicitudes totales**, **Pendientes por atender**, **Registros por aprobar**, **Alumnos en riesgo (ML)**; reloj en vivo ("Hora actual"); lista de toques del timbre del día.
@@ -117,7 +119,7 @@ Ya documentado en el README técnico del repo y se repite aquí porque es un pun
 
 ## 6. Estado conocido / pendientes (para que la tesis no afirme algo que ya cambió o que no está terminado)
 
-- **Chatbot institucional**: está en migración de una implementación propia con Gemini (`web/chatbot.py`) hacia **Flowise** (chatbot embebido vía widget, `cloud.flowiseai.com`, proyecto "TESIS-1"). A la fecha de este documento, la implementación anterior sigue en el código pero se reportó como "no funciona bien todavía". Si la tesis describe el chatbot como una funcionalidad terminada, conviene confirmar primero en qué estado quedó esta migración.
+- **Chatbot institucional**: funciona en producción con una implementación propia sobre Gemini (`web/chatbot.py`), con modelos alternos si uno falla; no usa Flowise (en el repositorio no hay ninguna referencia a Flowise). Responde solo consultas generales del colegio, no datos de un alumno.
 - **Datos de prueba sin limpiar**: varios registros visibles en Alumnos, Justificaciones, Matrículas y Asuntos son claramente de prueba (nombres como "PRUEBA MANUAL BORRAR", "PRUEBA TERMINAL", motivos marcados "(prueba)"). Esto no afecta el funcionamiento, pero si se van a usar capturas de pantalla como evidencia en la tesis, conviene limpiarlos antes para que las capturas reflejen datos reales de la institución.
 - **Inconsistencia en "Alumnos en riesgo (ML)" — causa ya confirmada, no afecta la confiabilidad del modelo**: ver §4.2.1. El cálculo de riesgo es correcto en todo momento; lo que falla es solo el primer render de la pantalla Dashboard (falta la variable `datos_iniciales` en la vista `panel_dashboard`, `web/panel.py`), que se autocorrige 5 segundos después. Para la tesis, esto significa que el módulo de ML en sí puede describirse como funcional y confiable; lo pendiente es una corrección de código menor (no de modelo) que, a la fecha de este documento, todavía no se aplicó en producción.
 - **Redes sociales en Contacto**: Instagram aparece en la sección "Síguenos en redes" de la página de Contacto pero no en el footer del sitio. Es un detalle visual, no funcional.
