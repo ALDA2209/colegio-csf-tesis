@@ -91,6 +91,9 @@ def panel_alumnos(request):
         # Modo demostracion: el docente simulado solo ve los alumnos de su salon.
         pendientes = [a for a in pendientes if a.get("salon") == salon]
         aprobados = [a for a in aprobados if a.get("salon") == salon]
+    if not usuario_es_director(request):
+        # Los pendientes de aprobacion son solo de la direccion; el docente ve a los inscritos.
+        pendientes = []
     for a in pendientes:
         a["id"] = str(a["_id"])
     for a in aprobados:

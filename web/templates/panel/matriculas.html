@@ -10,22 +10,6 @@
   Solo la dirección aprueba o rechaza las inscripciones.
 </p>
 
-{% if pendientes_salon %}
-<div class="card card-metric p-3 mb-4">
-  <h5 class="mb-3" style="color: var(--azul); font-weight:800;">Pendientes de aprobación ({{ pendientes_salon|length }})</h5>
-  <div class="table-responsive">
-    <table class="table align-middle">
-      <thead><tr><th>Alumno/a</th><th>Edad</th></tr></thead>
-      <tbody>
-        {% for a in pendientes_salon %}
-        <tr><td>{{ a.nombre }} {{ a.apellidos }}</td><td>{% if a.edad %}{{ a.edad }} año{{ a.edad|pluralize }}{% else %}-{% endif %}</td></tr>
-        {% endfor %}
-      </tbody>
-    </table>
-  </div>
-</div>
-{% endif %}
-
 <div class="card card-metric p-3">
   <h5 class="mb-3" style="color: var(--azul); font-weight:800;">Inscritos ({{ inscritos|length }})</h5>
   <div class="table-responsive">

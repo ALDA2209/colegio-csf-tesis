@@ -4,7 +4,7 @@ from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.views.decorators.http import require_http_methods
 
-from .alumnos import alumnos_aprobados, alumnos_de_padre, alumnos_pendientes, aprobar_alumno, rechazar_alumno
+from .alumnos import alumnos_aprobados, alumnos_de_padre, aprobar_alumno, rechazar_alumno
 from .auth import (
     aprobar_registro,
     autenticar,
@@ -166,18 +166,16 @@ def panel_matriculas(request):
         return redirect("panel_inicio")
     if salon_demo(request) or not usuario_es_director(request):
         # Docente (real o simulado): solo consulta quienes se inscribieron en su
-        # salon. Aprobar o rechazar es solo de la direccion, y no ve datos de los apoderados.
+        # salon (solo los ya aprobados, no los pendientes). Aprobar o rechazar es solo de la
+        # direccion, y no ve datos de los apoderados.
         salon = salon_registro_web(request)
-        pendientes = alumnos_pendientes()
         inscritos = alumnos_aprobados()
         if salon:
-            pendientes = [a for a in pendientes if a.get("salon") == salon]
             inscritos = [a for a in inscritos if a.get("salon") == salon]
         return render(request, "panel/matriculas.html", {
             "usuario_nombre": usuario_actual(request),
             "solo_lectura": True,
             "salon_docente": salon,
-            "pendientes_salon": pendientes,
             "inscritos": inscritos,
         })
 

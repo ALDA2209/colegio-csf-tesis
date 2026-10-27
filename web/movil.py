@@ -456,6 +456,9 @@ def api_movil_alumnos_admin(request):
     web."""
     pendientes = _solo_salon(request, alumnos_pendientes())
     aprobados = _solo_salon(request, alumnos_aprobados())
+    if not request.usuario_movil.get("es_director") or getattr(request, "demo_salon", ""):
+        # Los pendientes de aprobacion son solo de la direccion; el docente ve a los inscritos.
+        pendientes = []
     return JsonResponse({
         "pendientes": [_alumno_pendiente_publico(a) for a in pendientes],
         "aprobados": [_alumno_con_eventos_publico(a) for a in aprobados],
