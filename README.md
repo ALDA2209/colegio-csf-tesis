@@ -44,7 +44,7 @@ funcionalidad grande.
 |---|---|
 | `views.py` | Sitio publico: home, programas, registro, contacto, confirmacion de correo. |
 | `auth.py` | Login/registro/aprobacion de cuentas de usuario (`usuarios`), no confundir con aprobacion de alumnos. |
-| `panel.py` | Vistas del panel de gestion (personal/familia): inicio, timbre, dashboard, matriculas, asuntos. |
+| `panel.py` | Vistas del panel de gestion (personal/familia): inicio, timbre, dashboard, inscripciones, asuntos. |
 | `panel_alumnos.py` | Vistas del panel para gestionar alumnos (aprobar/rechazar/editar/eliminar alumno y sus eventos). |
 | `alumnos.py` | Logica de negocio de alumnos y su asistencia (colecciones `alumnos`, `eventos_alumno`, `faltas_justificadas`). |
 | `timbre.py` | Timbre digital (colecciones `horarios`, `eventos_timbre`): el personal registra el toque de entrada, recreo o salida con botones del panel web y de la app. |
@@ -87,7 +87,7 @@ cuenta de SENATI (`1176049@senati.pe`), con `Reply-To` apuntando a
 se van a bloquear otra vez.**
 
 **Avisos a la administracion:** cada registro nuevo de `/registro/` (cuenta
-de familia con la matricula del hijo/a, o cuenta de personal) y cada mensaje
+de familia con la inscripcion del hijo/a, o cuenta de personal) y cada mensaje
 del formulario de contacto mandan un correo de aviso a la direccion fija
 `CORREO_ADMIN` (constante en `web/correo.py`, hoy `pasivi22@gmail.com`),
 con asunto "Nuevo registro pendiente de aprobacion" o "Nuevo mensaje - ...".
@@ -153,8 +153,11 @@ ve a todos.
   eliminar alumno, editar/eliminar evento de asistencia.
 - Timbre: `GET /api/movil/timbre/admin/`, `POST /api/movil/timbre/tocar/`
   (registra el toque del timbre desde la app: timbre digital).
-- Matriculas: `GET /api/movil/matriculas/admin/`, aprobar/rechazar
-  registros de cuenta pendientes (con motivo de rechazo e historial).
+- Inscripciones: `GET /api/movil/matriculas/admin/`, aprobar/rechazar
+  registros de cuenta pendientes (con motivo de rechazo e historial). Solo la
+  direccion (`requiere_director_movil`); la ruta conserva el nombre `matriculas`
+  por compatibilidad con la app. Los docentes solo consultan, con
+  `GET /api/movil/alumnos/admin/`, los alumnos ya aprobados de su salon.
 - Asuntos: `GET /api/movil/asuntos/admin/`, `POST
   /api/movil/asuntos/<id>/atender/` (responder solicitudes de contacto de
   la web publica, con respuesta predefinida y fecha de visita opcional).
@@ -333,7 +336,7 @@ personal autorizado. Como trabajo futuro se contempla:
   repetidas para un mismo estado.
 - Incorporar un minimo de dias de historial por alumno antes de emitir
   una prediccion individual, para reducir el ruido en alumnos recien
-  matriculados.
+  inscritos.
 - Evaluar el reemplazo del reentrenamiento en cada consulta por un
   recalculo condicionado a la llegada de nuevos eventos de asistencia
   (o una vez al dia), dado que la asistencia de un alumno no cambia mas
@@ -354,7 +357,9 @@ un submenu desplegable. Orden actual:
    ese dia no cuente en el modelo de riesgo, el docente debe marcarlo como
    "Justifico" en el Registro de asistencia.
 2. **Tareas** (`/panel/trabajos/`)
-3. **Matriculas** y **Asuntos** (solo personal)
+3. **Inscripciones** y **Asuntos** (solo personal). La direccion aprueba o rechaza las
+   inscripciones; el docente solo ve, sin botones, a los alumnos ya aprobados de su salon
+   (sin pendientes, sin DNI ni correo)
 4. **Registro de asistencia** (`/panel/registro-ml/`, con su Historial de
    R.A.) -- lo marca el docente de cada aula; y **Convivencia escolar**
    (`/panel/convivencia/`, con su Historial de C.E.) -- de todo el personal,
@@ -438,8 +443,10 @@ movil no cambia.
   actividad en vivo solo de sus alumnos, riesgo y convivencia; la grafica de timbre
   sigue siendo general porque suena para toda la institucion, y el timbre en la
   Actividad en vivo lo ve solo la direccion). Si ve y marca el
-  Registro de asistencia y la Convivencia de su salon. No ve Matriculas y las
-  acciones de aprobar o rechazar matriculas quedan bloqueadas.
+  Registro de asistencia y la Convivencia de su salon. En Inscripciones solo
+  consulta (sin botones) a los alumnos ya aprobados de su salon, sin DNI ni
+  correo; aprobar o rechazar inscripciones es solo de la direccion (web, API y
+  app).
 - **Docente real:** con un salon asignado (`asignar_salon`) ve lo mismo que el
   docente simulado de ese salon. **Direccion:** ve todos los salones separados
   (con el nombre del salon) y el total junto; en el Dashboard hay una tarjeta
