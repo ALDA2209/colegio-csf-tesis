@@ -34,7 +34,7 @@ Accesible sin iniciar sesión. Secciones confirmadas en el menú superior: **Ini
   - Formulario "Envíanos un Mensaje" (promete respuesta en menos de 24h): Nombre, Apellidos, Correo, Teléfono, Nombre del niño, Edad del niño, Asunto (desplegable), Mensaje, checkbox de política de privacidad. Este formulario es el que alimenta la sección **Asuntos** del panel (ver §4.2.4).
   - Mapa embebido (Google Maps) con la ubicación exacta.
   - Redes sociales: en la sección "Síguenos en redes" de esta página aparecen **Facebook, WhatsApp e Instagram**, pero el pie de página (footer) del sitio solo muestra **Facebook y WhatsApp** — es una inconsistencia menor de contenido, no funcional.
-- **Registro** (`/registro/`): formulario único "Crear cuenta" con un selector **¿Quién eres?** (Padre/madre de familia o usuario / Personal de la institución). Campos comunes: Nombre, Apellidos, DNI, Correo electrónico, Usuario, Contraseña. Si se elige "Padre/madre de familia", aparece además un bloque **"Datos de tu hijo/a"** (Nombre, Apellidos, Edad de 0 a 5), con el aviso explícito: *"El colegio revisará estos datos junto con tu cuenta antes de aprobar el registro. Vas a poder ver sus entradas/salidas desde el panel y la app apenas quede aprobado."* — es decir, toda cuenta nueva de familia queda **pendiente de aprobación** del colegio, nunca se activa automáticamente.
+- **Registro** (`/registro/`): página "Inscripción al colegio" (formulario "Crear cuenta") con un selector **¿Quién eres?** (Padre/madre de familia o usuario / Personal de la institución). Campos comunes: Nombre, Apellidos, DNI, Correo electrónico, Usuario, Contraseña. Si se elige "Padre/madre de familia", aparece además un bloque **"Datos de tu hijo/a"** (Nombre, Apellidos, Edad de 0 a 5), con el aviso explícito: *"El colegio revisará estos datos junto con tu cuenta antes de aprobar la inscripción. Vas a poder ver sus entradas/salidas desde el panel y la app apenas quede aprobado."* — es decir, toda cuenta nueva de familia queda **pendiente de aprobación de la dirección**, nunca se activa automáticamente. La página aclara que la inscripción no reemplaza la matrícula oficial, que el colegio registra en el SIAGIE, ni garantiza vacante.
 
 ---
 
@@ -51,16 +51,14 @@ Confirmado en pantalla y coincide con lo documentado en el repo:
 
 El menú lateral que se muestra **depende del rol de la cuenta**. Se confirmaron dos vistas distintas.
 
-### 4.1 Vista de familia (cuenta con hijos matriculados)
+### 4.1 Vista de familia (cuenta con hijos inscritos)
 
 Menú lateral: **Inicio, Información familiar, Tareas, Timbre**.
 
 - **Inicio**: saludo personalizado ("¡Hola, [NOMBRE]!"), mensaje de bienvenida y enlace a Contacto para cualquier consulta.
-- **Información familiar** (`/panel/mis-hijos/`): una tarjeta por cada hijo/a registrado, con nombre, edad, estado de aprobación (ej. "Aprobado") y los registros de asistencia del día ("Todavía no hay registros de hoy" si no marcó entrada). Debajo, dos formularios desplegables:
+- **Información familiar** (`/panel/mis-hijos/`): una tarjeta por cada hijo/a registrado, con nombre, edad, estado de aprobación (ej. "Aprobado") y los registros de asistencia del día ("Todavía no hay registros de hoy" si no marcó entrada). Debajo, un formulario desplegable:
   - **"Solicitar justificación de falta"**: selecciona hijo/a, fecha de la falta y motivo; al enviar, aclara *"El colegio revisará tu solicitud y te avisaremos cuando sea aprobada o rechazada."*
-  - **"Solicitar matrícula de otro hijo/a"**: Nombre, Apellidos, Edad; aclara *"El colegio revisará este registro antes de aprobarlo."*
-
-    > Nota: esta etiqueta fue corregida recientemente — antes decía "Agregar otro hijo/a", lo cual daba a entender que el hijo quedaba agregado al instante. Ya está corregida en producción y el texto deja claro que es una **solicitud sujeta a aprobación**, no una alta inmediata.
+  - Ya no existe "Solicitar matrícula de otro hijo/a": cada apoderado inscribe a sus hijos desde su propia cuenta (por ejemplo, padres separados), a través de la página de inscripción.
 - **Timbre** (`/panel/timbre/`): muestra el horario general de entrada (07:45), recreo (10:00) y salida (13:00), aclarando que *"todavía no [está] personalizado por aula ni por niño"*, y la lista de toques del timbre del día (vacía si aún no sonó).
 
 ### 4.2 Vista de personal / dirección
@@ -73,7 +71,7 @@ Cuatro tarjetas de resumen: **Solicitudes totales**, **Pendientes por atender**,
 > **Causa confirmada de la contradicción con el Dashboard (ver §4.2.7)**: en la captura revisada, esta tarjeta de Inicio mostraba **"Alumnos en riesgo (ML): 10"**, mientras que en la misma sesión el **Dashboard** mostraba *"Aún no hay suficientes alumnos aprobados para calcular el riesgo (se necesitan al menos 4)"*. Revisando el código (`web/panel.py`) se confirmó que no es un problema del modelo de machine learning: la vista `panel_dashboard` no envía la variable `datos_iniciales` que el template `dashboard.html` necesita para su primer render, así que esa pantalla nace vacía y muestra el mensaje de "aún no hay suficientes alumnos" antes de que el JavaScript vuelva a pedir los datos reales — lo que ocurre automáticamente 5 segundos después, mediante la misma función `resumen_dashboard()` (`web/movil.py`) que usa la app móvil. El cálculo del riesgo en sí es correcto en todo momento; lo que falla es únicamente el primer pintado de esa pantalla del panel web. Es una corrección de código menor, de una línea, aún no aplicada a la fecha de este documento.
 
 #### 4.2.2 Alumnos (`/panel/alumnos/`)
-Tabla "Alumnos matriculados": Alumno, Edad, Registros de hoy, Acciones ("editar datos"). En la captura se listan 19 alumnos.
+Tabla "Alumnos inscritos": Alumno, Edad, Registros de hoy, Acciones ("editar datos"). Los botones Aprobar/Rechazar de los pendientes solo los ve la directora. En la captura se listan 19 alumnos.
 
 > Varios nombres son muy similares entre sí (varias "Isabella", varios "Emiliano", etc.), lo que sugiere que buena parte de esta lista es **data de prueba/demo**, no matrícula real. Esto ya estaba anotado como pendiente en el README técnico ("limpiar registros de prueba") y conviene resolverlo antes de usar capturas de esta pantalla como evidencia en la tesis, para no dar la impresión de una base de alumnos inflada artificialmente.
 
@@ -82,8 +80,8 @@ Dos contadores (Solicitudes pendientes, Faltas justificadas). Tabla de solicitud
 
 > Los 3 registros visibles están marcados como "(prueba)" — también es data de prueba.
 
-#### 4.2.4 Matrículas (`/panel/matriculas/`)
-"Registros pendientes de aprobación" (vacío en la captura) y "Historial de matrículas", con Fecha, Nombre, Tipo (Familia/Personal), Decisión (Aprobado/Rechazado), Motivo e Hijo/a. Se confirma que el flujo de **rechazo con motivo** funciona (ej. "No hay cupos disponibles para esta edad por el momento").
+#### 4.2.4 Inscripciones (`/panel/matriculas/`)
+**Directora:** "Registros pendientes de aprobación" (vacío en la captura) con Aprobar/Rechazar, e "Historial de inscripciones", con Fecha, Nombre, Tipo (Familia/Personal), Decisión (Aprobado/Rechazado), Motivo e Hijo/a. Se confirma que el flujo de **rechazo con motivo** funciona (ej. "No hay cupos disponibles para esta edad por el momento"). **Docente:** la misma ruta muestra solo lectura: "Inscritos (n)" con nombre y edad de los alumnos ya aprobados de su salón, sin pendientes, sin DNI ni correo y sin botones; solo la dirección aprueba o rechaza (web, API y app). La ruta conserva el nombre `matriculas` por compatibilidad.
 
 > Todos los registros visibles son de prueba ("PRUEBA MANUAL BORRAR").
 
@@ -102,7 +100,7 @@ Esto es relevante para la tesis: **existen dos fuentes de asistencia distintas**
 El README técnico describe el modelo (`ml_asistencia.py`) como alimentado por `eventos_alumno` y `faltas_justificadas`, pero no detallaba que el personal cuenta con **esta pantalla manual dedicada** para completar esos datos cuando no provienen del timbre automático. Vale la pena que la tesis lo mencione explícitamente si se va a explicar el pipeline de datos del modelo.
 
 #### 4.2.7 Dashboard (`/panel/dashboard/`)
-Pestañas **Alumnos matriculados / Asistencias hoy / Toques de timbre hoy**. Dos paneles de gráficos ("Asistencias — últimos 7 días" y "Timbre — últimos 7 días"), que en la captura aparecen **vacíos** (sin alimentación visible en ese momento). Panel "Actividad en vivo" (con botones Ver más / Limpiar, "Sin actividad reciente" en la captura). Panel **"Riesgo de inasistencia — Machine Learning"** — ver la causa confirmada en §4.2.1: los gráficos vacíos y el mensaje de riesgo contradictorio que se ven en esta misma captura comparten un único origen (falta la variable `datos_iniciales` en la vista `panel_dashboard`), no son fallas independientes entre sí.
+Pestañas **Alumnos inscritos / Asistencias hoy / Toques de timbre hoy**. Dos paneles de gráficos ("Asistencias — últimos 7 días" y "Timbre — últimos 7 días"), que en la captura aparecen **vacíos** (sin alimentación visible en ese momento). Panel "Actividad en vivo" (con botones Ver más / Limpiar, "Sin actividad reciente" en la captura). Panel **"Riesgo de inasistencia — Machine Learning"** — ver la causa confirmada en §4.2.1: los gráficos vacíos y el mensaje de riesgo contradictorio que se ven en esta misma captura comparten un único origen (falta la variable `datos_iniciales` en la vista `panel_dashboard`), no son fallas independientes entre sí.
 
 ---
 
@@ -110,7 +108,7 @@ Pestañas **Alumnos matriculados / Asistencias hoy / Toques de timbre hoy**. Dos
 
 Ya documentado en el README técnico del repo y se repite aquí porque es un punto que no debe perderse al reescribir cualquier sección de la tesis que hable de notificaciones:
 
-- Los correos (aprobación/rechazo de matrícula, respuestas de Asuntos, confirmaciones, etc.) se envían vía la **API HTTP de Brevo (Sendinblue)**, no por SMTP directo ni por un Gmail personal disfrazado de remitente.
+- Los correos (aprobación/rechazo de inscripción, respuestas de Asuntos, confirmaciones, etc.) se envían vía la **API HTTP de Brevo (Sendinblue)**, no por SMTP directo ni por un Gmail personal disfrazado de remitente.
 - El remitente real es una cuenta institucional de SENATI (`1176049@senati.pe`), con **Reply-To** apuntando al Gmail del responsable del proyecto (`pasivi22@gmail.com`).
 - Esto existe porque Gmail bloquea/hace hard-bounce a correos que dicen venir de una cuenta `@gmail.com` pero en realidad salen de un servidor externo (Brevo) — es un bug ya resuelto, documentado en `web/correo.py` (constante `REMITENTE`).
 - Esta misma función de envío (`enviar_correo`) es compartida entre el sitio público, el panel web y la API móvil — no hay una versión distinta del correo para cada canal.
