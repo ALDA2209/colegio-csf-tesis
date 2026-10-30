@@ -89,8 +89,6 @@ def panel_convivencia(request):
         salon_guardar = salon_para_guardar(salon, request.POST.get("salon", ""))
         if not archivo:
             error = "Elige una imagen o un video para analizar."
-        elif not salon_guardar:
-            error = "Elige el salon que estas analizando."
         else:
             clasificado = convivencia.tipo_archivo(archivo.name, archivo.content_type)
             if clasificado is None:

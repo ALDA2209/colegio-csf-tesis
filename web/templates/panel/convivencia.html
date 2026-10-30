@@ -195,7 +195,7 @@ html body .panel-main .cv-page .cv-barra > span { background: #2447C4; }
     <div class="cv-eyebrow">Alumnos</div>
     <h1 class="cv-title">Convivencia escolar</h1>
     <p class="cv-sub">Sube una imagen o un video corto y el sistema te avisa si ve una posible agresion.
-    {% if salon %}Aula: <strong>{{ salon }}</strong>. Solo ves y revisas lo de tu salon.{% else %}Cada salon tiene su propia Convivencia: elige el salon que estas analizando y mira abajo el historial separado por salon.{% endif %}</p>
+    {% if salon %}Aula: <strong>{{ salon }}</strong>. Solo ves y revisas lo de tu salon.{% else %}Cada salon tiene su propia Convivencia; la direccion tambien tiene la suya. Puedes analizar sin elegir salon (queda en Direccion) o elegir un salon, y mira abajo el historial separado.{% endif %}</p>
   </div>
   <div class="cv-hero-chip">
     <span class="cv-hero-chip-lab"><span class="cv-hero-dot{% if n_pendientes %} alerta{% endif %}"></span>Por revisar</span>
@@ -221,9 +221,9 @@ html body .panel-main .cv-page .cv-barra > span { background: #2447C4; }
       {% csrf_token %}
       <input type="hidden" name="accion" value="analizar">
       {% if not salon %}
-      <label for="cvSalon" style="display:block; font-weight:600; margin-bottom:6px;">Salon que estas analizando</label>
+      <label for="cvSalon" style="display:block; font-weight:600; margin-bottom:6px;">Salon que estas analizando (opcional)</label>
       <select name="salon" id="cvSalon" class="form-select mb-3" style="max-width:260px;">
-        <option value="">Elegir salon…</option>
+        <option value="">Dirección (mi propio espacio)</option>
         {% for s in salones %}<option value="{{ s }}" {% if s == salon_elegido %}selected{% endif %}>{{ s }}</option>{% endfor %}
       </select>
       {% endif %}
@@ -295,7 +295,7 @@ html body .panel-main .cv-page .cv-barra > span { background: #2447C4; }
     <a href="?ver=revisados" class="cv-tab {% if ver == 'revisados' %}activo{% endif %}">Revisados ({{ n_revisados }})</a>
   </div>
   {% for g in grupos %}
-    <h3 class="cv-salon-titulo" style="font-size:1.05rem; font-weight:800; color:var(--azul); margin:18px 0 6px;">Salon: {{ g.salon }} <span class="text-muted" style="font-weight:500; font-size:.85rem;">({{ g.filas|length }})</span></h3>
+    <h3 class="cv-salon-titulo" style="font-size:1.05rem; font-weight:800; color:var(--azul); margin:18px 0 6px;">{% if g.salon == "Sin salón" %}Dirección (sin salón){% else %}Salon: {{ g.salon }}{% endif %} <span class="text-muted" style="font-weight:500; font-size:.85rem;">({{ g.filas|length }})</span></h3>
     <div class="cv-fila cv-fila-cab"><span>Fecha</span><span>Archivo</span><span>Nivel</span><span>Que se observa</span><span>Revision</span></div>
     {% for h in g.filas %}
     <div class="cv-fila">
@@ -653,11 +653,6 @@ html body .panel-main .cv-page .cv-barra > span { background: #2447C4; }
   btn.addEventListener('click', function () {
     if (activo) { return; }
     var selSalon = document.getElementById('cvSalon');
-    if (selSalon && !selSalon.value) {
-      panel.hidden = false; panel.classList.add('parado');
-      msg.textContent = 'Primero elige el salon que estas analizando.';
-      return;
-    }
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
       panel.hidden = false; panel.classList.add('parado');
       msg.textContent = 'Tu navegador no permite usar la camara (hace falta una conexion segura https).';
