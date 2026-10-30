@@ -1,5 +1,8 @@
 {% extends 'panel/base_panel.html' %}
 {% block title %}Justificaciones{% endblock %}
+{% block extra_css %}
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+{% endblock %}
 {% block content %}
 <style>
   /* ===== Justificaciones: diseno moderno con la paleta CSF ===== */
@@ -156,8 +159,18 @@
 
 <div class="ju-page">
 
-  <h1 class="ju-title">Justificaciones</h1>
-  <p class="ju-sub">Solicitudes de los padres y faltas justificadas de los alumnos</p>
+  <div class="ju-hero">
+    <div class="ju-hero-text">
+      <div class="ju-eyebrow">Faltas justificadas</div>
+      <h1 class="ju-title">Justificaciones</h1>
+      <p class="ju-sub">Solicitudes de los padres y faltas justificadas de los alumnos</p>
+    </div>
+    <div class="ju-hero-chip">
+      <span class="ju-hero-chip-lab"><span class="ju-hero-dot{% if total_pendientes %} alerta{% endif %}"></span>Pendientes</span>
+      <strong>{{ total_pendientes }}</strong>
+      <span class="ju-hero-chip-sub">{% if total_pendientes %}por atender{% else %}todo al día{% endif %}</span>
+    </div>
+  </div>
 
   <div class="ju-stats">
     <div class="ju-stat k-azul">
@@ -284,6 +297,106 @@
     {% endif %}
   </div>
 </div>
+
+<style>
+/* ===== Justificaciones: estilo con contraste (circulos solidos, sombras de color, fondo con tinte) =====
+   La capa de tema plano de base_panel dejaba esta pagina sin color; aqui se recupera solo para ella. */
+html body:has(.ju-page) { background:
+    radial-gradient(900px 460px at 100% -5%, rgba(36,71,196,.16), transparent 60%),
+    radial-gradient(800px 460px at -5% 105%, rgba(245,200,0,.10), transparent 60%), #EEF1F8 !important; background-attachment: fixed; }
+html[data-theme="dark"] body:has(.ju-page) { background:
+    radial-gradient(900px 460px at 100% -5%, rgba(58,99,232,.22), transparent 60%),
+    radial-gradient(800px 460px at -5% 105%, rgba(245,200,0,.06), transparent 60%), #0A1530 !important; background-attachment: fixed; }
+
+html body .panel-main .ju-page .ju-hero { position: relative; display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; flex-wrap: wrap;
+  border-radius: 18px; padding: 26px 30px 76px; color: #fff; overflow: hidden;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='170' viewBox='0 0 260 170' fill='none' stroke='%23ffffff' stroke-opacity='.07' stroke-width='2'%3E%3Ccircle cx='30' cy='34' r='15'/%3E%3Crect x='96' y='18' width='30' height='30' rx='9'/%3E%3Cpath d='M184 50l15-28 15 28z'/%3E%3Ccircle cx='232' cy='120' r='5'/%3E%3Crect x='40' y='104' width='30' height='30' rx='9'/%3E%3Cpath d='M130 140l15-28 15 28z'/%3E%3C/svg%3E") 0 0 / 260px 170px,
+    linear-gradient(110deg, #0D1B3E 0%, #14275C 55%, #1F3FAE 100%); }
+html[data-theme="dark"] body .panel-main .ju-page .ju-hero { background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='170' viewBox='0 0 260 170' fill='none' stroke='%23ffffff' stroke-opacity='.08' stroke-width='2'%3E%3Ccircle cx='30' cy='34' r='15'/%3E%3Crect x='96' y='18' width='30' height='30' rx='9'/%3E%3Cpath d='M184 50l15-28 15 28z'/%3E%3Ccircle cx='232' cy='120' r='5'/%3E%3Crect x='40' y='104' width='30' height='30' rx='9'/%3E%3Cpath d='M130 140l15-28 15 28z'/%3E%3C/svg%3E") 0 0 / 260px 170px,
+    linear-gradient(110deg, #0A1530 0%, #12265C 55%, #1F3FAE 100%); }
+html body .panel-main .ju-page .ju-eyebrow { font-size: 11.5px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: rgba(255,255,255,.72); margin-bottom: 8px; }
+html body .panel-main .ju-page .ju-title { font-family: 'Poppins','Inter',system-ui,sans-serif !important; font-size: clamp(26px, 3vw, 34px) !important; font-weight: 800 !important; letter-spacing: -.02em !important; line-height: 1.15; color: #fff !important; margin: 0; }
+html body .panel-main .ju-page .ju-sub { font-size: 14.5px; font-weight: 500; color: rgba(255,255,255,.84) !important; margin: 8px 0 0; }
+html body .panel-main .ju-page .ju-hero-chip { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 150px; padding: 12px 18px; border-radius: 14px; background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.22); }
+.ju-hero-chip-lab { display: inline-flex; align-items: center; gap: 7px; font-size: 10.5px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: rgba(255,255,255,.78); }
+.ju-hero-dot { width: 7px; height: 7px; border-radius: 50%; background: #4ADE80; }
+.ju-hero-dot.alerta { background: #F5C800; }
+.ju-hero-chip strong { font-family: 'Poppins','Inter',sans-serif; font-size: 30px; font-weight: 800; line-height: 1.05; color: #fff; font-variant-numeric: tabular-nums; }
+.ju-hero-chip-sub { font-size: 12.5px; font-weight: 600; color: rgba(255,255,255,.8); }
+
+/* tarjetas de numeros: circulo solido con icono blanco, sombra del mismo color, sube al pasar el mouse */
+html body .panel-main .ju-page .ju-stats { position: relative; z-index: 1; margin: -50px 0 22px; }
+html body .panel-main .ju-page .ju-stat { background: var(--f-card) !important; border: 1px solid var(--f-border) !important; border-radius: 18px !important;
+  box-shadow: 0 10px 24px -8px var(--ks), 0 1px 2px rgba(13,27,62,.05) !important; transition: transform .15s ease, box-shadow .15s ease; }
+html body .panel-main .ju-page .ju-stat::before { display: block !important; }
+html body .panel-main .ju-page .ju-stat:hover { transform: translateY(-3px) !important; box-shadow: 0 16px 30px -8px var(--ks), 0 1px 2px rgba(13,27,62,.05) !important; }
+html body .panel-main .ju-page .ju-stat-ico { width: 50px; height: 50px; border-radius: 50% !important; background: var(--k) !important; color: #fff !important; box-shadow: 0 8px 18px var(--ks) !important; }
+html body .panel-main .ju-page .ju-stat-val { font-family: 'Poppins','Inter',sans-serif !important; font-size: 34px !important; font-weight: 800 !important; letter-spacing: -.02em !important; color: var(--f-text) !important; }
+html body .panel-main .ju-page .ju-stat-lab { font-size: 12px !important; font-weight: 800 !important; letter-spacing: .06em !important; color: var(--f-mute) !important; }
+
+html body .panel-main .ju-page .ju-card { background: var(--f-card) !important; border: 1px solid var(--f-border) !important; border-radius: 20px !important;
+  box-shadow: 0 12px 32px rgba(13,27,62,.10), 0 2px 6px rgba(13,27,62,.06) !important; }
+html body .panel-main .ju-page .ju-card-title { font-size: 17px !important; font-weight: 800 !important; color: var(--f-text) !important; }
+html body .panel-main .ju-page .ju-card-title i { width: 36px; height: 36px; border-radius: 50% !important; background: var(--k) !important; color: #fff !important; box-shadow: 0 6px 14px var(--ks) !important; }
+html body .panel-main .ju-page .ju-card-title.k-oro i { background: #F5C800 !important; color: #0D1B3E !important; --ks: rgba(245,200,0,.5); }
+html body .panel-main .ju-page .ju-count { font-weight: 800 !important; color: var(--f-text) !important; background: var(--f-chip) !important; }
+html body .panel-main .ju-page .ju-count.alerta { color: #fff !important; background: #D97706 !important; box-shadow: 0 4px 10px rgba(217,119,6,.35) !important; }
+
+html body .panel-main .ju-page .ju-av { background: var(--k) !important; color: #fff !important; font-weight: 800; box-shadow: 0 6px 14px var(--ks) !important; }
+html body .panel-main .ju-page .ju-name { font-family: 'Poppins','Inter',sans-serif; font-weight: 700 !important; color: var(--f-text) !important; }
+html body .panel-main .ju-page .ju-pend { background: linear-gradient(90deg, rgba(217,119,6,.13), rgba(217,119,6,.02)) !important; border: 1px solid rgba(217,119,6,.3) !important; border-radius: 16px !important; box-shadow: none !important; }
+html body .panel-main .ju-page .ju-meta { color: var(--f-text2); }
+html body .panel-main .ju-page .ju-motivo { background: var(--f-card) !important; color: var(--f-text) !important; border-left: 3px solid #D97706; }
+
+html body .panel-main .ju-page .btn-ju { border-radius: 999px !important; font-weight: 800 !important; transition: transform .12s ease, box-shadow .12s ease, background .12s ease; }
+html body .panel-main .ju-page .btn-ju:hover { transform: translateY(-2px) !important; }
+html body .panel-main .ju-page .btn-ju-verde, html body .panel-main .ju-page .btn-ju-verde:hover { background: #16A34A !important; color: #fff !important; box-shadow: 0 8px 16px -4px rgba(22,163,74,.5) !important; }
+html body .panel-main .ju-page .btn-ju-verde:hover { background: #15803D !important; }
+html body .panel-main .ju-page .btn-ju-rojo { background: transparent !important; color: #DC2626 !important; border: 1.5px solid rgba(220,38,38,.38) !important; box-shadow: none !important; }
+html body .panel-main .ju-page .btn-ju-rojo:hover { background: rgba(220,38,38,.09) !important; color: #B42318 !important; }
+html body .panel-main .ju-page .btn-ju-oro, html body .panel-main .ju-page .btn-ju-oro:hover { background: #F5C800 !important; color: #0D1B3E !important; border: 0 !important; box-shadow: 0 8px 16px -4px rgba(245,200,0,.55) !important; padding: 11px 26px; }
+html body .panel-main .ju-page .btn-ju-oro:hover { background: #E6B800 !important; }
+html[data-theme="dark"] body .panel-main .ju-page .btn-ju-rojo { color: #FF8A8A !important; border-color: rgba(255,138,138,.45) !important; }
+
+html body .panel-main .ju-page .ju-vacio i { box-shadow: 0 6px 14px rgba(22,163,74,.35) !important; }
+html body .panel-main .ju-page .ju-vacio.neutro i { box-shadow: 0 6px 14px rgba(36,71,196,.35) !important; }
+
+html body .panel-main .ju-page .ju-aside { background: radial-gradient(260px 160px at 100% 0%, rgba(245,200,0,.16), transparent 70%), linear-gradient(145deg, #14275C, #0D1B3E) !important; border: 0 !important; box-shadow: 0 16px 30px -12px rgba(13,27,62,.55) !important; }
+html body .panel-main .ju-page .ju-aside-ico { background: #F5C800 !important; color: #0D1B3E !important; border-radius: 50% !important; box-shadow: 0 8px 18px -4px rgba(245,200,0,.6) !important; }
+html body .panel-main .ju-page .ju-aside-tit { color: #fff !important; font-weight: 800 !important; }
+html body .panel-main .ju-page .ju-aside-txt { color: rgba(255,255,255,.84) !important; }
+html body .panel-main .ju-page .ju-label { color: var(--f-mute); font-weight: 800; }
+
+html body .panel-main .ju-page .ju-filtros { background: var(--f-chip) !important; }
+html body .panel-main .ju-page .ju-filtros button { color: var(--f-text2) !important; font-weight: 800 !important; background: transparent; }
+html body .panel-main .ju-page .ju-filtros button.on { background: #F5C800 !important; color: #0D1B3E !important; box-shadow: 0 4px 10px -2px rgba(245,200,0,.6) !important; }
+
+html body .panel-main .ju-page .ju-cols { color: var(--f-text2) !important; opacity: 1; font-weight: 800 !important; }
+html body .panel-main .ju-page .ju-row { background: linear-gradient(90deg, rgba(36,71,196,.07), var(--f-card) 30%) !important; border: 1px solid var(--f-border) !important; border-radius: 16px !important; box-shadow: 0 2px 8px rgba(13,27,62,.06) !important; transition: transform .15s ease, box-shadow .15s ease; }
+html body .panel-main .ju-page .ju-row:hover { background: linear-gradient(90deg, rgba(36,71,196,.10), var(--f-card) 30%) !important; transform: translateY(-2px) !important; box-shadow: 0 12px 26px rgba(13,27,62,.12) !important; border-color: var(--f-border) !important; }
+html body .panel-main .ju-page .ju-fecha { background: rgba(36,71,196,.12) !important; color: var(--f-text) !important; font-weight: 800 !important; }
+html body .panel-main .ju-page .ju-txt { color: var(--f-text); }
+html body .panel-main .ju-page .ju-quien { color: var(--f-text2); }
+html body .panel-main .ju-page .ju-est { background: var(--k) !important; color: #fff !important; font-weight: 800 !important; box-shadow: 0 4px 10px var(--ks) !important; }
+
+/* modo oscuro: aro claro para que los circulos sólidos no se pierdan */
+html[data-theme="dark"] body .panel-main .ju-page .ju-stat-ico,
+html[data-theme="dark"] body .panel-main .ju-page .ju-av,
+html[data-theme="dark"] body .panel-main .ju-page .ju-card-title i { box-shadow: 0 6px 14px var(--ks), 0 0 0 1px rgba(255,255,255,.2) inset !important; }
+html[data-theme="dark"] body .panel-main .ju-page .ju-card { box-shadow: 0 12px 32px rgba(0,0,0,.35) !important; }
+html[data-theme="dark"] body .panel-main .ju-page .ju-row { background: linear-gradient(90deg, rgba(76,116,240,.18), var(--f-card) 30%) !important; }
+html[data-theme="dark"] body .panel-main .ju-page .ju-pend { background: linear-gradient(90deg, rgba(217,119,6,.24), rgba(217,119,6,.05)) !important; }
+html[data-theme="dark"] body .panel-main .ju-page .ju-fecha { background: rgba(76,116,240,.2) !important; }
+html[data-theme="dark"] body .panel-main .ju-page .av-d { --k: #2447C4; }
+
+@media (max-width: 767.98px) {
+  html body .panel-main .ju-page .ju-hero { padding: 20px 18px 66px; }
+  html body .panel-main .ju-page .ju-stats { margin-top: -44px; }
+}
+@media (prefers-reduced-motion: reduce) { .ju-stat, .ju-row, .btn-ju { transition: none !important; } }
+</style>
 
 <script>
 (function(){
