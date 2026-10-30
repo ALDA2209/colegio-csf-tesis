@@ -1,99 +1,131 @@
 {% extends 'panel/base_panel.html' %}
 {% block title %}Inicio{% endblock %}
 {% block extra_css %}
-<style>
-  .clock-ai { display: flex; align-items: center; gap: 14px; padding: 9px 22px 9px 9px; border-radius: 999px;
-    border: 1.5px solid transparent;
-    background: linear-gradient(120deg, #0D1B3E 0%, #16224a 60%, #1c2a57 100%) padding-box,
-                linear-gradient(90deg, #3A63E8, #F2A6C2, #3A63E8) border-box;
-    background-size: 100% 100%, 200% 100%; background-repeat: no-repeat, repeat-x;
-    animation: clockAiBorde 6s linear infinite;
-    box-shadow: 0 12px 28px rgba(13,27,62,.28), 0 4px 16px rgba(58,99,232,.22); }
-  @keyframes clockAiBorde { from { background-position: 0 0, 0% 0; } to { background-position: 0 0, 200% 0; } }
-  .clock-ai-icon { width: 42px; height: 42px; border-radius: 50%; background: linear-gradient(145deg, #FFE066 0%, #3A63E8 100%); color: #0D1B3E; display: flex; align-items: center; justify-content: center; flex-shrink: 0; box-shadow: 0 6px 18px rgba(58,99,232,.55), 0 0 0 1px rgba(255,255,255,.3) inset; animation: clockAiLatido 2.4s ease-in-out infinite; }
-  @keyframes clockAiLatido { 0%, 100% { box-shadow: 0 6px 18px rgba(58,99,232,.55), 0 0 0 1px rgba(255,255,255,.3) inset, 0 0 0 0 rgba(58,99,232,.45); } 50% { box-shadow: 0 6px 18px rgba(58,99,232,.55), 0 0 0 1px rgba(255,255,255,.3) inset, 0 0 0 7px rgba(58,99,232,0); } }
-  .clock-ai-star-sm { transform-origin: 19px 5px; animation: clockAiBrillo 2.6s ease-in-out infinite; }
-  @keyframes clockAiBrillo { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: .35; transform: scale(.6); } }
-  .clock-ai-text { display: flex; flex-direction: column; line-height: 1.1; }
-  .clock-ai-label { display: inline-flex; align-items: center; gap: 6px; font-size: 10.5px; font-weight: 800; letter-spacing: .09em; text-transform: uppercase; color: #3A63E8; margin-bottom: 3px; }
-  .clock-ai-dot { width: 6px; height: 6px; border-radius: 50%; background: #4ade80; box-shadow: 0 0 8px #4ade80; animation: panelPulso 2s ease-in-out infinite; }
-  .clock-ai-text strong { font-size: 24px; font-weight: 900; letter-spacing: -0.025em; color: #fff; font-variant-numeric: tabular-nums; margin: 0; }
-  .clock-ai-date { font-size: 12.5px; font-weight: 700; color: rgba(255,255,255,.7); padding-left: 14px; margin-left: 2px; border-left: 1px solid rgba(255,255,255,.18); white-space: nowrap; }
-  @media (max-width: 575.98px) { .clock-ai-date { display: none; } }
-  @media (prefers-reduced-motion: reduce) { .clock-ai, .clock-ai-dot, .clock-ai-star-sm, .clock-ai-icon { animation: none; } }
-
-  /* Mis hijos: filas con avatar (mismo estilo formal del resto del panel) */
-  .hijo-fila { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 0; }
-  .hijo-fila + .hijo-fila { border-top: 1px solid var(--f-border, #E4E7EC); }
-  .hijo-info { display: flex; align-items: center; gap: 12px; min-width: 0; }
-  .hijo-avatar { width: 40px; height: 40px; border-radius: 50%; background: var(--f-tint, #EEF2FF); color: var(--f-acc, #2447C4);
-    display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 15px; flex-shrink: 0; }
-  .hijo-nombre { font-weight: 600; font-size: 14.5px; color: var(--f-text, #101828); }
-  .hijo-edad { font-size: 13px; color: var(--f-mute, #667085); margin-top: 2px; }
-  .hijo-estado { font-size: 12px; font-weight: 600; padding: 4px 12px; border-radius: 999px; white-space: nowrap; flex-shrink: 0; }
-  .hijo-estado.aprobado { background: #E7F6EC; color: #15803D; }
-  .hijo-estado.pendiente { background: #FEF3C7; color: #92400E; }
-  .hijo-estado.otro { background: var(--f-chip, #F2F4F7); color: var(--f-text2, #475467); }
-  [data-theme="dark"] .hijo-estado.aprobado { background: rgba(34,197,94,.16); color: #86EFAC; }
-  [data-theme="dark"] .hijo-estado.pendiente { background: rgba(245,158,11,.18); color: #FCD34D; }
-  .fam-texto { font-size: 14px; line-height: 1.6; color: var(--f-text2, #475467); margin: 10px 0 0; }
-  .fam-texto a { color: var(--f-acc, #2447C4); font-weight: 500; }
-  .fam-vacio { font-size: 14px; color: var(--f-mute, #667085); margin: 14px 0 0; }
-  .fam-lateral { display: flex; flex-direction: column; gap: 16px; }
-</style>
+{% include 'panel/_rd_estilo.html' %}
+{% include 'panel/_fm_estilo.html' %}
 {% endblock %}
 {% block content %}
+<div class="fm-page">
 
-<div class="page-header">
+<div class="fm-head">
   <div>
-    <div class="eyebrow-hoy">
-      <span class="eyebrow-hoy-icon" aria-hidden="true">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"></circle><line x1="12" y1="2" x2="12" y2="4.5"></line><line x1="12" y1="19.5" x2="12" y2="22"></line><line x1="4.9" y1="4.9" x2="6.7" y2="6.7"></line><line x1="17.3" y1="17.3" x2="19.1" y2="19.1"></line><line x1="2" y1="12" x2="4.5" y2="12"></line><line x1="19.5" y1="12" x2="22" y2="12"></line><line x1="4.9" y1="19.1" x2="6.7" y2="17.3"></line><line x1="17.3" y1="6.7" x2="19.1" y2="4.9"></line></svg>
-      </span>
-      Resumen de hoy
-    </div>
-    <h1 class="page-title">Hola, {{ usuario_nombre }}</h1>
-    <p class="page-subtitle">Aquí ves a tus hijos registrados y el estado de su matrícula</p>
+    <div class="fm-eyebrow">Resumen de hoy</div>
+    <h1 class="fm-title">Hola, {{ usuario_nombre }}</h1>
+    <p class="fm-sub">{% if hijo %}Así va el día de {{ hijo.nombre }} y el estado de su inscripción.{% else %}Aquí verás a tu hijo/a y el estado de su inscripción.{% endif %}</p>
   </div>
-  <div class="clock-ai">
-    <span class="clock-ai-icon" id="relojAnalogico"><svg width="42" height="42" viewBox="0 0 42 42" aria-hidden="true"><circle cx="21" cy="21" r="14.5" fill="#0D1B3E"></circle><g stroke="#3A63E8" stroke-width="1.6" stroke-linecap="round"><line x1="21" y1="8.5" x2="21" y2="10.5"></line><line x1="21" y1="31.5" x2="21" y2="33.5"></line><line x1="8.5" y1="21" x2="10.5" y2="21"></line><line x1="31.5" y1="21" x2="33.5" y2="21"></line></g><line id="relojH" x1="21" y1="21" x2="21" y2="14" stroke="#fff" stroke-width="2.4" stroke-linecap="round"></line><line id="relojM" x1="21" y1="21" x2="21" y2="11.5" stroke="#fff" stroke-width="1.8" stroke-linecap="round"></line><line id="relojS" x1="21" y1="24" x2="21" y2="10.5" stroke="#F2A6C2" stroke-width="1.2" stroke-linecap="round"></line><circle cx="21" cy="21" r="1.8" fill="#F2A6C2"></circle></svg></span>
-    <div class="clock-ai-text">
-      <span class="clock-ai-label"><span class="clock-ai-dot"></span>Hora actual</span>
+  <div class="fm-reloj">
+    <span class="fm-reloj-dot"></span>
+    <div>
       <strong id="reloj-en-vivo">--:--:--</strong>
+      <span class="fm-reloj-fecha" id="reloj-fecha"></span>
     </div>
-    <span class="clock-ai-date" id="reloj-fecha"></span>
   </div>
-  <script>
-    (function () {
-      function pintarFecha() {
-        var el = document.getElementById('reloj-fecha');
-        if (!el) return;
-        try {
-          var t = new Date().toLocaleDateString('es-PE', { weekday: 'long', day: 'numeric', month: 'long' });
-          el.textContent = t.charAt(0).toUpperCase() + t.slice(1);
-        } catch (e) {}
-      }
-      pintarFecha();
-      setInterval(pintarFecha, 60000);
-    })();
-  </script>
-  <script>
-    (function () {
-      function girar(id, grados) {
-        var el = document.getElementById(id);
-        if (el) el.setAttribute('transform', 'rotate(' + grados + ' 21 21)');
-      }
-      function moverManecillas() {
-        var d = new Date();
-        var h = d.getHours() % 12, m = d.getMinutes(), s = d.getSeconds();
-        girar('relojH', (h + m / 60) * 30);
-        girar('relojM', (m + s / 60) * 6);
-        girar('relojS', s * 6);
-      }
-      moverManecillas();
-      setInterval(moverManecillas, 1000);
-    })();
-  </script>
+</div>
+
+{% if hijo %}
+<div class="fm-hero-card">
+  <div class="fm-hero-izq">
+    <div class="fm-av">{{ hijo.nombre|first|upper }}</div>
+    <div>
+      <div class="fm-hijo-nombre">{{ hijo.nombre }} {{ hijo.apellidos }}</div>
+      <div class="fm-chips">
+        {% if hijo.edad %}<span class="fm-chip">{{ hijo.edad }} año{{ hijo.edad|pluralize }}</span>{% endif %}
+        {% if hijo.salon %}<span class="fm-chip">Salón: {{ hijo.salon }}</span>{% endif %}
+        {% if hijo.estado == 'aprobado' %}<span class="fm-chip ok">Activo</span>
+        {% elif hijo.estado == 'pendiente' %}<span class="fm-chip pend">Pendiente de aprobación</span>
+        {% else %}<span class="fm-chip no">No aprobado</span>{% endif %}
+      </div>
+    </div>
+  </div>
+  <div class="fm-hero-der">
+    {% if hijo.estado == 'aprobado' %}
+    <div class="fm-big">
+      <div class="fm-big-lab">Último registro de hoy</div>
+      <div class="fm-big-num">{% if eventos_hijo %}{{ eventos_hijo.0.hora }}{% else %}--:--{% endif %}</div>
+      <div class="fm-big-sub">{% if eventos_hijo %}{{ eventos_hijo.0.tipo_label }}{% else %}Aún sin registros{% endif %}</div>
+    </div>
+    <a class="fm-cta" href="{% url 'panel_mis_hijos' %}">
+      <span class="fm-cta-ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"></path><path d="M5 12h14"></path></svg></span>
+      Justificar una falta
+    </a>
+    {% endif %}
+  </div>
+</div>
+{% endif %}
+
+<div class="fm-acciones">
+  <a class="fm-accion" href="{% url 'panel_mis_hijos' %}">
+    <span class="fm-ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"></path><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg></span>
+    <span><b>Mis solicitudes</b><small>Estado de tus justificaciones</small></span>
+  </a>
+  <a class="fm-accion" href="{% url 'panel_trabajos' %}">
+    <span class="fm-ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg></span>
+    <span><b>Enviar tareas</b><small>Cuando el colegio lo autorice</small></span>
+  </a>
+  <a class="fm-accion" href="{% url 'panel_timbre' %}">
+    <span class="fm-ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg></span>
+    <span><b>Horario del timbre</b><small>Entrada, recreo y salida</small></span>
+  </a>
+</div>
+
+<div class="fm-grid">
+  <div class="fm-col">
+    {% if hijo %}
+    <div class="fm-card">
+      <h5 class="fm-card-title"><span class="fm-ico"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg></span>Hoy en el colegio</h5>
+      {% if hijo.estado == 'aprobado' %}
+        {% if eventos_hijo %}
+        <div class="fm-linea">
+          {% for e in eventos_hijo %}
+          <div class="fm-evento {{ e.tipo }}"><span class="fm-evento-dot"></span><span class="fm-evento-txt">{{ e.tipo_label }}</span><span class="fm-evento-hora">{{ e.hora }}</span></div>
+          {% endfor %}
+        </div>
+        {% else %}
+        <div class="fm-vacio">Todavía no hay registros de entrada o salida de {{ hijo.nombre }} hoy.</div>
+        {% endif %}
+      {% elif hijo.estado == 'pendiente' %}
+        <div class="fm-vacio">La inscripción está en revisión. Cuando el colegio la apruebe, aquí verás la entrada y la salida de {{ hijo.nombre }}.</div>
+      {% else %}
+        <div class="fm-vacio">La inscripción no fue aprobada. Si tienes dudas, escríbenos desde Contacto.</div>
+      {% endif %}
+    </div>
+
+    {% for h in hijos_extra %}
+    <div class="fm-card">
+      <div class="fm-hijo-cab">
+        <div class="fm-av" style="width:52px;height:52px;font-size:21px;">{{ h.nombre|first|upper }}</div>
+        <div>
+          <div class="fm-hijo-nombre" style="font-size:18px;">{{ h.nombre }} {{ h.apellidos }}</div>
+          <div class="fm-chips">
+            {% if h.edad %}<span class="fm-chip">{{ h.edad }} año{{ h.edad|pluralize }}</span>{% endif %}
+            {% if h.estado == 'aprobado' %}<span class="fm-chip ok">Activo</span>{% elif h.estado == 'pendiente' %}<span class="fm-chip pend">Pendiente de aprobación</span>{% else %}<span class="fm-chip no">No aprobado</span>{% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+    {% else %}
+    <div class="fm-card"><div class="fm-vacio">Todavía no tienes un hijo/a registrado.</div></div>
+    {% endif %}
+  </div>
+
+  <div class="fm-col">
+    <div class="fm-card">
+      <h5 class="fm-card-title"><span class="fm-ico"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg></span>Horario del colegio</h5>
+      <div class="fm-horas">
+        <div class="fm-hora"><span>Entrada</span><b>{{ horarios.entrada }}</b></div>
+        <div class="fm-hora"><span>Recreo</span><b>{{ horarios.recreo }}</b></div>
+        <div class="fm-hora"><span>Salida</span><b>{{ horarios.salida }}</b></div>
+      </div>
+    </div>
+    <div class="fm-card">
+      <h5 class="fm-card-title"><span class="fm-ico"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg></span>¿Necesitas ayuda?</h5>
+      <p class="fm-ayuda">Pregúntale al asistente virtual desde el botón de la esquina inferior derecha.</p>
+      <p class="fm-ayuda">También puedes escribirnos desde la sección de <a href="/contacto/">Contacto</a> de nuestra página principal.</p>
+    </div>
+  </div>
+</div>
+
 </div>
 
 <script>
@@ -106,68 +138,17 @@
   }
   actualizarRelojEnVivo();
   setInterval(actualizarRelojEnVivo, 1000);
+  (function () {
+    function pintarFecha() {
+      var el = document.getElementById('reloj-fecha');
+      if (!el) return;
+      try {
+        var t = new Date().toLocaleDateString('es-PE', { weekday: 'long', day: 'numeric', month: 'long' });
+        el.textContent = t.charAt(0).toUpperCase() + t.slice(1);
+      } catch (e) {}
+    }
+    pintarFecha();
+    setInterval(pintarFecha, 60000);
+  })();
 </script>
-
-<div class="stats-grid">
-  <div class="stat-card" style="--accent:#0D1B3E; --accent-shadow: rgba(13,27,62,.22);">
-    <div class="stat-icon" style="background:#0D1B3E; color:#fff; --icon-shadow: rgba(13,27,62,.35);">
-      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
-    </div>
-    <div><div class="stat-label">Hijos registrados</div><div class="stat-value">{{ total_hijos }}</div></div>
-  </div>
-  <div class="stat-card" style="--accent:#16a34a; --accent-shadow: rgba(22,163,74,.28);">
-    <div class="stat-icon" style="background:#16a34a; color:#fff; --icon-shadow: rgba(22,163,74,.4);">
-      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
-    </div>
-    <div><div class="stat-label">Hijos activos</div><div class="stat-value">{{ total_aprobados }}</div></div>
-  </div>
-  <div class="stat-card" style="--accent:#d97706; --accent-shadow: rgba(217,119,6,.28);">
-    <div class="stat-icon" style="background:#d97706; color:#fff; --icon-shadow: rgba(217,119,6,.4);">
-      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
-    </div>
-    <div><div class="stat-label">Pendientes de aprobación</div><div class="stat-value">{{ total_pendientes }}</div></div>
-  </div>
-</div>
-
-<div class="row g-4">
-  <div class="col-lg-8">
-    <div class="panel-card">
-      <h5 class="panel-card-title"><span class="panel-card-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg></span>Mis hijos</h5>
-      {% for h in hijos %}
-      <div class="hijo-fila">
-        <div class="hijo-info">
-          <div class="hijo-avatar">{{ h.nombre|first|upper }}</div>
-          <div>
-            <div class="hijo-nombre">{{ h.nombre }} {{ h.apellidos }}</div>
-            {% if h.edad %}<div class="hijo-edad">Edad: {{ h.edad }}</div>{% endif %}
-          </div>
-        </div>
-        {% if h.estado == 'pendiente' %}
-          <span class="hijo-estado pendiente">Pendiente de aprobación</span>
-        {% elif h.estado == 'aprobado' %}
-          <span class="hijo-estado aprobado">Activo</span>
-        {% else %}
-          <span class="hijo-estado otro">{{ h.estado }}</span>
-        {% endif %}
-      </div>
-      {% empty %}
-      <p class="fam-vacio">Todavía no tienes hijos registrados.</p>
-      {% endfor %}
-    </div>
-  </div>
-
-  <div class="col-lg-4">
-    <div class="fam-lateral">
-      <div class="panel-card">
-        <h5 class="panel-card-title"><span class="panel-card-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg></span>¿Tienes una duda?</h5>
-        <p class="fam-texto">Pregúntale al asistente virtual desde el botón de la esquina inferior derecha.</p>
-      </div>
-      <div class="panel-card">
-        <h5 class="panel-card-title"><span class="panel-card-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg></span>¿Necesitas algo más?</h5>
-        <p class="fam-texto">Puedes escribirnos desde la sección de <a href="/contacto/">Contacto</a> de nuestra página principal.</p>
-      </div>
-    </div>
-  </div>
-</div>
-
 {% endblock %}

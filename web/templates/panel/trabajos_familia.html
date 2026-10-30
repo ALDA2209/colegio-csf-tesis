@@ -2,6 +2,7 @@
 {% block title %}Tareas{% endblock %}
 {% block extra_css %}
 {% include 'panel/_rd_estilo.html' %}
+{% include 'panel/_fm_estilo.html' %}
 <style>
   .tr-card { background:var(--f-card,#fff); border:1px solid var(--f-border,#E4E7EC); border-radius:12px; padding:22px; min-width:0; }
   .tr-card + .tr-card, .tr-card + h2.tr-seccion { margin-top:20px; }
@@ -64,12 +65,12 @@
 </style>
 {% endblock %}
 {% block content %}
-<div class="rd-page">
-<div class="rd-hero">
-  <div class="rd-hero-text">
-    <div class="rd-eyebrow">Mis hijos</div>
-    <h1 class="rd-title">Tareas</h1>
-    <p class="rd-sub">Si tu hijo/a no puede asistir, aquí puedes enviar sus tareas y fotos o videos de que está trabajando, cuando el colegio lo autorice.</p>
+<div class="rd-page fm-page">
+<div class="fm-head">
+  <div>
+    <div class="fm-eyebrow">Mi hijo/a</div>
+    <h1 class="fm-title">Tareas</h1>
+    <p class="fm-sub">Si tu hijo/a no puede asistir, aquí puedes enviar sus tareas y fotos o videos de que está trabajando, cuando el colegio lo autorice.</p>
   </div>
 </div>
 

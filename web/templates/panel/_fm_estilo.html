@@ -1,0 +1,106 @@
+<style>
+/* ===== Diseno de Familia: moderno y sobrio (solo apariencia). Un solo azul + dorado en la accion principal ===== */
+html body:has(.fm-page) { background: radial-gradient(900px 460px at 100% -5%, rgba(36,71,196,.12), transparent 60%), radial-gradient(700px 380px at -5% 105%, rgba(36,71,196,.08), transparent 60%), #F1F3F9 !important; background-attachment: fixed; }
+html[data-theme="dark"] body:has(.fm-page) { background: radial-gradient(900px 460px at 100% -5%, rgba(58,99,232,.18), transparent 60%), #0A1530 !important; background-attachment: fixed; }
+
+/* encabezado simple de pagina */
+.fm-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin: 4px 0 20px; }
+html body .panel-main .fm-page .fm-eyebrow { font-size: 11.5px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: #2447C4; margin-bottom: 6px; }
+html[data-theme="dark"] body .panel-main .fm-page .fm-eyebrow { color: #9FB6FF; }
+html body .panel-main .fm-page .fm-title { font-family: 'Poppins','Inter',system-ui,sans-serif !important; font-size: clamp(26px, 3vw, 34px) !important; font-weight: 800 !important; letter-spacing: -.02em !important; line-height: 1.15; color: var(--f-text) !important; margin: 0; }
+html body .panel-main .fm-page .fm-sub { font-size: 14.5px; font-weight: 500; line-height: 1.5; color: var(--f-text2) !important; margin: 6px 0 0; max-width: 680px; }
+html body .panel-main .fm-page .fm-reloj { display: flex; align-items: center; gap: 12px; padding: 10px 18px; border-radius: 14px; background: var(--f-card); border: 1px solid var(--f-border); box-shadow: 0 1px 2px rgba(13,27,62,.05), 0 8px 20px rgba(13,27,62,.07) !important; }
+html[data-theme="dark"] body .panel-main .fm-page .fm-reloj { box-shadow: 0 8px 22px rgba(0,0,0,.3) !important; }
+.fm-reloj-dot { width: 8px; height: 8px; border-radius: 50%; background: #16A34A; flex-shrink: 0; }
+.fm-reloj strong { font-family: 'Poppins','Inter',sans-serif; font-size: 22px; font-weight: 800; line-height: 1.1; color: var(--f-text); font-variant-numeric: tabular-nums; display: block; }
+.fm-reloj-fecha { font-size: 12px; font-weight: 600; color: var(--f-text2); display: block; }
+
+/* tarjeta principal del hijo/a: degradado de marca */
+html body .panel-main .fm-page .fm-hero-card { display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap; border-radius: 20px; padding: 26px 30px; margin-bottom: 20px; color: #fff;
+  background: linear-gradient(115deg, #0D1B3E 0%, #16296A 50%, #2447C4 100%);
+  box-shadow: 0 18px 36px -14px rgba(36,71,196,.55) !important; }
+html[data-theme="dark"] body .panel-main .fm-page .fm-hero-card { background: linear-gradient(115deg, #0B1636 0%, #12265C 50%, #1F3FAE 100%); box-shadow: 0 18px 36px -14px rgba(0,0,0,.6), inset 0 0 0 1px rgba(255,255,255,.12) !important; }
+.fm-hero-izq { display: flex; align-items: center; gap: 18px; min-width: 0; flex: 1 1 320px; }
+html body .panel-main .fm-page .fm-av { width: 64px; height: 64px; border-radius: 50%; background: #F5C800; color: #0D1B3E; display: flex; align-items: center; justify-content: center; font-family: 'Poppins','Inter',sans-serif; font-size: 26px; font-weight: 800; flex-shrink: 0; }
+.fm-hijo-nombre { font-family: 'Poppins','Inter',sans-serif; font-size: 24px; font-weight: 800; letter-spacing: -.015em; line-height: 1.2; color: #fff; }
+.fm-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+html body .panel-main .fm-page .fm-chip { display: inline-flex; align-items: center; padding: 4px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 700; background: var(--f-chip); color: var(--f-text2); }
+html body .panel-main .fm-page .fm-chip.ok { background: #DCFCE7; color: #15803D; }
+html body .panel-main .fm-page .fm-chip.pend { background: #FEF3C7; color: #B45309; }
+html body .panel-main .fm-page .fm-chip.no { background: #FEE2E2; color: #B91C1C; }
+html[data-theme="dark"] body .panel-main .fm-page .fm-chip.ok { background: rgba(34,197,94,.18); color: #86EFAC; }
+html[data-theme="dark"] body .panel-main .fm-page .fm-chip.pend { background: rgba(245,158,11,.18); color: #FCD34D; }
+html[data-theme="dark"] body .panel-main .fm-page .fm-chip.no { background: rgba(239,68,68,.18); color: #FCA5A5; }
+/* dentro de la tarjeta azul las etiquetas son translucidas */
+html body .panel-main .fm-page .fm-hero-card .fm-chip { background: rgba(255,255,255,.14); color: #fff; }
+html body .panel-main .fm-page .fm-hero-card .fm-chip.ok { background: rgba(74,222,128,.22); color: #BBF7D0; }
+html body .panel-main .fm-page .fm-hero-card .fm-chip.pend { background: rgba(245,200,0,.22); color: #FDE68A; }
+html body .panel-main .fm-page .fm-hero-card .fm-chip.no { background: rgba(248,113,113,.25); color: #FECACA; }
+.fm-hero-der { display: flex; align-items: center; gap: 22px; flex-wrap: wrap; }
+.fm-big { text-align: right; }
+.fm-big-lab { font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: rgba(255,255,255,.72); }
+.fm-big-num { font-family: 'Poppins','Inter',sans-serif; font-size: 42px; font-weight: 800; letter-spacing: -.02em; line-height: 1.05; color: #fff; font-variant-numeric: tabular-nums; }
+.fm-big-sub { font-size: 12.5px; font-weight: 600; color: rgba(255,255,255,.8); }
+html body .panel-main .fm-page .fm-cta, html body .panel-main .fm-page .fm-cta:hover { display: inline-flex; align-items: center; gap: 10px; padding: 7px 20px 7px 7px; border-radius: 999px; background: #F5C800; color: #0D1B3E; font-size: 14px; font-weight: 800; text-decoration: none; box-shadow: 0 8px 18px -6px rgba(245,200,0,.6) !important; transition: transform .15s ease; }
+html body .panel-main .fm-page .fm-cta:hover { transform: translateY(-2px); background: #E6B800; }
+.fm-cta-ico { width: 32px; height: 32px; border-radius: 50%; background: #0D1B3E; color: #fff; display: inline-flex; align-items: center; justify-content: center; }
+html body .panel-main .fm-page .fm-cta-ico svg { stroke: #fff !important; }
+
+
+/* cabecera de hijo dentro de tarjeta blanca */
+.fm-hijo-cab { display: flex; align-items: center; gap: 16px; }
+.fm-sep { height: 1px; background: var(--f-border); margin: 18px 0; }
+html body .panel-main .fm-page .fm-card .fm-hijo-nombre { color: var(--f-text); font-size: 19px; }
+html body .panel-main .fm-page .fm-card .fm-av { width: 52px; height: 52px; font-size: 21px; }
+
+/* iconos: circulo azul solido con el simbolo en blanco */
+.fm-ico { width: 34px; height: 34px; border-radius: 50%; background: #2447C4; color: #fff; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; box-shadow: 0 6px 14px -4px rgba(36,71,196,.5) !important; }
+html[data-theme="dark"] .fm-ico { box-shadow: 0 6px 14px -4px rgba(36,71,196,.5), inset 0 0 0 1px rgba(255,255,255,.2) !important; }
+html body .panel-main .fm-page .fm-ico, html body .panel-main .fm-page .fm-ico svg { color: #fff !important; stroke: #fff !important; }
+
+/* accesos rapidos */
+.fm-acciones { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 20px; }
+html body .panel-main .fm-page .fm-accion, html body .panel-main .fm-page .fm-accion:hover { display: flex; align-items: center; gap: 14px; padding: 16px 20px; border-radius: 18px; background: var(--f-card); border: 1px solid var(--f-border); color: var(--f-text); text-decoration: none;
+  box-shadow: 0 1px 2px rgba(13,27,62,.05), 0 8px 22px rgba(13,27,62,.07) !important; transition: transform .15s ease, box-shadow .15s ease; }
+html body .panel-main .fm-page .fm-accion:hover { transform: translateY(-3px); box-shadow: 0 16px 28px -10px rgba(36,71,196,.35) !important; }
+html[data-theme="dark"] body .panel-main .fm-page .fm-accion { box-shadow: 0 8px 22px rgba(0,0,0,.3) !important; }
+.fm-accion .fm-ico { width: 46px; height: 46px; box-shadow: 0 8px 16px -4px rgba(36,71,196,.5) !important; }
+.fm-accion b { display: block; font-size: 15px; font-weight: 800; }
+.fm-accion small { display: block; font-size: 12.5px; color: var(--f-text2); margin-top: 1px; }
+
+/* tarjetas */
+html body .panel-main .fm-page .fm-card { background: var(--f-card) !important; border: 1px solid var(--f-border) !important; border-radius: 18px !important; padding: 24px;
+  box-shadow: 0 1px 2px rgba(13,27,62,.05), 0 8px 22px rgba(13,27,62,.07) !important; }
+html[data-theme="dark"] body .panel-main .fm-page .fm-card { box-shadow: 0 10px 28px rgba(0,0,0,.32) !important; }
+html body .panel-main .fm-page .fm-card-title { font-family: 'Poppins','Inter',sans-serif; font-size: 17px; font-weight: 800; letter-spacing: -.01em; color: var(--f-text); margin: 0 0 14px; display: flex; align-items: center; gap: 10px; }
+html body .panel-main .fm-page .fm-hoy-tit { font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--f-text2); margin-bottom: 12px; }
+.fm-linea { display: flex; flex-direction: column; gap: 10px; }
+.fm-evento { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: 14px; background: var(--f-bg); border: 1px solid var(--f-border); }
+.fm-evento-dot { width: 10px; height: 10px; border-radius: 50%; background: #16A34A; flex-shrink: 0; }
+.fm-evento.salida .fm-evento-dot { background: #D97706; }
+.fm-evento-txt { flex: 1; font-weight: 700; color: var(--f-text); }
+.fm-evento-hora { font-family: 'Poppins','Inter',sans-serif; font-weight: 800; font-size: 18px; color: var(--f-text); font-variant-numeric: tabular-nums; }
+html body .panel-main .fm-page .fm-vacio { display: flex; align-items: center; gap: 12px; padding: 16px 18px; border-radius: 14px; border: 1px dashed var(--f-border); background: var(--f-bg); color: var(--f-text2); font-size: 14px; }
+
+/* horario */
+.fm-horas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.fm-hora { text-align: center; padding: 14px 6px; border-radius: 14px; background: var(--f-bg); border: 1px solid var(--f-border); }
+.fm-hora span { display: block; font-size: 11.5px; font-weight: 700; color: var(--f-text2); text-transform: uppercase; letter-spacing: .06em; }
+.fm-hora b { display: block; font-family: 'Poppins','Inter',sans-serif; font-size: 22px; font-weight: 800; color: var(--f-text); margin-top: 2px; }
+.fm-ayuda { font-size: 14px; line-height: 1.6; color: var(--f-text2); margin: 0 0 12px; }
+.fm-ayuda:last-child { margin-bottom: 0; }
+html body .panel-main .fm-page .fm-ayuda a { color: #2447C4; font-weight: 700; }
+html[data-theme="dark"] body .panel-main .fm-page .fm-ayuda a { color: #9FB6FF; }
+
+.fm-grid { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 20px; align-items: start; margin-bottom: 20px; }
+.fm-col { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+@media (max-width: 991.98px) { .fm-grid { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 767.98px) {
+  html body .panel-main .fm-page .fm-hero-card { padding: 22px 20px; }
+  html body .panel-main .fm-page .fm-card { padding: 20px; }
+  .fm-hijo-nombre { font-size: 20px; }
+  .fm-big { text-align: left; }
+  .fm-big-num { font-size: 36px; }
+}
+@media (prefers-reduced-motion: reduce) { .fm-accion, .fm-cta { transition: none !important; } }
+</style>

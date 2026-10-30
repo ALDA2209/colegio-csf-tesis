@@ -4,7 +4,7 @@ from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.views.decorators.http import require_http_methods
 
-from .alumnos import alumnos_aprobados, alumnos_de_padre, aprobar_alumno, rechazar_alumno
+from .alumnos import alumnos_aprobados, alumnos_de_padre, aprobar_alumno, eventos_hoy_de_alumno, rechazar_alumno
 from .auth import (
     aprobar_registro,
     autenticar,
@@ -134,8 +134,17 @@ def panel_riesgo_inasistencia(request):
 def panel_inicio(request):
     if usuario_rol(request) == "familia":
         hijos = alumnos_de_padre(usuario_id_actual(request))
+        # Cada cuenta de familia es de un apoderado y su hijo/a; si hubiera mas de
+        # uno (cuentas antiguas) se muestran los demas debajo.
+        hijo = hijos[0] if hijos else None
+        eventos_hijo = []
+        if hijo and hijo.get("estado") == "aprobado":
+            eventos_hijo = eventos_hoy_de_alumno(hijo["_id"])
         return render(request, "panel/inicio_familia.html", {
             "usuario_nombre": usuario_actual(request),
+            "hijo": hijo,
+            "hijos_extra": hijos[1:],
+            "eventos_hijo": eventos_hijo,
             "hijos": hijos,
             "total_hijos": len(hijos),
             "total_aprobados": sum(1 for h in hijos if h.get("estado") == "aprobado"),

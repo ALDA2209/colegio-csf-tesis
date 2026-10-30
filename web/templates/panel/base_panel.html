@@ -535,7 +535,7 @@
         {% endif %}
         {% if usuario_rol == 'familia' and hijos_menu %}
         <div class="panel-hijos-mini">
-          <div class="panel-hijos-mini-tit">Mis hijos</div>
+          <div class="panel-hijos-mini-tit">{% if hijos_menu|length == 1 and not hijos_menu_mas %}Mi hijo/a{% else %}Mis hijos{% endif %}</div>
           {% for h in hijos_menu %}
           <a href="{% url 'panel_mis_hijos' %}" class="panel-hijo-mini">
             <span class="panel-hijo-mini-av">{{ h.inicial }}</span>
