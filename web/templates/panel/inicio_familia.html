@@ -41,11 +41,16 @@
     {% if hijo.estado == 'aprobado' %}
     <div class="fm-big">
       <div class="fm-big-lab">Último registro de hoy</div>
-      <div class="fm-big-num">{% if eventos_hijo %}{{ eventos_hijo.0.hora }}{% else %}--:--{% endif %}</div>
-      <div class="fm-big-sub">{% if eventos_hijo %}{{ eventos_hijo.0.tipo_label }}{% else %}Aún sin registros{% endif %}</div>
+      {% if eventos_hijo %}
+      <div class="fm-big-num">{{ eventos_hijo.0.hora }}</div>
+      <div class="fm-big-sub">{{ eventos_hijo.0.tipo_label }}</div>
+      {% else %}
+      <div class="fm-big-num fm-big-vacio">Sin registros</div>
+      <div class="fm-big-sub">{{ hijo.nombre }} aún no marca su entrada hoy</div>
+      {% endif %}
     </div>
     <a class="fm-cta" href="{% url 'panel_mis_hijos' %}">
-      <span class="fm-cta-ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"></path><path d="M5 12h14"></path></svg></span>
+      <span class="fm-cta-ico"><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"></path><path d="M19 15l.7 1.8 1.8.7-1.8.7L19 20l-.7-1.8-1.8-.7 1.8-.7z"></path></svg></span>
       Justificar una falta
     </a>
     {% endif %}
