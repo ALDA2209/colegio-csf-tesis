@@ -1,5 +1,8 @@
 {% extends 'panel/base_panel.html' %}
 {% block title %}Alumnos{% endblock %}
+{% block extra_css %}
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+{% endblock %}
 {% block content %}
 <style>
   /* ===== Alumnos: diseno moderno con la paleta CSF ===== */
@@ -160,12 +163,121 @@
   [data-theme="dark"] .al-panel { background:rgba(255,255,255,.06); }
 </style>
 
+<style>
+/* ===== Alumnos: mismo estilo calmado de Inicio (solo apariencia) ===== */
+html body:has(.al-page) { background: radial-gradient(900px 460px at 100% -5%, rgba(36,71,196,.10), transparent 60%), #F1F3F9 !important; background-attachment: fixed; }
+html[data-theme="dark"] body:has(.al-page) { background: radial-gradient(900px 460px at 100% -5%, rgba(58,99,232,.16), transparent 60%), #0A1530 !important; background-attachment: fixed; }
+
+html body .panel-main .al-page .al-hero { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; flex-wrap: wrap; border-radius: 18px; padding: 26px 30px 28px; margin-bottom: 18px; color: #fff; overflow: hidden;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='170' viewBox='0 0 260 170' fill='none' stroke='%23ffffff' stroke-opacity='.07' stroke-width='2'%3E%3Ccircle cx='30' cy='34' r='15'/%3E%3Crect x='96' y='18' width='30' height='30' rx='9'/%3E%3Cpath d='M184 50l15-28 15 28z'/%3E%3Ccircle cx='232' cy='120' r='5'/%3E%3Crect x='40' y='104' width='30' height='30' rx='9'/%3E%3Cpath d='M130 140l15-28 15 28z'/%3E%3C/svg%3E") 0 0 / 260px 170px,
+    linear-gradient(110deg, #0D1B3E 0%, #14275C 55%, #1F3FAE 100%); }
+html[data-theme="dark"] body .panel-main .al-page .al-hero { background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='170' viewBox='0 0 260 170' fill='none' stroke='%23ffffff' stroke-opacity='.08' stroke-width='2'%3E%3Ccircle cx='30' cy='34' r='15'/%3E%3Crect x='96' y='18' width='30' height='30' rx='9'/%3E%3Cpath d='M184 50l15-28 15 28z'/%3E%3Ccircle cx='232' cy='120' r='5'/%3E%3Crect x='40' y='104' width='30' height='30' rx='9'/%3E%3Cpath d='M130 140l15-28 15 28z'/%3E%3C/svg%3E") 0 0 / 260px 170px,
+    linear-gradient(110deg, #0A1530 0%, #12265C 55%, #1F3FAE 100%); }
+.al-hero-text { flex: 1 1 420px; min-width: 0; }
+html body .panel-main .al-page .al-eyebrow { font-size: 11.5px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: rgba(255,255,255,.72); margin-bottom: 8px; }
+html body .panel-main .al-page .al-title { font-family: 'Poppins','Inter',system-ui,sans-serif !important; font-size: clamp(26px, 3vw, 34px) !important; font-weight: 800 !important; letter-spacing: -.02em !important; line-height: 1.15; color: #fff !important; margin: 0; }
+html body .panel-main .al-page .al-sub { font-size: 14.5px; font-weight: 500; line-height: 1.5; color: rgba(255,255,255,.84) !important; margin: 8px 0 0; }
+html body .panel-main .al-page .al-hero-chip { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 150px; padding: 12px 18px; border-radius: 14px; background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.22); }
+.al-hero-chip-lab { display: inline-flex; align-items: center; gap: 7px; font-size: 10.5px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: rgba(255,255,255,.78); }
+.al-hero-dot { width: 7px; height: 7px; border-radius: 50%; background: #4ADE80; }
+.al-hero-dot.alerta { background: #F5C800; }
+.al-hero-chip strong { font-family: 'Poppins','Inter',sans-serif; font-size: 30px; font-weight: 800; line-height: 1.05; color: #fff; font-variant-numeric: tabular-nums; }
+.al-hero-chip-sub { font-size: 12.5px; font-weight: 600; color: rgba(255,255,255,.8); }
+
+/* resumen: tarjetas blancas, un solo azul */
+html body .panel-main .al-page .al-stats { margin-bottom: 18px; }
+html body .panel-main .al-page .al-stat { background: var(--f-card) !important; border: 1px solid var(--f-border) !important; border-radius: 18px; padding: 16px 20px; transform: none !important;
+  box-shadow: 0 1px 2px rgba(13,27,62,.05), 0 8px 22px rgba(13,27,62,.07) !important; }
+html[data-theme="dark"] body .panel-main .al-page .al-stat { box-shadow: 0 10px 28px rgba(0,0,0,.32) !important; }
+html body .panel-main .al-page .al-stat::before { display: none; }
+html body .panel-main .al-page .al-stat-ico { background: #2447C4 !important; border-radius: 12px; width: 44px; height: 44px; }
+html body .panel-main .al-page .al-stat-lab { color: var(--f-text2); font-weight: 700; }
+html body .panel-main .al-page .al-stat-val { font-family: 'Poppins','Inter',sans-serif; font-size: 30px; font-weight: 800; color: var(--f-text); }
+
+/* tarjetas contenedoras */
+html body .panel-main .al-page .al-card { background: var(--f-card) !important; border: 1px solid var(--f-border) !important; border-radius: 18px; padding: 24px;
+  box-shadow: 0 1px 2px rgba(13,27,62,.05), 0 8px 22px rgba(13,27,62,.07) !important; }
+html[data-theme="dark"] body .panel-main .al-page .al-card { box-shadow: 0 10px 28px rgba(0,0,0,.32) !important; }
+html body .panel-main .al-page .al-card-title { font-family: 'Poppins','Inter',sans-serif; font-size: 18px; font-weight: 700; letter-spacing: -.01em; color: var(--f-text); }
+html body .panel-main .al-page .al-card-title i { background: #2447C4 !important; border-radius: 50%; width: 32px; height: 32px; }
+html body .panel-main .al-page .al-count { background: var(--f-chip); color: var(--f-text); font-weight: 700; }
+html body .panel-main .al-page .al-search input { border: 1px solid var(--f-border); background: var(--f-card); color: var(--f-text); border-radius: 999px; }
+html body .panel-main .al-page .al-search input:focus { border-color: #2447C4; }
+
+/* filas de alumnos */
+html body .panel-main .al-page .al-cols { color: var(--f-text2); opacity: 1; font-weight: 700; }
+html body .panel-main .al-page .al-row { background: var(--f-card) !important; border: 1px solid var(--f-border); border-radius: 14px; }
+html body .panel-main .al-page .al-row:hover { transform: translateY(-1px); box-shadow: 0 8px 18px rgba(13,27,62,.09) !important; }
+html[data-theme="dark"] body .panel-main .al-page .al-row:hover { box-shadow: 0 8px 18px rgba(0,0,0,.35) !important; }
+html body .panel-main .al-page .al-row[open] { border-color: rgba(36,71,196,.5); box-shadow: 0 10px 24px rgba(36,71,196,.12) !important; transform: none; }
+html body .panel-main .al-page .al-av { background: #1F3FAE !important; }
+html body .panel-main .al-page .al-name, html body .panel-main .al-page .al-pend-name { color: var(--f-text); }
+html body .panel-main .al-page .al-age { background: var(--f-chip); color: var(--f-text); font-weight: 700; }
+html body .panel-main .al-page .al-none { background: transparent; color: var(--f-mute); padding: 0; font-weight: 600; }
+html body .panel-main .al-page .al-none::before { background: var(--f-mute); }
+html body .panel-main .al-page .al-chip { font-weight: 700; }
+html body .panel-main .al-page .al-chip.entrada { background: #DCFCE7; color: #15803D; }
+html body .panel-main .al-page .al-chip.salida { background: #FEF3C7; color: #B45309; }
+html[data-theme="dark"] body .panel-main .al-page .al-chip.entrada { background: rgba(34,197,94,.18); color: #86EFAC; }
+html[data-theme="dark"] body .panel-main .al-page .al-chip.salida { background: rgba(245,158,11,.18); color: #FCD34D; }
+html body .panel-main .al-page .al-edit { background: transparent; color: #2447C4; border: 1.5px solid #2447C4; font-weight: 700; padding: 5px 14px; }
+html[data-theme="dark"] body .panel-main .al-page .al-edit { color: #9FB6FF; border-color: #4C74F0; }
+html body .panel-main .al-page .al-chev { color: var(--f-mute); }
+
+/* detalle desplegable */
+html body .panel-main .al-page .al-panel { background: var(--f-bg); border: 1px solid var(--f-border); border-radius: 14px; }
+html body .panel-main .al-page .al-panel h6 { color: var(--f-text2); }
+html body .panel-main .al-page .al-ev { border-top-color: var(--f-border); }
+
+/* botones: dorado = accion principal, verde/rojo solo para aprobar/eliminar */
+html body .panel-main .al-page .btn-al-azul, html body .panel-main .al-page .btn-al-azul:hover { background: #F5C800 !important; color: #0D1B3E !important; border-color: transparent !important; box-shadow: 0 4px 12px -2px rgba(245,200,0,.5) !important; }
+html body .panel-main .al-page .btn-al-azul:hover { background: #E6B800 !important; }
+html body .panel-main .al-page .btn-al-verde { box-shadow: 0 4px 12px -2px rgba(22,163,74,.4) !important; }
+html body .panel-main .al-page .btn-al-rojo { color: #B91C1C; border-color: rgba(220,38,38,.35); }
+html[data-theme="dark"] body .panel-main .al-page .btn-al-rojo { color: #FCA5A5; border-color: rgba(252,165,165,.4); }
+
+/* pendientes de aprobacion: ambar suave (es un estado de espera) */
+html body .panel-main .al-page .al-pend { background: #FFFBEB; border: 1px solid #FDE68A; border-radius: 14px; }
+html[data-theme="dark"] body .panel-main .al-page .al-pend { background: rgba(245,158,11,.10); border-color: rgba(245,158,11,.32); }
+html body .panel-main .al-page .al-pend-meta { color: var(--f-text2); font-weight: 500; }
+html body .panel-main .al-page .al-pend .al-av { background: #1F3FAE !important; }
+
+
+/* iconos blancos sobre el circulo azul (la capa formal los pintaba del mismo azul) */
+html body .panel-main .al-page .al-stat-ico, html body .panel-main .al-page .al-card-title i { color: #fff !important; }
+html body .panel-main .al-page .al-stat-ico svg, html body .panel-main .al-page .al-card-title i svg { stroke: #fff !important; color: #fff !important; }
+/* boton Editar: azul con borde (secundario) */
+html body .panel-main .al-page .al-edit { background: transparent !important; color: #2447C4 !important; border: 1.5px solid #2447C4 !important; }
+html[data-theme="dark"] body .panel-main .al-page .al-edit { color: #9FB6FF !important; border-color: #4C74F0 !important; }
+html body .panel-main .al-page .al-edit svg { stroke: currentColor !important; }
+html body .panel-main .al-page .btn-al-rojo { background: transparent !important; color: #B91C1C !important; border: 1.5px solid rgba(220,38,38,.35) !important; }
+html[data-theme="dark"] body .panel-main .al-page .btn-al-rojo { color: #FCA5A5 !important; border-color: rgba(252,165,165,.4) !important; }
+/* edad + salon en una sola linea */
+html body .panel-main .al-page .al-cols, html body .panel-main .al-page .al-sum { grid-template-columns: minmax(0,2.2fr) 170px minmax(0,2fr) 128px; }
+.al-age-cel { display: flex; flex-wrap: wrap; gap: 6px; }
+@media (max-width: 900px) { html body .panel-main .al-page .al-sum { grid-template-columns: 1fr auto; } }
+@media (max-width: 767.98px) {
+  html body .panel-main .al-page .al-hero { padding: 20px 18px 22px; }
+  html body .panel-main .al-page .al-card { padding: 18px; }
+}
+@media (prefers-reduced-motion: reduce) { .al-row { transition: none !important; } }
+</style>
+
+
 <div class="al-page">
 
-  <div class="al-head">
-    <div>
+  <div class="al-hero">
+    <div class="al-hero-text">
+      <div class="al-eyebrow">Registro de hoy</div>
       <h1 class="al-title">Alumnos</h1>
-      <p class="al-sub">Matrículas, datos y registros de asistencia de hoy</p>
+      <p class="al-sub">Inscripciones, datos y registros de asistencia de hoy</p>
+    </div>
+    <div class="al-hero-chip">
+      <span class="al-hero-chip-lab"><span class="al-hero-dot{% if pendientes %} alerta{% endif %}"></span>Por aprobar</span>
+      <strong>{{ pendientes|length }}</strong>
+      <span class="al-hero-chip-sub">{% if pendientes|length == 1 %}inscripción pendiente{% elif pendientes %}inscripciones pendientes{% else %}todo al día{% endif %}</span>
     </div>
   </div>
 
@@ -235,7 +347,7 @@
             <span class="al-av {% cycle 'av-a' 'av-b' 'av-c' 'av-d' %}">{{ a.nombre|slice:":1" }}{{ a.apellidos|slice:":1" }}</span>
             <span class="al-name">{{ a.nombre }} {{ a.apellidos }}</span>
           </div>
-          <div>{% if a.edad is not None and a.edad != "" %}<span class="al-age">{{ a.edad }} año{{ a.edad|pluralize }}</span>{% else %}—{% endif %}{% if a.salon %} <span class="al-age">{{ a.salon }}</span>{% endif %}</div>
+          <div class="al-age-cel">{% if a.edad is not None and a.edad != "" %}<span class="al-age">{{ a.edad }} año{{ a.edad|pluralize }}</span>{% else %}—{% endif %}{% if a.salon %}<span class="al-age">{{ a.salon }}</span>{% endif %}</div>
           <div class="al-regs">
             {% if a.eventos_hoy %}
               <div class="al-chips">{% for e in a.eventos_hoy %}<span class="al-chip {{ e.tipo }}">{{ e.tipo_label }} · {{ e.hora }}</span>{% endfor %}</div>
