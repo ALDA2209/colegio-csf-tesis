@@ -61,7 +61,7 @@
 {% if not salon %}
 <div class="hce-tabs">
   <a href="?filtro={{ filtro }}" class="hce-tab {% if not salon_filtro %}activo{% endif %}">Todos los salones</a>
-  {% for s in salones_filtro %}<a href="?filtro={{ filtro }}&salon={{ s|urlencode }}" class="hce-tab {% if salon_filtro == s %}activo{% endif %}">{{ s }}</a>{% endfor %}
+  {% for s in salones_filtro %}<a href="?filtro={{ filtro }}&salon={{ s|urlencode }}" class="hce-tab {% if salon_filtro == s %}activo{% endif %}">{% if s == "Sin salón" %}Dirección{% else %}{{ s }}{% endif %}</a>{% endfor %}
 </div>
 {% endif %}
 <div class="hce-tabs">
@@ -74,7 +74,7 @@
   <div class="hce-reg">
     <div class="hce-cab">
       <span class="hce-chip hce-n-{{ r.nivel }}">{% if r.nivel == 'ninguna' %}Sin alerta{% else %}Alerta {{ r.nivel }}{% endif %}</span>
-      {% if not salon %}<span class="hce-tag">Salón: {{ r.salon }}</span>{% endif %}
+      {% if not salon %}<span class="hce-tag">{% if r.salon == "Sin salón" %}Dirección{% else %}Salón: {{ r.salon }}{% endif %}</span>{% endif %}
       <strong>{{ r.confianza_pct }}%</strong>
       {% if r.se_borra_solo %}<span class="hce-tag">Se borra solo</span>{% else %}<span class="hce-tag guarda">Se conserva</span>{% endif %}
     </div>
