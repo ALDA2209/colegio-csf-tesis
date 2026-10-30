@@ -1,6 +1,7 @@
 {% extends "panel/base_panel.html" %}
 {% block title %}Historial de C.E.{% endblock %}
 {% block extra_css %}
+{% include 'panel/_rd_estilo.html' %}
 <style>
   .hce-tabs { display:flex; gap:8px; flex-wrap:wrap; margin:8px 0 16px; }
   .hce-tab { padding:6px 14px; border:1px solid rgba(13,27,62,.2); border-radius:8px; background:#fff; color:var(--azul);
@@ -17,14 +18,46 @@
   [data-theme="dark"] .hce-tab { background:#0d1b3e; color:#eef1fa; border-color:rgba(255,255,255,.25); }
   [data-theme="dark"] .hce-tab.activo { background:rgba(58,99,232,.35); }
   [data-theme="dark"] .hce-tag { background:rgba(255,255,255,.12); color:#eef1fa; }
+
+  /* estilo calmado */
+  .hce-tabs { background: var(--f-chip); padding: 4px; border-radius: 999px; width: fit-content; max-width: 100%; gap: 4px; margin: 6px 0 12px; }
+  html body .panel-main .rd-page .hce-tab { border: 0; border-radius: 999px; padding: 7px 16px; background: transparent; color: var(--f-text2); font-weight: 700; }
+  html body .panel-main .rd-page .hce-tab:hover { color: var(--f-text); }
+  html body .panel-main .rd-page .hce-tab.activo { background: #F5C800; color: #0D1B3E; box-shadow: 0 3px 8px -2px rgba(245,200,0,.55) !important; }
+  html body .panel-main .rd-page .hce-reg { padding: 14px 18px; border: 1px solid var(--f-border); border-radius: 14px; margin-bottom: 8px; background: var(--f-card); }
+  html body .panel-main .rd-page .hce-reg:last-child { border-bottom: 1px solid var(--f-border); }
+  html body .panel-main .rd-page .hce-chip { font-weight: 700; }
+  html body .panel-main .rd-page .hce-n-alta { background: #FEE2E2; color: #B91C1C; }
+  html body .panel-main .rd-page .hce-n-media { background: #FEF3C7; color: #B45309; }
+  html body .panel-main .rd-page .hce-n-baja { background: var(--f-chip); color: var(--f-text2); }
+  html body .panel-main .rd-page .hce-n-ninguna { background: #DCFCE7; color: #15803D; }
+  html[data-theme="dark"] body .panel-main .rd-page .hce-n-alta { background: rgba(239,68,68,.18); color: #FCA5A5; }
+  html[data-theme="dark"] body .panel-main .rd-page .hce-n-media { background: rgba(245,158,11,.18); color: #FCD34D; }
+  html[data-theme="dark"] body .panel-main .rd-page .hce-n-ninguna { background: rgba(34,197,94,.18); color: #86EFAC; }
+  html body .panel-main .rd-page .hce-tag { background: var(--f-chip); color: var(--f-text2); font-weight: 600; }
+  html body .panel-main .rd-page .hce-tag.guarda { background: #DCFCE7; color: #15803D; }
+  html[data-theme="dark"] body .panel-main .rd-page .hce-tag.guarda { background: rgba(34,197,94,.18); color: #86EFAC; }
+  html body .panel-main .rd-page .hce-meta { color: var(--f-mute); opacity: 1; }
 </style>
 {% endblock %}
 {% block content %}
-<div class="d-flex justify-content-between align-items-center mb-1">
-  <h4 class="mb-0" style="color: var(--azul); font-weight:800;">Historial de C.E.</h4>
-  <a href="{% url 'panel_convivencia' %}" class="btn btn-sm btn-outline-secondary">Ir a Convivencia escolar</a>
+<div class="rd-page">
+<div class="rd-hero">
+  <div class="rd-hero-text">
+    <div class="rd-eyebrow">Alumnos</div>
+    <h1 class="rd-title">Historial de C.E.</h1>
+    <p class="rd-sub">{% if salon %}Aula: <strong>{{ salon }}</strong>. {% endif %}Todo lo que analizo la camara en vivo, con y sin alerta. Lo que no tuvo novedad se borra solo a los {{ dias }} dias; las alertas se quedan hasta que las borres.</p>
+  </div>
+  <div class="rd-hero-side">
+    <div class="rd-hero-chip">
+      <span class="rd-hero-chip-lab"><span class="rd-hero-dot{% if n_alertas %} alerta{% endif %}"></span>Alertas</span>
+      <strong>{{ n_alertas }}</strong>
+      <span class="rd-hero-chip-sub">de {{ total }} registro{{ total|pluralize }}</span>
+    </div>
+    <a href="{% url 'panel_convivencia' %}" class="rd-hero-btn">Ir a Convivencia escolar</a>
+  </div>
 </div>
-<p class="text-muted small">{% if salon %}Aula: <strong>{{ salon }}</strong>. {% endif %}Todo lo que analizo la camara en vivo, con y sin alerta. Lo que no tuvo novedad se borra solo a los {{ dias }} dias; las alertas se quedan hasta que las borres.</p>
+
 {% if not salon %}
 <div class="hce-tabs">
   <a href="?filtro={{ filtro }}" class="hce-tab {% if not salon_filtro %}activo{% endif %}">Todos los salones</a>
@@ -49,5 +82,6 @@
     {% if r.descripcion %}<div class="mt-1">{{ r.descripcion }}</div>{% endif %}
   </div>
   {% empty %}<p class="text-muted mb-0">Todavia no hay registros de la camara en vivo en esta lista.</p>{% endfor %}
+</div>
 </div>
 {% endblock %}

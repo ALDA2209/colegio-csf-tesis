@@ -1,6 +1,7 @@
 {% extends "panel/base_panel.html" %}
 {% block title %}Registro de asistencia{% endblock %}
 {% block extra_css %}
+{% include 'panel/_rd_estilo.html' %}
 <style>
   .rml-fila { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:10px 4px; border-bottom:1px solid rgba(13,27,62,.08); flex-wrap:wrap; }
   .rml-fila:last-child { border-bottom:none; }
@@ -14,13 +15,37 @@
   .rml-btn.activo-justifico { background:#e2e3e5; border-color:#6c757d; color:#383d41; }
   [data-theme="dark"] .rml-btn { background:#0d1b3e; color:#eef1fa; border-color: rgba(255,255,255,.25); }
   [data-theme="dark"] .rml-nombre { color: var(--oro); }
+  /* estilo calmado */
+  html body .panel-main .rd-page .rml-fila { padding: 12px 16px; border: 1px solid var(--f-border); border-radius: 14px; margin-bottom: 8px; background: var(--f-card); }
+  html body .panel-main .rd-page .rml-fila:last-child { border-bottom: 1px solid var(--f-border); }
+  html body .panel-main .rd-page .rml-nombre { color: var(--f-text); }
+  html body .panel-main .rd-page .rml-btn { border: 1px solid var(--f-border); background: var(--f-card); color: var(--f-text2); border-radius: 999px; padding: 6px 14px; font-weight: 600; }
+  html body .panel-main .rd-page .rml-btn:hover { border-color: #2447C4; color: #2447C4; }
+  html body .panel-main .rd-page .rml-btn.activo-asistio { background: #DCFCE7; border-color: #16A34A; color: #15803D; }
+  html body .panel-main .rd-page .rml-btn.activo-no_asistio { background: #FEE2E2; border-color: #DC2626; color: #B91C1C; }
+  html body .panel-main .rd-page .rml-btn.activo-tardanza { background: #FEF3C7; border-color: #D97706; color: #B45309; }
+  html body .panel-main .rd-page .rml-btn.activo-justifico { background: #DBEAFE; border-color: #2447C4; color: #1D4ED8; }
+  html[data-theme="dark"] body .panel-main .rd-page .rml-btn.activo-asistio { background: rgba(34,197,94,.18); color: #86EFAC; }
+  html[data-theme="dark"] body .panel-main .rd-page .rml-btn.activo-no_asistio { background: rgba(239,68,68,.18); color: #FCA5A5; }
+  html[data-theme="dark"] body .panel-main .rd-page .rml-btn.activo-tardanza { background: rgba(245,158,11,.18); color: #FCD34D; }
+  html[data-theme="dark"] body .panel-main .rd-page .rml-btn.activo-justifico { background: rgba(59,130,246,.2); color: #93C5FD; }
 </style>
 {% endblock %}
 {% block content %}
-<div class="d-flex justify-content-between align-items-center mb-3">
-  <h4 class="mb-0" style="color: var(--azul); font-weight:800;">Registro de asistencia (ML)</h4>
+<div class="rd-page">
+<div class="rd-hero">
+  <div class="rd-hero-text">
+    <div class="rd-eyebrow">Alumnos</div>
+    <h1 class="rd-title">Registro de asistencia (ML)</h1>
+    <p class="rd-sub">{% if salon %}Aula: <strong>{{ salon }}</strong>. {% endif %}Este registro es independiente del marcado de entrada/salida que avisa a los padres &mdash; solo alimenta al modelo de riesgo de inasistencia.</p>
+  </div>
+  <div class="rd-hero-chip">
+    <span class="rd-hero-chip-lab"><span class="rd-hero-dot"></span>Fecha</span>
+    <strong style="font-size:24px;">{{ fecha|date:"d/m/Y" }}</strong>
+    <span class="rd-hero-chip-sub">{{ alumnos|length }} alumno{{ alumnos|length|pluralize }}</span>
+  </div>
 </div>
-<p class="text-muted small">{% if salon %}Aula: <strong>{{ salon }}</strong>. {% endif %}Fecha: {{ fecha|date:"d/m/Y" }}. Este registro es independiente del marcado de entrada/salida que avisa a los padres &mdash; solo alimenta al modelo de riesgo de inasistencia.</p>
+
 <div class="card card-metric p-3">
   {% if alumnos %}
     {% for a in alumnos %}
@@ -41,5 +66,6 @@
   {% else %}
     <p class="text-muted mb-0">No hay alumnos inscritos todavia.</p>
   {% endif %}
+</div>
 </div>
 {% endblock %}

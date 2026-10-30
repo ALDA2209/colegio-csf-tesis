@@ -1,17 +1,34 @@
 {% extends 'panel/base_panel.html' %}
 {% block title %}Inscripciones{% endblock %}
+{% block extra_css %}
+{% include 'panel/_rd_estilo.html' %}
+{% endblock %}
 {% block content %}
 
-<h4 class="mb-3" style="color: var(--azul); font-weight:800;">Inscripciones</h4>
+<div class="rd-page">
+<div class="rd-hero">
+  <div class="rd-hero-text">
+    <div class="rd-eyebrow">Alumnos</div>
+    <h1 class="rd-title">Inscripciones</h1>
+    {% if solo_lectura %}<p class="rd-sub">Alumnos inscritos en {% if salon_docente %}tu salón ({{ salon_docente }}){% else %}el colegio{% endif %}. Solo la dirección aprueba o rechaza las inscripciones.</p>
+    {% else %}<p class="rd-sub">Aprueba o rechaza los registros nuevos y consulta el historial de decisiones.</p>{% endif %}
+  </div>
+  <div class="rd-hero-chip">
+    {% if solo_lectura %}
+    <span class="rd-hero-chip-lab"><span class="rd-hero-dot"></span>Inscritos</span>
+    <strong>{{ inscritos|length }}</strong>
+    <span class="rd-hero-chip-sub">alumno{{ inscritos|length|pluralize }}</span>
+    {% else %}
+    <span class="rd-hero-chip-lab"><span class="rd-hero-dot{% if pendientes_registro %} alerta{% endif %}"></span>Por aprobar</span>
+    <strong>{{ pendientes_registro|length }}</strong>
+    <span class="rd-hero-chip-sub">{% if pendientes_registro %}registro{{ pendientes_registro|length|pluralize }} pendiente{{ pendientes_registro|length|pluralize }}{% else %}todo al día{% endif %}</span>
+    {% endif %}
+  </div>
+</div>
 
 {% if solo_lectura %}
-<p class="text-muted" style="font-size:0.9rem;">
-  Alumnos inscritos en {% if salon_docente %}tu salón ({{ salon_docente }}){% else %}el colegio{% endif %}.
-  Solo la dirección aprueba o rechaza las inscripciones.
-</p>
-
 <div class="card card-metric p-3">
-  <h5 class="mb-3" style="color: var(--azul); font-weight:800;">Inscritos ({{ inscritos|length }})</h5>
+  <h5 class="rd-card-title mb-3">Inscritos ({{ inscritos|length }})</h5>
   <div class="table-responsive">
     <table class="table align-middle">
       <thead><tr><th>Alumno/a</th><th>Edad</th></tr></thead>
@@ -28,7 +45,7 @@
 {% else %}
 {% if pendientes_registro %}
 <div class="card card-metric p-3 mb-4">
-  <h5 class="mb-3" style="color: var(--azul); font-weight:800;">Registros pendientes de aprobación</h5>
+  <h5 class="rd-card-title mb-3">Registros pendientes de aprobación</h5>
   <div class="table-responsive">
     <table class="table align-middle">
       <thead>
@@ -50,9 +67,9 @@
           <td>{{ p.nombre }}</td>
           <td>
             {% if p.rol == "personal" %}
-              <span class="badge bg-secondary">Personal</span>
+              <span class="badge">Personal</span>
             {% else %}
-              <span class="badge bg-info text-dark">Familia</span>
+              <span class="badge bg-info">Familia</span>
             {% endif %}
           </td>
           <td>{{ p.username }}</td>
@@ -65,7 +82,7 @@
               <span class="text-muted">—</span>
             {% endfor %}
           </td>
-          <td class="d-flex gap-2">
+          <td><div class="d-flex flex-wrap gap-2 align-items-center" style="min-width:330px;">
             <form method="post" action="{% url 'panel_aprobar_registro' p.id %}">
               {% csrf_token %}
               <button class="btn btn-sm btn-outline-success">Aprobar</button>
@@ -80,7 +97,7 @@
               <input type="text" name="motivo_detalle" maxlength="200" class="form-control form-control-sm" style="width:200px;" placeholder="Detalle del motivo (opcional)">
               <button class="btn btn-sm btn-outline-danger">Rechazar</button>
             </form>
-          </td>
+          </div></td>
         </tr>
         {% endfor %}
       </tbody>
@@ -89,13 +106,13 @@
 </div>
 {% else %}
 <div class="card card-metric p-3 mb-4">
-  <h5 class="mb-3" style="color: var(--azul); font-weight:800;">Registros pendientes de aprobación</h5>
+  <h5 class="rd-card-title mb-3">Registros pendientes de aprobación</h5>
   <p class="text-muted mb-0" style="font-size:0.9rem;">No hay registros pendientes por el momento.</p>
 </div>
 {% endif %}
 
 <div class="card card-metric p-3">
-  <h5 class="mb-3" style="color: var(--azul); font-weight:800;">Historial de inscripciones</h5>
+  <h5 class="rd-card-title mb-3">Historial de inscripciones</h5>
   <div class="table-responsive">
     <table class="table align-middle">
       <thead>
@@ -115,9 +132,9 @@
           <td>{{ h.nombre }}</td>
           <td>
             {% if h.rol == "personal" %}
-              <span class="badge bg-secondary">Personal</span>
+              <span class="badge">Personal</span>
             {% else %}
-              <span class="badge bg-info text-dark">Familia</span>
+              <span class="badge bg-info">Familia</span>
             {% endif %}
           </td>
           <td>
@@ -145,4 +162,5 @@
 </div>
 {% endif %}
 
+</div>
 {% endblock %}

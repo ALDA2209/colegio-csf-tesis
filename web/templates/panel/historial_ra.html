@@ -1,6 +1,7 @@
 {% extends "panel/base_panel.html" %}
 {% block title %}Historial de R.A.{% endblock %}
 {% block extra_css %}
+{% include 'panel/_rd_estilo.html' %}
 <style>
   .hra-fechas { display:flex; gap:8px; flex-wrap:wrap; margin:8px 0 16px; }
   .hra-fecha { padding:6px 14px; border:1px solid rgba(13,27,62,.2); border-radius:8px; background:#fff; color:var(--azul);
@@ -17,25 +18,57 @@
   [data-theme="dark"] .hra-fecha { background:#0d1b3e; color:#eef1fa; border-color:rgba(255,255,255,.25); }
   [data-theme="dark"] .hra-fecha.activo { background:rgba(58,99,232,.35); }
   [data-theme="dark"] .hra-nombre { color: var(--oro); }
+
+  /* estilo calmado */
+  .hra-fechas { background: var(--f-chip); padding: 4px; border-radius: 999px; width: fit-content; max-width: 100%; gap: 4px; margin: 6px 0 14px; }
+  html body .panel-main .rd-page .hra-fecha { border: 0; border-radius: 999px; padding: 7px 14px; background: transparent; color: var(--f-text2); font-weight: 700; }
+  html body .panel-main .rd-page .hra-fecha:hover { color: var(--f-text); }
+  html body .panel-main .rd-page .hra-fecha.activo { background: #F5C800; color: #0D1B3E; box-shadow: 0 3px 8px -2px rgba(245,200,0,.55) !important; }
+  html body .panel-main .rd-page .hra-fila { padding: 11px 16px; border: 1px solid var(--f-border); border-radius: 14px; margin-bottom: 8px; background: var(--f-card); }
+  html body .panel-main .rd-page .hra-fila:last-child { border-bottom: 1px solid var(--f-border); }
+  html body .panel-main .rd-page .hra-nombre { color: var(--f-text); }
+  html body .panel-main .rd-page .hra-salon { background: transparent; padding: 0; margin: 20px 0 8px; font-family: 'Poppins','Inter',sans-serif; font-size: 16px; font-weight: 700; color: var(--f-text); }
+  html body .panel-main .rd-page .hra-chip { font-weight: 700; }
+  html body .panel-main .rd-page .hra-asistio { background: #DCFCE7; color: #15803D; }
+  html body .panel-main .rd-page .hra-no_asistio { background: #FEE2E2; color: #B91C1C; }
+  html body .panel-main .rd-page .hra-tardanza { background: #FEF3C7; color: #B45309; }
+  html body .panel-main .rd-page .hra-justifico { background: #DBEAFE; color: #1D4ED8; }
+  html body .panel-main .rd-page .hra-sin_marcar { background: var(--f-chip); color: var(--f-text2); }
+  html[data-theme="dark"] body .panel-main .rd-page .hra-asistio { background: rgba(34,197,94,.18); color: #86EFAC; }
+  html[data-theme="dark"] body .panel-main .rd-page .hra-no_asistio { background: rgba(239,68,68,.18); color: #FCA5A5; }
+  html[data-theme="dark"] body .panel-main .rd-page .hra-tardanza { background: rgba(245,158,11,.18); color: #FCD34D; }
+  html[data-theme="dark"] body .panel-main .rd-page .hra-justifico { background: rgba(59,130,246,.2); color: #93C5FD; }
 </style>
 {% endblock %}
 {% block content %}
-<div class="d-flex justify-content-between align-items-center mb-1">
-  <h4 class="mb-0" style="color: var(--azul); font-weight:800;">Historial de R.A.</h4>
-  {% if puede_marcar %}<a href="{% url 'panel_registro_ml' %}" class="btn btn-sm btn-outline-secondary">Ir a Registro de asistencia</a>{% endif %}
+<div class="rd-page">
+<div class="rd-hero">
+  <div class="rd-hero-text">
+    <div class="rd-eyebrow">Alumnos</div>
+    <h1 class="rd-title">Historial de R.A.</h1>
+    <p class="rd-sub">{% if salon %}Aula: <strong>{{ salon }}</strong>. {% endif %}Consulta como quedo el registro de asistencia de cada dia.{% if puede_marcar %} Para marcar, usa Registro de asistencia.{% else %} Lo marcan los docentes de cada aula; aqui lo ves por salones.{% endif %}</p>
+  </div>
+  <div class="rd-hero-side">
+    {% if fechas %}<div class="rd-hero-chip">
+      <span class="rd-hero-chip-lab"><span class="rd-hero-dot"></span>Dia elegido</span>
+      <strong style="font-size:22px;">{{ elegida_txt }}</strong>
+      {% if resumen %}<span class="rd-hero-chip-sub">Asistio {{ resumen.asistio }} &middot; Faltas {{ resumen.no_asistio }}</span>{% endif %}
+    </div>{% endif %}
+    {% if puede_marcar %}<a href="{% url 'panel_registro_ml' %}" class="rd-hero-btn">Ir a Registro de asistencia</a>{% endif %}
+  </div>
 </div>
-<p class="text-muted small">{% if salon %}Aula: <strong>{{ salon }}</strong>. {% endif %}Consulta como quedo el registro de asistencia de cada dia.{% if puede_marcar %} Para marcar, usa Registro de asistencia.{% else %} Lo marcan los docentes de cada aula; aqui lo ves por salones.{% endif %}</p>
+
 {% if fechas %}
-  <div class="small text-muted">Elige un dia</div>
+  <div class="small text-muted" style="font-weight:600;">Elige un dia</div>
   <div class="hra-fechas">
     {% for f in fechas %}<a href="?fecha={{ f.fecha }}" class="hra-fecha {% if f.fecha == elegida %}activo{% endif %}">{{ f.fecha_txt|slice:":5" }}</a>{% endfor %}
   </div>
   <div class="card card-metric p-3">
-    <h5 style="font-weight:800;">{{ elegida_txt }}</h5>
+    <h5 class="rd-card-title">{{ elegida_txt }}</h5>
     {% if resumen %}<p class="text-muted small mb-2">Asistio {{ resumen.asistio }} &middot; No asistio {{ resumen.no_asistio }} &middot; Tardanza {{ resumen.tardanza }} &middot; Justifico {{ resumen.justifico }}</p>{% endif %}
     {% regroup filas by salon as grupos %}
     {% for g in grupos %}
-    {% if grupos|length > 1 %}<div class="hra-salon">Salón: {{ g.grouper }} <span class="text-muted">({{ g.list|length }} alumnos)</span></div>{% endif %}
+    {% if grupos|length > 1 %}<div class="hra-salon">Salón: {{ g.grouper }} <span class="text-muted">({{ g.list|length }} alumno{{ g.list|length|pluralize }})</span></div>{% endif %}
     {% for a in g.list %}
     <div class="hra-fila"><span class="hra-nombre">{{ a.nombre }}</span><span class="hra-chip hra-{{ a.estado }}">{{ a.etiqueta }}</span></div>
     {% endfor %}
@@ -44,4 +77,5 @@
 {% else %}
   <div class="card card-metric p-3"><p class="text-muted mb-0">Todavia no hay dias con registro de asistencia.</p></div>
 {% endif %}
+</div>
 {% endblock %}

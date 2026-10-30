@@ -1,6 +1,7 @@
 {% extends 'panel/base_panel.html' %}
 {% block title %}Timbre{% endblock %}
 {% block extra_css %}
+{% include 'panel/_rd_estilo.html' %}
 <style>
   .bell-btn { background:none; border:none; padding:0; cursor:pointer;
     display:flex; flex-direction:column; align-items:center; gap:8px; width:100%; }
@@ -20,20 +21,38 @@
   /* el tema formal quita sombras en .panel-main: aqui se conservan (relieve del boton) */
   html body .panel-main .bell-btn .bell-btn-shell { box-shadow: 0 6px 0 #1769B8, 0 10px 16px rgba(23,105,184,.35), inset 0 2px 3px rgba(255,255,255,.6) !important; }
   html body .panel-main .bell-btn:active .bell-btn-shell { box-shadow: 0 2px 0 #1769B8, 0 3px 6px rgba(23,105,184,.35), inset 0 2px 3px rgba(255,255,255,.5) !important; }
+
+  html body .panel-main .rd-page .bell-btn-label { color: var(--f-text); }
+  .rd-timbre-grid { display: grid; grid-template-columns: minmax(0,7fr) minmax(0,5fr); gap: 18px; align-items: start; }
+  .rd-timbre-grid .card-metric { margin-top: 0 !important; }
+  .rd-timbre-grid.solo { grid-template-columns: minmax(0,1fr); }
+  .rd-hora { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .rd-hora > div { text-align: center; padding: 14px 8px; border: 1px solid var(--f-border); border-radius: 14px; background: var(--f-bg); }
+  html body .panel-main .rd-page .rd-hora .valor { font-family: 'Poppins','Inter',sans-serif; font-size: 24px; font-weight: 800; color: var(--f-text); }
+  @media (max-width: 991px) { .rd-timbre-grid { grid-template-columns: minmax(0,1fr); } }
 </style>
 {% endblock %}
 {% block content %}
 
-<div class="row justify-content-center">
-  <div class="col-md-8 col-lg-6">
+<div class="rd-page">
+<div class="rd-hero">
+  <div class="rd-hero-text">
+    <div class="rd-eyebrow">Institución</div>
+    <h1 class="rd-title">Timbre</h1>
+    <p class="rd-sub">{% if usuario_rol == 'personal' %}Toca el timbre manualmente y consulta el horario y los toques de hoy.{% else %}Consulta el horario del timbre y los toques de hoy.{% endif %}</p>
+  </div>
+  <div class="rd-hero-chip">
+    <span class="rd-hero-chip-lab"><span class="rd-hero-dot"></span>Hora actual</span>
+    <strong id="reloj-en-vivo" style="font-size:26px;">--:--:--</strong>
+    <span class="rd-hero-chip-sub">{{ eventos_hoy|length }} toque{{ eventos_hoy|length|pluralize }} hoy</span>
+  </div>
+</div>
 
-    <div class="d-flex justify-content-between align-items-center mb-3">
-      <h4 class="mb-0" style="color: var(--azul); font-weight:800;">Timbre</h4>
-    </div>
-
-    {% if usuario_rol == 'personal' %}
+<div class="rd-timbre-grid{% if usuario_rol != 'personal' %} solo{% endif %}">
+  {% if usuario_rol == 'personal' %}
+  <div>
     <div class="card card-metric p-4">
-      <h5 class="mb-1 text-center" style="color: var(--azul); font-weight:800;">Tocar timbre manualmente</h5>
+      <h5 class="rd-card-title mb-1 text-center">Tocar timbre manualmente</h5>
       <p class="text-muted text-center mb-4" style="font-size:0.85rem;">
         Reemplaza el boton fisico: al presionar, se registra el toque al instante.
       </p>
@@ -73,34 +92,26 @@
         </div>
       </div>
     </div>
-    {% endif %}
-
-    <div class="card card-metric p-4 mt-3">
-      <h5 class="mb-1 text-center" style="color: var(--azul); font-weight:800;">Horario del timbre</h5>
-      <p class="text-muted text-center mb-3" style="font-size:0.85rem;">
-        Hora actual: <span id="reloj-en-vivo" style="font-weight:700;">--:--:--</span>
-      </p>
-      <div class="row g-3">
-        <div class="col-4 text-center">
-          <div class="text-muted small">Entrada</div>
-          <div class="valor">{{ horarios.entrada }}</div>
-        </div>
-        <div class="col-4 text-center">
-          <div class="text-muted small">Recreo</div>
-          <div class="valor">{{ horarios.recreo }}</div>
-        </div>
-        <div class="col-4 text-center">
-          <div class="text-muted small">Salida</div>
-          <div class="valor">{{ horarios.salida }}</div>
-        </div>
+  </div>
+  {% endif %}
+  <div>
+    <div class="card card-metric p-4">
+      <h5 class="rd-card-title mb-1 text-center">Horario del timbre</h5>
+      <p class="text-muted text-center mb-3" style="font-size:0.85rem;">Los tres toques del día.</p>
+      <div class="rd-hora">
+        <div><div class="text-muted small">Entrada</div><div class="valor">{{ horarios.entrada }}</div></div>
+        <div><div class="text-muted small">Recreo</div><div class="valor">{{ horarios.recreo }}</div></div>
+        <div><div class="text-muted small">Salida</div><div class="valor">{{ horarios.salida }}</div></div>
       </div>
       <p class="text-muted mt-3 mb-0 text-center" style="font-size:0.85rem;">
         Horario general de la institución (todavía no personalizado por aula ni por niño).
       </p>
     </div>
+  </div>
+</div>
 
-    <div class="card card-metric p-4 mt-3">
-      <h5 class="mb-3 text-center" style="color: var(--azul); font-weight:800;">Toques del timbre de hoy</h5>
+<div class="card card-metric p-4 mt-3" style="margin-top:18px !important;">
+      <h5 class="rd-card-title mb-3">Toques del timbre de hoy</h5>
       {% if eventos_hoy %}
         <ul class="list-group list-group-flush">
           {% for e in eventos_hoy %}
@@ -111,11 +122,8 @@
           {% endfor %}
         </ul>
       {% else %}
-        <p class="text-muted text-center mb-0" style="font-size:0.9rem;">Todavía no ha sonado el timbre hoy.</p>
+        <p class="text-muted mb-0" style="font-size:0.9rem;">Todavía no ha sonado el timbre hoy.</p>
       {% endif %}
-    </div>
-
-  </div>
 </div>
 
 <script>
@@ -130,4 +138,5 @@
   setInterval(actualizarRelojEnVivo, 1000);
 </script>
 
+</div>
 {% endblock %}

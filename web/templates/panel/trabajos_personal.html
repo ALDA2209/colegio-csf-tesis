@@ -1,6 +1,7 @@
 {% extends 'panel/base_panel.html' %}
 {% block title %}Tareas{% endblock %}
 {% block extra_css %}
+{% include 'panel/_rd_estilo.html' %}
 <style>
   .tr-grid { display:grid; grid-template-columns:minmax(0,5fr) minmax(0,7fr); gap:20px; align-items:start; }
   .tr-card { background:var(--f-card,#fff); border:1px solid var(--f-border,#E4E7EC); border-radius:12px; padding:22px; min-width:0; }
@@ -62,31 +63,24 @@
 </style>
 {% endblock %}
 {% block content %}
-<div style="margin-bottom:22px;">
-  <div class="eyebrow">Alumnos</div>
-  <h1 class="page-title">Tareas</h1>
-  <p class="page-subtitle">Autoriza a los alumnos que no pueden asistir y revisa las tareas y evidencias que envían sus familias.</p>
+<div class="rd-page">
+<div class="rd-hero">
+  <div class="rd-hero-text">
+    <div class="rd-eyebrow">Alumnos</div>
+    <h1 class="rd-title">Tareas</h1>
+    <p class="rd-sub">Autoriza a los alumnos que no pueden asistir y revisa las tareas y evidencias que envían sus familias.</p>
+  </div>
+  <div class="rd-hero-chip">
+    <span class="rd-hero-chip-lab"><span class="rd-hero-dot{% if n_pendientes %} alerta{% endif %}"></span>Por revisar</span>
+    <strong>{{ n_pendientes }}</strong>
+    <span class="rd-hero-chip-sub">{% if n_pendientes %}entrega{{ n_pendientes|pluralize }} pendiente{{ n_pendientes|pluralize }}{% else %}todo al día{% endif %}</span>
+  </div>
 </div>
 
-<div class="stats-grid">
-  <div class="stat-card" style="--accent:#16a34a; --accent-shadow: rgba(22,163,74,.28);">
-    <div class="stat-icon" style="background:#16a34a; color:#fff;">
-      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
-    </div>
-    <div><div class="stat-label">Autorizaciones vigentes</div><div class="stat-value">{{ n_autorizaciones }}</div></div>
-  </div>
-  <div class="stat-card" style="--accent:#d97706; --accent-shadow: rgba(217,119,6,.28);">
-    <div class="stat-icon" style="background:#d97706; color:#fff;">
-      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
-    </div>
-    <div><div class="stat-label">Por revisar</div><div class="stat-value">{{ n_pendientes }}</div></div>
-  </div>
-  <div class="stat-card" style="--accent:#0D1B3E; --accent-shadow: rgba(13,27,62,.22);">
-    <div class="stat-icon" style="background:#0D1B3E; color:#fff;">
-      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
-    </div>
-    <div><div class="stat-label">Revisados</div><div class="stat-value">{{ n_revisadas }}</div></div>
-  </div>
+<div class="rd-stats">
+  <div class="rd-stat"><div class="rd-stat-ico ok"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg></div><div><div class="rd-stat-lab">Autorizaciones vigentes</div><div class="rd-stat-val">{{ n_autorizaciones }}</div></div></div>
+  <div class="rd-stat"><div class="rd-stat-ico medio"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg></div><div><div class="rd-stat-lab">Por revisar</div><div class="rd-stat-val">{{ n_pendientes }}</div></div></div>
+  <div class="rd-stat"><div class="rd-stat-ico"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg></div><div><div class="rd-stat-lab">Revisados</div><div class="rd-stat-val">{{ n_revisadas }}</div></div></div>
 </div>
 
 {% if error %}<div class="tr-error" role="alert">{{ error }}</div>{% endif %}
@@ -188,5 +182,6 @@
     <p class="tr-vacio" style="margin-top:14px;">{% if ver == 'revisados' %}Todavía no has revisado ninguna entrega.{% else %}No hay entregas por revisar.{% endif %}</p>
     {% endfor %}
   </div>
+</div>
 </div>
 {% endblock %}

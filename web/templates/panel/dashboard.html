@@ -1,6 +1,7 @@
 {% extends 'panel/base_panel.html' %}
 {% block title %}Dashboard{% endblock %}
 {% block extra_css %}
+{% include 'panel/_rd_estilo.html' %}
 <style>
   .dash-tile-label {
     font-size: .8rem;
@@ -127,11 +128,35 @@
   .dash-donut-legend-value { font-weight: 700; color: var(--azul); font-variant-numeric: tabular-nums; }
   [data-theme="dark"] .dash-donut-legend-value { color: var(--oro); }
 
+  /* estilo calmado */
+  html body .panel-main .rd-page .dash-tile-label { color: var(--f-text2) !important; font-weight: 700; }
+  html body .panel-main .rd-page .dash-tile-value { font-family: 'Poppins','Inter',sans-serif; font-size: 2.2rem; font-weight: 800; color: var(--f-text); }
+  html body .panel-main .rd-page .dash-bar-value, html body .panel-main .rd-page .dash-donut-total, html body .panel-main .rd-page .dash-donut-legend-value { color: var(--f-text); }
+  html body .panel-main .rd-page .dash-bar-date, html body .panel-main .rd-page .dash-donut-total-label, html body .panel-main .rd-page .dash-feed-cuando { color: var(--f-mute); }
+  html body .panel-main .rd-page .dash-donut-hole { background: var(--f-card); }
+  html body .panel-main .rd-page .dash-bar { border-radius: 6px 6px 0 0; }
+  html body .panel-main .rd-page .dash-feed-item { padding: 12px 4px; }
+  html body .panel-main .rd-page .dash-feed-desc { color: var(--f-text); }
+  html body .panel-main .rd-page .dash-badge { font-size: .72rem; }
+  html body .panel-main .rd-page .dash-badge-alumno { background: #DBEAFE; color: #1D4ED8; }
+  html body .panel-main .rd-page .dash-badge-timbre { background: #FEF3C7; color: #B45309; }
+  html[data-theme="dark"] body .panel-main .rd-page .dash-badge-alumno { background: rgba(59,130,246,.2); color: #93C5FD; }
+  html[data-theme="dark"] body .panel-main .rd-page .dash-badge-timbre { background: rgba(245,158,11,.18); color: #FCD34D; }
 </style>
 {% endblock %}
 {% block content %}
-<div class="d-flex justify-content-between align-items-center mb-3">
-  <h4 style="color:var(--azul);">Dashboard</h4>
+<div class="rd-page">
+<div class="rd-hero">
+  <div class="rd-hero-text">
+    <div class="rd-eyebrow">Resumen</div>
+    <h1 class="rd-title">Dashboard</h1>
+    <p class="rd-sub">Asistencia, timbre, riesgo de inasistencia y convivencia en un solo vistazo, con la actividad en vivo.</p>
+  </div>
+  <div class="rd-hero-chip">
+    <span class="rd-hero-chip-lab"><span class="rd-hero-dot"></span>En vivo</span>
+    <strong id="dashHeroTotal">{{ datos_iniciales.total_alumnos|default:"–" }}</strong>
+    <span class="rd-hero-chip-sub">alumnos inscritos</span>
+  </div>
 </div>
 
 <div class="row g-3 mb-3">
@@ -243,12 +268,12 @@
 {{ datos_iniciales|json_script:"dashboard-data-inicial" }}
 <script>
 (function () {
-  var COLOR_ASISTENCIAS = '#3A63E8';
-  var COLOR_TIMBRE = '#F2A6C2';
-  var COLOR_RIESGO_ALTO = '#dc3545';
-  var COLOR_RIESGO_MEDIO = '#3A63E8';
-  var COLOR_CONV_ALERTA = '#dc3545';
-  var COLOR_CONV_SIN_ALERTA = '#28a745';
+  var COLOR_ASISTENCIAS = '#2447C4';
+  var COLOR_TIMBRE = '#F5C800';
+  var COLOR_RIESGO_ALTO = '#DC2626';
+  var COLOR_RIESGO_MEDIO = '#F59E0B';
+  var COLOR_CONV_ALERTA = '#DC2626';
+  var COLOR_CONV_SIN_ALERTA = '#16A34A';
   var LIMITE_FEED_CORTO = 6;
   var URL_DATOS = "{% url 'panel_dashboard_datos' %}";
 
@@ -430,7 +455,7 @@
       item('#d9dee8', 'Sin riesgo', resto);
       fila.appendChild(dona); fila.appendChild(leyenda);
       var pie = document.createElement('div'); pie.className = 'text-muted'; pie.style.fontSize = '.85rem'; pie.style.marginTop = '8px';
-      pie.textContent = total + ' alumnos · ' + (+s.asistencias_hoy || 0) + ' asistieron hoy';
+      pie.textContent = total + (total === 1 ? ' alumno · ' : ' alumnos · ') + (+s.asistencias_hoy || 0) + ' asistieron hoy';
       var conv = document.createElement('div'); conv.className = 'text-muted'; conv.style.fontSize = '.85rem';
       conv.textContent = 'Convivencia: ' + (+s.convivencia_alerta || 0) + ' con alerta · ' + (+s.convivencia_sin_alerta || 0) + ' sin alerta';
       card.appendChild(tit); card.appendChild(fila); card.appendChild(pie); card.appendChild(conv); col.appendChild(card); cont.appendChild(col);
@@ -442,6 +467,8 @@
     var elAsist = document.getElementById('dashAsistenciasHoy');
     var elTimbre = document.getElementById('dashTimbreHoy');
     if (elTotal) elTotal.textContent = datos.total_alumnos;
+    var elHero = document.getElementById('dashHeroTotal');
+    if (elHero) elHero.textContent = datos.total_alumnos;
     if (elAsist) elAsist.textContent = datos.asistencias_hoy;
     if (elTimbre) elTimbre.textContent = datos.eventos_timbre_hoy;
 
@@ -494,7 +521,9 @@
     });
   }
 
+  actualizarDesdeServidor();
   setInterval(actualizarDesdeServidor, 5000);
 })();
 </script>
+</div>
 {% endblock %}

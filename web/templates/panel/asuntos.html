@@ -1,28 +1,40 @@
 {% extends 'panel/base_panel.html' %}
 {% block title %}Asuntos{% endblock %}
+{% block extra_css %}
+{% include 'panel/_rd_estilo.html' %}
+<style>
+  html body .panel-main .rd-page .tbl-asuntos td.text-nowrap { white-space: normal !important; }
+  html body .panel-main .rd-page .tbl-asuntos th, html body .panel-main .rd-page .tbl-asuntos td { padding-left: 8px; padding-right: 8px; }
+  html body .panel-main .rd-page .tbl-asuntos tbody td { font-size: 14px; padding-top: 12px; padding-bottom: 12px; }
+  html body .panel-main .rd-page .tbl-asuntos td:nth-child(2) { min-width: 130px; }
+  html body .panel-main .rd-page .tbl-asuntos td:nth-child(5) { min-width: 170px; }
+</style>
+{% endblock %}
 {% block content %}
 
-<h4 class="mb-3" style="color: var(--azul); font-weight:800;">Asuntos</h4>
-
-<div class="row g-3 mb-4">
-  <div class="col-md-3">
-    <div class="card card-metric p-3">
-      <div class="text-muted small">Solicitudes totales</div>
-      <div class="valor">{{ total }}</div>
-    </div>
+<div class="rd-page">
+<div class="rd-hero">
+  <div class="rd-hero-text">
+    <div class="rd-eyebrow">Alumnos</div>
+    <h1 class="rd-title">Asuntos</h1>
+    <p class="rd-sub">Solicitudes de contacto que llegan desde la web: revisalas, responde y marca cada una como atendida.</p>
   </div>
-  <div class="col-md-3">
-    <div class="card card-metric p-3">
-      <div class="text-muted small">Pendientes por atender</div>
-      <div class="valor">{{ pendientes }}</div>
-    </div>
+  <div class="rd-hero-chip">
+    <span class="rd-hero-chip-lab"><span class="rd-hero-dot{% if pendientes %} alerta{% endif %}"></span>Por atender</span>
+    <strong>{{ pendientes }}</strong>
+    <span class="rd-hero-chip-sub">{% if pendientes %}solicitud{{ pendientes|pluralize:"es" }} pendiente{{ pendientes|pluralize }}{% else %}todo al día{% endif %}</span>
   </div>
 </div>
 
+<div class="rd-stats">
+  <div class="rd-stat"><div class="rd-stat-ico"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="m3 7 9 6 9-6"></path></svg></div><div><div class="rd-stat-lab">Solicitudes totales</div><div class="rd-stat-val">{{ total }}</div></div></div>
+  <div class="rd-stat"><div class="rd-stat-ico medio"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg></div><div><div class="rd-stat-lab">Pendientes por atender</div><div class="rd-stat-val">{{ pendientes }}</div></div></div>
+</div>
+
 <div class="card card-metric p-3">
-  <h5 class="mb-3" style="color: var(--azul); font-weight:800;">Solicitudes de contacto</h5>
+  <h5 class="rd-card-title mb-3">Solicitudes de contacto</h5>
   <div class="table-responsive">
-    <table class="table align-middle">
+    <table class="table align-middle tbl-asuntos">
       <thead>
         <tr>
           <th>Fecha</th>
@@ -75,4 +87,5 @@
   </div>
 </div>
 
+</div>
 {% endblock %}
