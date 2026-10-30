@@ -608,6 +608,35 @@
 {% endif %}
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<style>
+/* Celular: el menu lateral deja una franja libre a la derecha (para tocar y cerrar) y no tapa toda la pantalla */
+@media (max-width: 991.98px) {
+  html body .panel-sidebar.offcanvas-lg { --bs-offcanvas-width: min(300px, 84vw); width: min(300px, 84vw); max-width: 84vw; }
+}
+</style>
+<script>
+/* Celular: deslizar el menu hacia la izquierda lo cierra; deslizar desde el borde izquierdo lo abre */
+(function(){
+  var menu = document.getElementById('panelSidebar');
+  if (!menu || !window.bootstrap) return;
+  function movil(){ return window.matchMedia('(max-width: 991.98px)').matches; }
+  var x0 = null, y0 = null, desdeBorde = false;
+  document.addEventListener('touchstart', function(e){
+    if (!movil() || e.touches.length !== 1) { x0 = null; return; }
+    x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; desdeBorde = x0 <= 24;
+  }, {passive:true});
+  document.addEventListener('touchend', function(e){
+    if (x0 === null || !movil()) return;
+    var t = e.changedTouches[0], dx = t.clientX - x0, dy = Math.abs(t.clientY - y0);
+    var abierto = menu.classList.contains('show');
+    x0 = null;
+    if (dy > 60 || Math.abs(dx) < 60) return;
+    var inst = bootstrap.Offcanvas.getOrCreateInstance(menu);
+    if (abierto && dx < 0) inst.hide();
+    else if (!abierto && dx > 0 && desdeBorde) inst.show();
+  }, {passive:true});
+})();
+</script>
 <script>
 (function(){
   var root = document.documentElement;
