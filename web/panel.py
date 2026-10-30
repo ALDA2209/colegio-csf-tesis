@@ -147,6 +147,12 @@ def panel_inicio(request):
     solicitudes = listar_solicitudes()
     pendientes_registro = listar_registros_pendientes()
     riesgo_alumnos = riesgo_inasistencia_alumnos(limite=None)
+    # Igual que en la pagina de Clasificacion ML: el docente con salon ve solo
+    # a los alumnos de su salon, asi el numero de Inicio coincide con la lista.
+    salon = salon_registro_web(request)
+    if salon:
+        propios = nombres_alumnos_del_salon(salon)
+        riesgo_alumnos = [r for r in riesgo_alumnos if r.get("alumno") in propios]
     en_riesgo_ml = sum(1 for r in riesgo_alumnos if r["riesgo"] in ("Alto", "Medio"))
 
     contexto = {
@@ -156,8 +162,33 @@ def panel_inicio(request):
         "total_pendientes_registro": len(pendientes_registro),
         "eventos_hoy": obtener_eventos_hoy(),
         "en_riesgo_ml": en_riesgo_ml,
+        "riesgo_alto": sum(1 for r in riesgo_alumnos if r["riesgo"] == "Alto"),
+        "riesgo_medio": sum(1 for r in riesgo_alumnos if r["riesgo"] == "Medio"),
+        "riesgo_top": [_fila_riesgo_inicio(r) for r in riesgo_alumnos[:3]],
     }
     return render(request, "panel/inicio.html", contexto)
+
+
+def _fila_riesgo_inicio(r):
+    """Datos de un alumno para la lista corta de Inicio. Todo sale del mismo
+    calculo de la pagina Clasificacion ML; aqui solo se redacta el motivo."""
+    partes = []
+    if r.get("racha_faltas", 0) >= 2:
+        partes.append(f"{r['racha_faltas']} faltas seguidas")
+    if r.get("dias_no_asistio", 0):
+        n = r["dias_no_asistio"]
+        partes.append(f"{n} inasistencia{'s' if n != 1 else ''} en {r['dias_con_dato']} días registrados")
+    if r.get("dias_tardanza", 0) >= 2:
+        partes.append(f"{r['dias_tardanza']} tardanzas")
+    motivo = " · ".join(partes) or f"Asistencia baja en {r['dias_con_dato']} días registrados"
+    palabras = [p for p in r["alumno"].split() if p]
+    return {
+        "alumno": r["alumno"],
+        "iniciales": "".join(p[0] for p in palabras[:2]).upper() or "?",
+        "riesgo": r["riesgo"],
+        "motivo": motivo[:1].upper() + motivo[1:],
+        "asistencia": int(round(r.get("tasa_asistencia", 0))),
+    }
 
 
 @requiere_login
