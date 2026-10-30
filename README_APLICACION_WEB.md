@@ -8,6 +8,8 @@
 
 > **Actualización (26 de octubre de 2026):** las descripciones de pantallas de este documento vienen de capturas del 3 de octubre. Desde entonces cambió lo siguiente, y es lo que vale hoy: (1) el menú del personal ahora es **Inicio, Alumnos** (con las secciones Justificaciones, Tareas, Matrículas, Asuntos, Registro de asistencia, Historial de R.A., Convivencia escolar, Historial de C.E. y Clasificación ML), **Timbre** y **Dashboard**; (2) cada docente ve solo los alumnos, el riesgo, las justificaciones, la convivencia y el dashboard de su salón, y la dirección ve todos los salones por separado y el total; (3) el Registro de asistencia (Registro ML) lo marca el docente de cada aula y la directora solo consulta el Historial de R.A.; (4) la Convivencia escolar es independiente por salón y la usa todo el personal; (5) el chatbot funciona con Gemini en producción. Los datos de prueba y las cifras de las capturas (19 alumnos, 10 en riesgo) corresponden a esa fecha.
 
+> **Actualización (30 de octubre de 2026) — rediseño visual del panel:** se rediseñó la apariencia de todo el panel web (solo diseño: no cambió ninguna función ni dato). Lo vigente hoy: (1) **Personal y dirección**: las pantallas comparten un mismo estilo (banda superior azul marino con el título y un resumen, tarjetas blancas, botones dorados para la acción principal, estados en verde/ámbar/rojo); (2) **Familia**: diseño propio, más sobrio, con una tarjeta principal del hijo/a; (3) la sección **Matrículas se llama ahora Inscripciones** en toda la interfaz (la dirección en el navegador sigue siendo `/panel/matriculas/`), porque el sistema no reemplaza la matrícula oficial del SIAGIE; (4) el **Registro ML** se muestra como **Registro de asistencia** y la pantalla de riesgo se llama **Riesgo de inasistencia** (`/panel/riesgo-inasistencia/`, en el menú aparece como **Clasificación ML**); (5) **cada cuenta de familia ve un solo hijo/a** (cuando los padres están separados, cada uno tiene su cuenta y ve a su hijo/a); el formulario "Solicitar matrícula de otro hijo/a" ya no existe en el panel; (6) en el **celular** el menú lateral ya no cubre toda la pantalla: se cierra deslizando a la izquierda o tocando fuera, y se abre deslizando desde el borde izquierdo; (7) el primer pintado del **Dashboard** ya trae los datos reales (ver §4.2.7). Las descripciones de las secciones de abajo conservan la lógica y los campos originales; lo visual se describe aquí.
+
 ---
 
 ## 1. Qué es
@@ -51,26 +53,26 @@ Confirmado en pantalla y coincide con lo documentado en el repo:
 
 El menú lateral que se muestra **depende del rol de la cuenta**. Se confirmaron dos vistas distintas.
 
-### 4.1 Vista de familia (cuenta con hijos matriculados)
+### 4.1 Vista de familia (cuenta con un hijo/a inscrito)
 
 Menú lateral: **Inicio, Información familiar, Tareas, Timbre**.
 
-- **Inicio**: saludo personalizado ("¡Hola, [NOMBRE]!"), mensaje de bienvenida y enlace a Contacto para cualquier consulta.
-- **Información familiar** (`/panel/mis-hijos/`): una tarjeta por cada hijo/a registrado, con nombre, edad, estado de aprobación (ej. "Aprobado") y los registros de asistencia del día ("Todavía no hay registros de hoy" si no marcó entrada). Debajo, dos formularios desplegables:
+- **Inicio**: saludo personalizado ("Hola, [NOMBRE]"), reloj en vivo y una **tarjeta principal del hijo/a** con su nombre, edad, salón, estado de la inscripción (Activo / Pendiente de aprobación / No aprobado), el **último registro del día** en grande (hora y si fue entrada o salida; "Sin registros" si aún no marcó) y el botón **Justificar una falta**. Debajo: accesos rápidos (Mis solicitudes, Enviar tareas, Horario del timbre), la lista **Hoy en el colegio** (entradas y salidas del día), el **Horario del colegio** y un bloque de ayuda (chatbot y Contacto).
+- **Información familiar** (`/panel/mis-hijos/`): tarjeta del hijo/a con nombre, edad, salón, estado de la inscripción y los registros de asistencia del día ("Todavía no hay registros de hoy" si no marcó entrada); el listado **Mis solicitudes de justificación** con su estado (Pendiente, Aprobado o Rechazado, y el motivo del colegio si fue rechazada); y el formulario desplegable:
   - **"Solicitar justificación de falta"**: selecciona hijo/a, fecha de la falta y motivo; al enviar, aclara *"El colegio revisará tu solicitud y te avisaremos cuando sea aprobada o rechazada."*
-  - **"Solicitar matrícula de otro hijo/a"**: Nombre, Apellidos, Edad; aclara *"El colegio revisará este registro antes de aprobarlo."*
 
-    > Nota: esta etiqueta fue corregida recientemente — antes decía "Agregar otro hijo/a", lo cual daba a entender que el hijo quedaba agregado al instante. Ya está corregida en producción y el texto deja claro que es una **solicitud sujeta a aprobación**, no una alta inmediata.
-- **Timbre** (`/panel/timbre/`): muestra el horario general de entrada (07:45), recreo (10:00) y salida (13:00), aclarando que *"todavía no [está] personalizado por aula ni por niño"*, y la lista de toques del timbre del día (vacía si aún no sonó).
+    > Cada cuenta de familia corresponde a un solo hijo/a. El formulario "Solicitar matrícula de otro hijo/a" que existía en versiones anteriores se retiró del panel. Una cuenta antigua que ya tuviera varios hijos sigue mostrando los demás debajo del principal.
+- **Tareas** (`/panel/trabajos/`): permite enviar tareas, fotos o videos de trabajo cuando el colegio autoriza el envío; sin autorización se muestra el aviso correspondiente.
+- **Timbre** (`/panel/timbre/`): muestra el horario general de entrada (07:45), recreo (10:00) y salida (12:00 en la captura del 30 de octubre; el horario se configura en la institución), aclarando que *"todavía no [está] personalizado por aula ni por niño"*, y la lista de toques del timbre del día (vacía si aún no sonó).
 
 ### 4.2 Vista de personal / dirección
 
-Menú lateral (captura del 3 de octubre: Inicio, Alumnos con sub-ítem Justificaciones, Timbre, Matrículas, Asuntos, Registro ML, Dashboard). **Menú actual:** Inicio; **Alumnos** con las secciones Justificaciones, Tareas, Matrículas, Asuntos, Registro de asistencia (solo en la vista del docente), Historial de R.A., Convivencia escolar, Historial de C.E. y Clasificación ML; Timbre; Dashboard. En la vista de docente simulado no aparece Matrículas.
+Menú lateral (captura del 3 de octubre: Inicio, Alumnos con sub-ítem Justificaciones, Timbre, Matrículas, Asuntos, Registro ML, Dashboard). **Menú actual:** Inicio; **Alumnos** con las secciones Justificaciones, Tareas, Inscripciones (antes Matrículas), Asuntos, Registro de asistencia (solo en la vista del docente), Historial de R.A., Convivencia escolar, Historial de C.E. y Clasificación ML; Timbre; Dashboard. En la vista de docente simulado no aparece Inscripciones.
 
 #### 4.2.1 Inicio
-Cuatro tarjetas de resumen: **Solicitudes totales**, **Pendientes por atender**, **Registros por aprobar**, **Alumnos en riesgo (ML)**; reloj en vivo ("Hora actual"); lista de toques del timbre del día.
+Banda superior con el resumen del día (reloj en vivo y la situación de alumnos en riesgo), una tarjeta **Alumnos en riesgo** con el botón **Revisar alumnos en riesgo** (lleva a la página **Riesgo de inasistencia**, no al Registro de asistencia), tres tarjetas de resumen (**Solicitudes totales**, **Pendientes por atender**, **Registros por aprobar**) y la lista de toques del timbre del día.
 
-> **Causa confirmada de la contradicción con el Dashboard (ver §4.2.7)**: en la captura revisada, esta tarjeta de Inicio mostraba **"Alumnos en riesgo (ML): 10"**, mientras que en la misma sesión el **Dashboard** mostraba *"Aún no hay suficientes alumnos aprobados para calcular el riesgo (se necesitan al menos 4)"*. Revisando el código (`web/panel.py`) se confirmó que no es un problema del modelo de machine learning: la vista `panel_dashboard` no envía la variable `datos_iniciales` que el template `dashboard.html` necesita para su primer render, así que esa pantalla nace vacía y muestra el mensaje de "aún no hay suficientes alumnos" antes de que el JavaScript vuelva a pedir los datos reales — lo que ocurre automáticamente 5 segundos después, mediante la misma función `resumen_dashboard()` (`web/movil.py`) que usa la app móvil. El cálculo del riesgo en sí es correcto en todo momento; lo que falla es únicamente el primer pintado de esa pantalla del panel web. Es una corrección de código menor, de una línea, aún no aplicada a la fecha de este documento.
+> **Causa confirmada de la contradicción con el Dashboard (ver §4.2.7)**: en la captura revisada, esta tarjeta de Inicio mostraba **"Alumnos en riesgo (ML): 10"**, mientras que en la misma sesión el **Dashboard** mostraba *"Aún no hay suficientes alumnos aprobados para calcular el riesgo (se necesitan al menos 4)"*. Revisando el código (`web/panel.py`) se confirmó que no es un problema del modelo de machine learning: la vista `panel_dashboard` no envía la variable `datos_iniciales` que el template `dashboard.html` necesita para su primer render, así que esa pantalla nace vacía y muestra el mensaje de "aún no hay suficientes alumnos" antes de que el JavaScript vuelva a pedir los datos reales — lo que ocurre automáticamente 5 segundos después, mediante la misma función `resumen_dashboard()` (`web/movil.py`) que usa la app móvil. El cálculo del riesgo en sí es correcto en todo momento; lo que falla es únicamente el primer pintado de esa pantalla del panel web. Esa corrección se aplicó el 30 de octubre de 2026 (la pantalla ahora pide los datos al cargar); el texto de este párrafo describe la situación anterior.
 
 #### 4.2.2 Alumnos (`/panel/alumnos/`)
 Tabla "Alumnos matriculados": Alumno, Edad, Registros de hoy, Acciones ("editar datos"). En la captura se listan 19 alumnos.
@@ -82,8 +84,8 @@ Dos contadores (Solicitudes pendientes, Faltas justificadas). Tabla de solicitud
 
 > Los 3 registros visibles están marcados como "(prueba)" — también es data de prueba.
 
-#### 4.2.4 Matrículas (`/panel/matriculas/`)
-"Registros pendientes de aprobación" (vacío en la captura) y "Historial de matrículas", con Fecha, Nombre, Tipo (Familia/Personal), Decisión (Aprobado/Rechazado), Motivo e Hijo/a. Se confirma que el flujo de **rechazo con motivo** funciona (ej. "No hay cupos disponibles para esta edad por el momento").
+#### 4.2.4 Inscripciones (`/panel/matriculas/`)
+"Registros pendientes de aprobación" (vacío en la captura) y "Historial de inscripciones" (antes "Historial de matrículas"), con Fecha, Nombre, Tipo (Familia/Personal), Decisión (Aprobado/Rechazado), Motivo e Hijo/a. Se confirma que el flujo de **rechazo con motivo** funciona (ej. "No hay cupos disponibles para esta edad por el momento").
 
 > Todos los registros visibles son de prueba ("PRUEBA MANUAL BORRAR").
 
@@ -92,8 +94,8 @@ Lista las solicitudes enviadas desde el formulario de Contacto del sitio públic
 
 > El único registro visible es de prueba ("PRUEBA TERMINAL").
 
-#### 4.2.6 Registro ML (`/panel/registro-ml/`)
-Pantalla no descrita antes con este nivel de detalle: permite al personal marcar manualmente, alumno por alumno, uno de cuatro estados del día — **Asistió / No asistió / Tardanza / Justificó**. El propio panel aclara: *"Este registro es independiente del marcado de entrada/salida que avisa a los padres — solo alimenta al modelo de riesgo de inasistencia."*
+#### 4.2.6 Registro de asistencia / Registro ML (`/panel/registro-ml/`)
+Pantalla no descrita antes con este nivel de detalle (hoy se muestra como **Registro de asistencia**): permite al personal marcar manualmente, alumno por alumno, uno de cuatro estados del día — **Asistió / No asistió / Tardanza / Justificó**. El propio panel aclara: *"Este registro es independiente del marcado de entrada/salida que avisa a los padres — solo alimenta al modelo de riesgo de inasistencia."*
 
 Esto es relevante para la tesis: **existen dos fuentes de asistencia distintas**:
 1. El **timbre/entradas y salidas** (lo que ven los padres en tiempo real).
@@ -102,6 +104,8 @@ Esto es relevante para la tesis: **existen dos fuentes de asistencia distintas**
 El README técnico describe el modelo (`ml_asistencia.py`) como alimentado por `eventos_alumno` y `faltas_justificadas`, pero no detallaba que el personal cuenta con **esta pantalla manual dedicada** para completar esos datos cuando no provienen del timbre automático. Vale la pena que la tesis lo mencione explícitamente si se va a explicar el pipeline de datos del modelo.
 
 #### 4.2.7 Dashboard (`/panel/dashboard/`)
+> **Corregido (30 de octubre de 2026):** el panel ya pide los datos reales apenas carga la pantalla, así que los números, los gráficos y el riesgo de inasistencia aparecen de inmediato. La descripción siguiente corresponde a la captura anterior a esa corrección.
+
 Pestañas **Alumnos matriculados / Asistencias hoy / Toques de timbre hoy**. Dos paneles de gráficos ("Asistencias — últimos 7 días" y "Timbre — últimos 7 días"), que en la captura aparecen **vacíos** (sin alimentación visible en ese momento). Panel "Actividad en vivo" (con botones Ver más / Limpiar, "Sin actividad reciente" en la captura). Panel **"Riesgo de inasistencia — Machine Learning"** — ver la causa confirmada en §4.2.1: los gráficos vacíos y el mensaje de riesgo contradictorio que se ven en esta misma captura comparten un único origen (falta la variable `datos_iniciales` en la vista `panel_dashboard`), no son fallas independientes entre sí.
 
 ---
@@ -120,8 +124,8 @@ Ya documentado en el README técnico del repo y se repite aquí porque es un pun
 ## 6. Estado conocido / pendientes (para que la tesis no afirme algo que ya cambió o que no está terminado)
 
 - **Chatbot institucional**: funciona en producción con una implementación propia sobre Gemini (`web/chatbot.py`), con modelos alternos si uno falla; no usa Flowise (en el repositorio no hay ninguna referencia a Flowise). Responde solo consultas generales del colegio, no datos de un alumno.
-- **Datos de prueba sin limpiar**: varios registros visibles en Alumnos, Justificaciones, Matrículas y Asuntos son claramente de prueba (nombres como "PRUEBA MANUAL BORRAR", "PRUEBA TERMINAL", motivos marcados "(prueba)"). Esto no afecta el funcionamiento, pero si se van a usar capturas de pantalla como evidencia en la tesis, conviene limpiarlos antes para que las capturas reflejen datos reales de la institución.
-- **Inconsistencia en "Alumnos en riesgo (ML)" — causa ya confirmada, no afecta la confiabilidad del modelo**: ver §4.2.1. El cálculo de riesgo es correcto en todo momento; lo que falla es solo el primer render de la pantalla Dashboard (falta la variable `datos_iniciales` en la vista `panel_dashboard`, `web/panel.py`), que se autocorrige 5 segundos después. Para la tesis, esto significa que el módulo de ML en sí puede describirse como funcional y confiable; lo pendiente es una corrección de código menor (no de modelo) que, a la fecha de este documento, todavía no se aplicó en producción.
+- **Datos de prueba sin limpiar**: varios registros visibles en Alumnos, Justificaciones, Inscripciones y Asuntos son claramente de prueba (nombres como "PRUEBA MANUAL BORRAR", "PRUEBA TERMINAL", motivos marcados "(prueba)"). Esto no afecta el funcionamiento, pero si se van a usar capturas de pantalla como evidencia en la tesis, conviene limpiarlos antes para que las capturas reflejen datos reales de la institución.
+- **Inconsistencia en "Alumnos en riesgo (ML)" — causa confirmada y ya corregida; no afectaba la confiabilidad del modelo**: ver §4.2.1. El cálculo de riesgo es correcto en todo momento; lo que falla es solo el primer render de la pantalla Dashboard (falta la variable `datos_iniciales` en la vista `panel_dashboard`, `web/panel.py`), que se autocorrige 5 segundos después. Para la tesis, esto significa que el módulo de ML en sí puede describirse como funcional y confiable; la corrección de código menor (no de modelo) ya se aplicó el 30 de octubre de 2026.
 - **Redes sociales en Contacto**: Instagram aparece en la sección "Síguenos en redes" de la página de Contacto pero no en el footer del sitio. Es un detalle visual, no funcional.
 
 ---
