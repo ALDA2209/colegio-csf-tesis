@@ -163,6 +163,19 @@ html body .ini-risk.is-loading .ini-cta { opacity: .85; pointer-events: none; }
   .ini-fila .ini-score { display: none; }
   .ini-hero .ini-clock .clock-ai-date { display: none; }
 }
+
+/* Sin alumnos en riesgo: tarjeta compacta */
+.ini-ok { display: flex; align-items: flex-start; gap: 10px; margin: 0 0 14px; font-size: 14px; line-height: 1.5; color: var(--f-text2, #475467); }
+.ini-ok strong { color: var(--f-text, #101828); font-weight: 600; }
+.ini-ok-ico { width: 24px; height: 24px; border-radius: 50%; flex-shrink: 0; display: flex; align-items: center; justify-content: center; background: #DCFCE7; color: #15803D; margin-top: 1px; }
+[data-theme="dark"] .ini-ok-ico { background: rgba(34,197,94,.2); color: #4ADE80; }
+.ini-risk-vacio { grid-template-columns: 1fr; padding: 22px 28px; }
+@media (min-width: 768px) {
+  .ini-risk-vacio .ini-risk-info { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 28px; align-items: center; }
+  .ini-risk-vacio .ini-risk-info > * { grid-column: 1; }
+  .ini-risk-vacio .ini-cta { grid-column: 2; grid-row: 1 / span 4; align-self: center; }
+  .ini-risk-vacio .ini-risk-desc, .ini-risk-vacio .ini-ok { margin-bottom: 6px; }
+}
 @media (prefers-reduced-motion: reduce) { .ini-cta { transition: none; } }
 </style>
 {% endblock %}
@@ -185,7 +198,7 @@ html body .ini-risk.is-loading .ini-cta { opacity: .85; pointer-events: none; }
   </div>
 </div>
 
-<section class="ini-risk" aria-labelledby="iniRiskTitulo">
+<section class="ini-risk{% if not riesgo_top %} ini-risk-vacio{% endif %}" aria-labelledby="iniRiskTitulo">
   <div class="ini-risk-info">
     <div class="ini-risk-tags">
       <span class="ini-tag">Machine Learning</span>
@@ -193,19 +206,26 @@ html body .ini-risk.is-loading .ini-cta { opacity: .85; pointer-events: none; }
     </div>
     <h2 class="ini-risk-title" id="iniRiskTitulo">Alumnos en riesgo</h2>
     <p class="ini-risk-desc">El modelo analiza inasistencias y patrones de asistencia para detectar alumnos que podrían necesitar atención antes de que el problema crezca.</p>
+    {% if riesgo_top %}
     <div class="ini-risk-num">
       <span class="ini-risk-big">{{ en_riesgo_ml }}</span>
-      <span class="ini-risk-cap">en riesgo{% if en_riesgo_ml %}<small>{{ riesgo_alto }} alto · {{ riesgo_medio }} medio</small>{% endif %}</span>
+      <span class="ini-risk-cap">en riesgo<small>{{ riesgo_alto }} alto · {{ riesgo_medio }} medio</small></span>
     </div>
+    {% else %}
+    <div class="ini-ok">
+      <span class="ini-ok-ico" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
+      <span><strong>Todo en orden por ahora.</strong> Los alumnos más urgentes aparecerán aquí cuando el modelo detecte riesgo. Si aún hay pocos registros de asistencia, el modelo todavía no calcula riesgo.</span>
+    </div>
+    {% endif %}
     <a href="{% url 'panel_riesgo_inasistencia' %}" class="ini-cta" id="heroCta">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.4 6.6L21 11l-6.6 2.4L12 20l-2.4-6.6L3 11l6.6-2.4z"/></svg>
       <span class="hero-cta-label">Revisar alumnos en riesgo</span>
     </a>
   </div>
+  {% if riesgo_top %}
   <div class="ini-risk-lista">
-    {% if riesgo_top %}
-      <div class="ini-lista-tit">Los {{ riesgo_top|length }} con mayor riesgo</div>
-      {% for r in riesgo_top %}
+    <div class="ini-lista-tit">Los {{ riesgo_top|length }} con mayor riesgo</div>
+    {% for r in riesgo_top %}
       <div class="ini-fila">
         <span class="ini-av">{{ r.iniciales }}</span>
         <span class="ini-fila-txt">
@@ -219,13 +239,8 @@ html body .ini-risk.is-loading .ini-cta { opacity: .85; pointer-events: none; }
         <span class="ini-chip ini-chip-{{ r.riesgo|lower }}">{{ r.riesgo }}</span>
       </div>
       {% endfor %}
-    {% else %}
-      <div class="ini-vacio">
-        <strong>Sin alumnos en riesgo</strong>
-        <span>Cuando el modelo detecte alumnos con riesgo de inasistencia, los más urgentes aparecerán aquí. Si todavía hay pocos registros de asistencia, el modelo aún no calcula riesgo.</span>
-      </div>
-    {% endif %}
   </div>
+  {% endif %}
 </section>
 
 <script>
