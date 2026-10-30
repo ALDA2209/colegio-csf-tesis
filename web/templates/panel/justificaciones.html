@@ -396,6 +396,31 @@ html[data-theme="dark"] body .panel-main .ju-page .av-d { --k: #2447C4; }
   html body .panel-main .ju-page .ju-stats { margin-top: -44px; }
 }
 @media (prefers-reduced-motion: reduce) { .ju-stat, .ju-row, .btn-ju { transition: none !important; } }
+/* ---- Version calmada: sin tarjetas a medias sobre la banda y color solo donde significa algo ---- */
+html body .panel-main .ju-page .ju-hero { padding-bottom: 28px; }
+html body .panel-main .ju-page .ju-stats { margin: 18px 0 22px; }
+html body .panel-main .ju-page .ju-stat::before { display: none !important; }
+html body .panel-main .ju-page .ju-stat { box-shadow: 0 1px 2px rgba(13,27,62,.05), 0 6px 16px rgba(13,27,62,.07) !important; }
+html body .panel-main .ju-page .ju-stat:hover { transform: translateY(-2px) !important; box-shadow: 0 1px 2px rgba(13,27,62,.05), 0 12px 24px rgba(13,27,62,.12) !important; }
+html body .panel-main .ju-page .ju-stat-ico { box-shadow: 0 4px 10px var(--ks) !important; }
+/* iconos de cada tarjeta: un solo azul; el verde y el rojo quedan solo para aprobado y rechazado */
+html body .panel-main .ju-page .ju-card-title i, html body .panel-main .ju-page .ju-card-title.k-oro i { background: #2447C4 !important; color: #fff !important; box-shadow: 0 4px 10px rgba(36,71,196,.28) !important; }
+html body .panel-main .ju-page .ju-av, html body .panel-main .ju-page .av-a, html body .panel-main .ju-page .av-b, html body .panel-main .ju-page .av-c, html body .panel-main .ju-page .av-d { background: #1F3FAE !important; --ks: rgba(31,63,174,.25); box-shadow: 0 3px 8px rgba(31,63,174,.25) !important; }
+html body .panel-main .ju-page .ju-pend { background: rgba(217,119,6,.06) !important; border: 1px solid rgba(217,119,6,.25) !important; }
+html body .panel-main .ju-page .ju-motivo { background: var(--f-card) !important; }
+html body .panel-main .ju-page .ju-row { background: var(--f-card) !important; box-shadow: 0 1px 2px rgba(13,27,62,.05) !important; }
+html body .panel-main .ju-page .ju-row:hover { background: var(--f-bg) !important; box-shadow: 0 8px 18px rgba(13,27,62,.09) !important; }
+html body .panel-main .ju-page .ju-fecha { background: var(--f-chip) !important; }
+html body .panel-main .ju-page .ju-est { box-shadow: none !important; }
+html body .panel-main .ju-page .btn-ju-verde, html body .panel-main .ju-page .btn-ju-verde:hover { box-shadow: 0 4px 10px -2px rgba(22,163,74,.4) !important; }
+html body .panel-main .ju-page .btn-ju-oro, html body .panel-main .ju-page .btn-ju-oro:hover { box-shadow: 0 4px 12px -2px rgba(245,200,0,.5) !important; }
+html body:has(.ju-page) { background: radial-gradient(900px 460px at 100% -5%, rgba(36,71,196,.10), transparent 60%), #F1F3F9 !important; background-attachment: fixed; }
+html[data-theme="dark"] body:has(.ju-page) { background: radial-gradient(900px 460px at 100% -5%, rgba(58,99,232,.16), transparent 60%), #0A1530 !important; background-attachment: fixed; }
+html[data-theme="dark"] body .panel-main .ju-page .ju-row { background: var(--f-card) !important; }
+html[data-theme="dark"] body .panel-main .ju-page .ju-row:hover { background: rgba(255,255,255,.05) !important; }
+html[data-theme="dark"] body .panel-main .ju-page .ju-pend { background: rgba(217,119,6,.12) !important; }
+html[data-theme="dark"] body .panel-main .ju-page .ju-fecha { background: rgba(255,255,255,.08) !important; }
+@media (max-width: 767.98px) { html body .panel-main .ju-page .ju-hero { padding-bottom: 22px; } html body .panel-main .ju-page .ju-stats { margin-top: 14px; } }
 </style>
 
 <script>
