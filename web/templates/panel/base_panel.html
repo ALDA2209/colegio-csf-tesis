@@ -529,7 +529,7 @@
             </div>
           </div>
         {% endif %}
-        <a href="{% url 'panel_timbre' %}" class="panel-link {% if request.resolver_match.url_name == 'panel_timbre' %}active{% endif %}"><span class="panel-link-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path></svg></span>Timbre</a>
+        <a href="{% url 'panel_timbre' %}" class="panel-link {% if request.resolver_match.url_name == 'panel_timbre' %}active{% endif %}"><span class="panel-link-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path></svg></span>{% if usuario_rol == 'familia' %}Consulta del timbre{% else %}Timbre{% endif %}</a>
         {% if usuario_rol == 'personal' %}
           <a href="{% url 'panel_dashboard' %}" class="panel-link {% if request.resolver_match.url_name == 'panel_dashboard' %}active{% endif %}"><span class="panel-link-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9"></rect><rect x="14" y="3" width="7" height="5"></rect><rect x="14" y="12" width="7" height="9"></rect><rect x="3" y="16" width="7" height="5"></rect></svg></span>Dashboard</a>
         {% endif %}

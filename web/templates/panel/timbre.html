@@ -1,5 +1,5 @@
 {% extends 'panel/base_panel.html' %}
-{% block title %}Timbre{% endblock %}
+{% block title %}{% if usuario_rol == 'personal' %}Timbre{% else %}Consulta del timbre{% endif %}{% endblock %}
 {% block extra_css %}
 {% include 'panel/_rd_estilo.html' %}
 <style>
@@ -50,8 +50,8 @@
 <div class="rd-page">
 <div class="rd-hero">
   <div class="rd-hero-text">
-    <div class="rd-eyebrow">Institución</div>
-    <h1 class="rd-title">Timbre</h1>
+    <div class="rd-eyebrow">{% if usuario_rol == 'personal' %}Institución{% else %}Consulta{% endif %}</div>
+    <h1 class="rd-title">{% if usuario_rol == 'personal' %}Timbre{% else %}Consulta del timbre{% endif %}</h1>
     <p class="rd-sub">{% if usuario_rol == 'personal' %}Toca el timbre manualmente y consulta el horario y los toques de hoy.{% else %}Consulta el horario del timbre y los toques de hoy.{% endif %}</p>
   </div>
   <div class="rd-hero-chip">
