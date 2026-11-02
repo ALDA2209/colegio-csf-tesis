@@ -267,24 +267,37 @@ html body .ini-risk.is-loading .ini-cta { opacity: .85; pointer-events: none; }
 </script>
 
 <div class="stats-grid"{% if not es_director %} style="grid-template-columns: repeat(2, 1fr);"{% endif %}>
-  <a href="{% url 'panel_asuntos' %}" class="stat-card" style="--accent:#0D1B3E; --accent-shadow: rgba(13,27,62,.22);">
-    <div class="stat-icon" style="background:#0D1B3E; color:#fff; --icon-shadow: rgba(13,27,62,.35);">
-      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"></polyline><path d="M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"></path></svg>
+  <!-- tarjetas-v5 -->
+  <a href="{% url 'panel_asuntos' %}" class="stat-card" style="--accent:var(--f-acc);">
+    <div class="stat-icon">
+      <svg viewBox="0 0 96 96" aria-hidden="true"><defs><linearGradient id="se-b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#86A8FF"/><stop offset="1" stop-color="#2447C4"/></linearGradient><linearGradient id="se-f" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#C3D4FF"/><stop offset="1" stop-color="#5E84F5"/></linearGradient><linearGradient id="se-p" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#DCE6FF"/></linearGradient></defs><rect x="10" y="30" width="76" height="54" rx="13" fill="#1B3894"/><rect x="10" y="26" width="76" height="54" rx="13" fill="url(#se-b)"/><rect x="21" y="9" width="54" height="46" rx="7" fill="url(#se-p)"/><rect x="21" y="9" width="54" height="46" rx="7" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="1"/><rect x="30" y="19" width="26" height="5" rx="2.5" fill="#9DB4F2"/><rect x="30" y="29" width="36" height="5" rx="2.5" fill="#C1D0F7"/><rect x="30" y="39" width="22" height="5" rx="2.5" fill="#C1D0F7"/><path d="M10 40 L44.5 63 a6 6 0 0 0 7 0 L86 40 V67 a13 13 0 0 1 -13 13 H23 a13 13 0 0 1 -13 -13 Z" fill="url(#se-f)"/><path d="M12 41.5 L44.5 63 a6 6 0 0 0 7 0 L84 41.5" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="2" stroke-linecap="round"/><path d="M12 77 C 22 66, 34 64, 48 66" fill="none" stroke="#fff" stroke-opacity=".25" stroke-width="2" stroke-linecap="round"/></svg>
     </div>
-    <div><div class="stat-label">Solicitudes totales</div><div class="stat-value">{{ total }}</div></div>
+    <div class="stat-body">
+      <div class="stat-label">Solicitudes totales</div>
+      <div class="stat-value">{{ total }}</div>
+      <div class="stat-sub">Ver historial</div>
+    </div>
   </a>
-  <a href="{% url 'panel_asuntos' %}" class="stat-card" style="--accent:#d97706; --accent-shadow: rgba(217,119,6,.28);">
-    <div class="stat-icon" style="background:#d97706; color:#fff; --icon-shadow: rgba(217,119,6,.4);">
-      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+  <a href="{% url 'panel_asuntos' %}" class="stat-card" style="--accent:#d97706;">
+    <div class="stat-icon">
+      <svg viewBox="0 0 96 96" aria-hidden="true"><defs><linearGradient id="rl-c" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFC878"/><stop offset="1" stop-color="#C2570C"/></linearGradient><linearGradient id="rl-g" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".78"/><stop offset=".5" stop-color="#FFF1DA" stop-opacity=".36"/><stop offset="1" stop-color="#FFFFFF" stop-opacity=".6"/></linearGradient><linearGradient id="rl-s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE08A"/><stop offset="1" stop-color="#F59E0B"/></linearGradient></defs><rect x="18" y="12" width="60" height="12" rx="6" fill="#9A3E08"/><rect x="18" y="9" width="60" height="12" rx="6" fill="url(#rl-c)"/><rect x="18" y="77" width="60" height="12" rx="6" fill="#9A3E08"/><rect x="18" y="74" width="60" height="12" rx="6" fill="url(#rl-c)"/><path d="M27 21 H69 V28 C69 40 58 46 53 49.4 C50 51.4 50 52.6 53 54.6 C58 58 69 64 69 76 V77 H27 V76 C27 64 38 58 43 54.6 C46 52.6 46 51.4 43 49.4 C38 46 27 40 27 28 Z" fill="url(#rl-g)" stroke="#fff" stroke-opacity=".9" stroke-width="1.6" stroke-linejoin="round"/><path d="M34 27 H62 C61.5 34 55 40 48 45 C41 40 34.5 34 34 27 Z" fill="url(#rl-s)"/><path d="M45.2 48.6 H50.8 V60 H45.2 Z" fill="#F7B733"/><path d="M33 75 C34 67 41 62.5 48 59.5 C55 62.5 62 67 63 75 Z" fill="url(#rl-s)"/><path d="M32 29 C32 38 38 43 42 47" fill="none" stroke="#fff" stroke-opacity=".85" stroke-width="2.4" stroke-linecap="round"/><path d="M32 68 C33 62 36 59 40 56.5" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="2" stroke-linecap="round"/></svg>
     </div>
-    <div><div class="stat-label">Pendientes por atender</div><div class="stat-value">{{ pendientes }}</div></div>
+    <div class="stat-body">
+      <div class="stat-label">Pendientes por atender</div>
+      <div class="stat-value">{{ pendientes }}</div>
+      <div class="stat-sub {% if pendientes %}is-warn{% else %}is-ok{% endif %}">{% if pendientes == 1 %}Requiere tu atención{% elif pendientes %}Requieren tu atención{% else %}Todo al día{% endif %}</div>
+    </div>
   </a>
   {% if es_director %}
-  <a href="{% url 'panel_matriculas' %}" class="stat-card" style="--accent:#16a34a; --accent-shadow: rgba(22,163,74,.28);">
-    <div class="stat-icon" style="background:#16a34a; color:#fff; --icon-shadow: rgba(22,163,74,.4);">
-      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+  <a href="{% url 'panel_matriculas' %}" class="stat-card" style="--accent:#16a34a;">
+    <div class="stat-icon">
+      <svg viewBox="0 0 96 96" aria-hidden="true"><defs><linearGradient id="tb-b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5FE59A"/><stop offset="1" stop-color="#15803D"/></linearGradient><linearGradient id="tb-p" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#E3F4EA"/></linearGradient><linearGradient id="tb-c" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F1F5F9"/><stop offset="1" stop-color="#94A3B8"/></linearGradient><linearGradient id="tb-k" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#34D27B"/><stop offset="1" stop-color="#0F8A43"/></linearGradient></defs><rect x="15" y="16" width="66" height="76" rx="13" fill="#116B35"/><rect x="15" y="12" width="66" height="76" rx="13" fill="url(#tb-b)"/><rect x="24" y="23" width="48" height="58" rx="7" fill="url(#tb-p)"/><rect x="32" y="33" width="20" height="5" rx="2.5" fill="#BFE3CE"/><rect x="32" y="43" width="32" height="5" rx="2.5" fill="#D5EEDF"/><path d="M31 63 L43 75 L66 49" fill="none" stroke="#0B6B34" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" transform="translate(0 3)"/><path d="M31 63 L43 75 L66 49" fill="none" stroke="url(#tb-k)" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><path d="M31 61 L43 73" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="2.6" stroke-linecap="round"/><rect x="33" y="5" width="30" height="17" rx="7" fill="#64748B"/><rect x="33" y="3" width="30" height="17" rx="7" fill="url(#tb-c)"/><circle cx="48" cy="11.5" r="3.4" fill="#64748B"/><path d="M18 22 C18 16 21 14 26 14" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="2.2" stroke-linecap="round"/></svg>
     </div>
-    <div><div class="stat-label">Registros por aprobar</div><div class="stat-value">{{ total_pendientes_registro }}</div></div>
+    <div class="stat-body">
+      <div class="stat-label">Registros por aprobar</div>
+      <div class="stat-value">{{ total_pendientes_registro }}</div>
+      <div class="stat-sub {% if total_pendientes_registro %}is-warn{% else %}is-ok{% endif %}">{% if total_pendientes_registro == 1 %}Espera tu aprobación{% elif total_pendientes_registro %}Esperan tu aprobación{% else %}Sin registros nuevos{% endif %}</div>
+    </div>
   </a>
   {% endif %}
 </div>
