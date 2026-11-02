@@ -61,6 +61,28 @@
   .tr-btn-mini.peligro:hover { border-color:#B42318; }
   [data-theme="dark"] .tr-btn-mini.peligro { color:#FCA5A5; }
   .tr-vacio { color:var(--f-mute,#667085); font-size:14px; margin:0; }
+  /* tr-ico3d: Tareas (familia) con el estilo moderno del resto del panel */
+  html body .panel-main .fm-page .tr-card { border-radius:18px; padding:24px; box-shadow:0 1px 2px rgba(13,27,62,.05), 0 8px 22px rgba(13,27,62,.07); }
+  html[data-theme="dark"] body .panel-main .fm-page .tr-card { box-shadow:0 10px 28px rgba(0,0,0,.32); }
+  html body .panel-main .fm-page .tr-av { width:46px; height:46px; background:#F5C800; color:#0D1B3E; font-family:'Poppins','Inter',sans-serif; font-weight:800; font-size:19px; }
+  html body .panel-main .fm-page .tr-hijo-nombre { font-family:'Poppins','Inter',sans-serif; font-weight:800; font-size:17px; letter-spacing:-.01em; }
+  html body .panel-main .fm-page .tr-tipo { position:relative; align-items:center; gap:12px; padding:12px 16px 12px 12px; border-radius:18px; transition:transform .15s ease, border-color .15s ease, box-shadow .15s ease; }
+  html body .panel-main .fm-page .tr-tipo:hover { border-color:color-mix(in srgb,var(--ac) 45%,var(--f-border)); transform:translateY(-2px); }
+  html body .panel-main .fm-page .tr-tipo input { position:absolute; opacity:0; width:1px; height:1px; margin:0; pointer-events:none; }
+  html body .panel-main .fm-page .tr-tipo:has(input:focus-visible) { outline:2px solid var(--f-acc); outline-offset:2px; }
+  html body .panel-main .fm-page .tr-tipo:has(input:checked) { border-color:var(--ac); background:color-mix(in srgb,var(--ac) 8%,var(--f-card)); box-shadow:0 14px 28px -20px color-mix(in srgb,var(--ac) 85%,transparent); }
+  html body .panel-main .fm-page .tr-tipo:has(input:checked)::after { content:"\2713"; position:absolute; top:10px; right:12px; width:22px; height:22px; border-radius:50%; background:var(--ac); color:#fff; font-size:13px; font-weight:800; display:flex; align-items:center; justify-content:center; }
+  html body .panel-main .fm-page .tr-tipo span { font-size:15px; font-weight:800; }
+  .tr-tipo-ico { width:54px; height:52px; flex:0 0 54px; display:block; }
+  .tr-tipo-ico svg, .tr-drop-ico svg, .tr-vacio-ico svg { width:100%; height:100%; display:block; filter:drop-shadow(0 6px 5px color-mix(in srgb,var(--ac) 38%,transparent)); }
+  html body .panel-main .fm-page .tr-drop { border-radius:18px; padding:22px 16px 20px; gap:4px; background:linear-gradient(180deg,color-mix(in srgb,var(--f-acc) 5%,var(--f-card)),var(--f-card)); border-color:color-mix(in srgb,var(--f-acc) 30%,var(--f-border)); transition:transform .15s ease, border-color .15s ease, box-shadow .15s ease; }
+  html body .panel-main .fm-page .tr-drop:hover, html body .panel-main .fm-page .tr-drop:focus-within { border-color:var(--f-acc); transform:translateY(-2px); box-shadow:0 16px 30px -22px color-mix(in srgb,var(--f-acc) 80%,transparent); }
+  html body .panel-main .fm-page .tr-drop strong { font-size:15.5px; font-weight:800; color:var(--f-text); }
+  .tr-drop-ico { width:64px; height:60px; display:block; margin-bottom:2px; }
+  .tr-vacio-box { display:flex; align-items:center; gap:16px; padding:6px 4px; }
+  .tr-vacio-ico { width:64px; height:60px; flex:0 0 64px; }
+  .tr-vacio-box b { display:block; font-size:15.5px; font-weight:800; color:var(--f-text); }
+  .tr-vacio-box small { display:block; font-size:13.5px; color:var(--f-mute,#667085); margin-top:2px; }
   @media (max-width: 520px) { .tr-card { padding:16px; } .tr-tipos { grid-template-columns:1fr; } }
 </style>
 {% endblock %}
@@ -101,8 +123,8 @@
       <input type="hidden" name="alumno_id" value="{{ b.id }}">
       <label class="tr-label">¿Qué vas a enviar?</label>
       <div class="tr-tipos">
-        <label class="tr-tipo"><input type="radio" name="tipo" value="trabajo" checked><span>Tarea<small>La tarea ya hecha</small></span></label>
-        <label class="tr-tipo"><input type="radio" name="tipo" value="evidencia"><span>Evidencia<small>Fotos o videos cortos de que está trabajando</small></span></label>
+        <label class="tr-tipo" style="--ac:#2447C4;"><input type="radio" name="tipo" value="trabajo" checked><i class="tr-tipo-ico"><svg viewBox="0 0 96 96" aria-hidden="true" focusable="false"><defs><linearGradient id="tr1g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8FB0FF"/><stop offset="1" stop-color="#2447C4"/></linearGradient><linearGradient id="tr1w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#DCE6FF"/></linearGradient></defs><path d="M24 6 H54 L82 34 V82 A8 8 0 0 1 74 90 H24 A8 8 0 0 1 16 82 V14 A8 8 0 0 1 24 6 Z" fill="#1B3894" transform="translate(0 4)"/><path d="M24 6 H54 L82 34 V82 A8 8 0 0 1 74 90 H24 A8 8 0 0 1 16 82 V14 A8 8 0 0 1 24 6 Z" fill="url(#tr1g)"/><path d="M54 6 V26 A8 8 0 0 0 62 34 H82 Z" fill="url(#tr1w)"/><rect x="27" y="47" width="42" height="5" rx="2.5" fill="#fff" fill-opacity=".85"/><rect x="27" y="58" width="42" height="5" rx="2.5" fill="#fff" fill-opacity=".6"/><rect x="27" y="69" width="26" height="5" rx="2.5" fill="#fff" fill-opacity=".6"/></svg></i><span>Tarea<small>La tarea ya hecha</small></span></label>
+        <label class="tr-tipo" style="--ac:#d97706;"><input type="radio" name="tipo" value="evidencia"><i class="tr-tipo-ico"><svg viewBox="0 0 96 96" aria-hidden="true" focusable="false"><defs><linearGradient id="tr2g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFC878"/><stop offset="1" stop-color="#D2600C"/></linearGradient><linearGradient id="tr2w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#FFE9C7"/></linearGradient></defs><rect x="8" y="30" width="80" height="56" rx="15" fill="#8F3F08"/><path d="M30 30 L36 16 H60 L66 30 Z" fill="#8F3F08" stroke="#8F3F08" stroke-width="6" stroke-linejoin="round" transform="translate(0 2)"/><path d="M30 30 L36 16 H60 L66 30 Z" fill="url(#tr2g)" stroke="url(#tr2g)" stroke-width="6" stroke-linejoin="round"/><rect x="8" y="26" width="80" height="56" rx="15" fill="url(#tr2g)"/><circle cx="48" cy="54" r="21" fill="url(#tr2w)"/><circle cx="48" cy="54" r="13" fill="url(#tr2g)"/><circle cx="43" cy="49" r="4" fill="#fff" fill-opacity=".7"/><circle cx="76" cy="40" r="4" fill="#fff" fill-opacity=".85"/><path d="M14 44 C14 36 18 32 26 31" fill="none" stroke="#fff" stroke-opacity=".4" stroke-width="3" stroke-linecap="round"/></svg></i><span>Evidencia<small>Fotos o videos cortos de que está trabajando</small></span></label>
       </div>
       <div class="trCampoTitulo">
         <label class="tr-label" for="trTit{{ b.id }}">Título de la tarea</label>
@@ -111,7 +133,8 @@
       <label class="tr-label" for="trDes{{ b.id }}">Comentario <small>(opcional)</small></label>
       <textarea class="tr-input" name="descripcion" id="trDes{{ b.id }}" maxlength="1000" placeholder="Algo que quieras contarle al colegio"></textarea>
       <label class="tr-label trEtiquetaArchivos">Archivos</label>
-      <label class="tr-drop">
+      <label class="tr-drop" style="--ac:#2447C4;">
+        <span class="tr-drop-ico"><svg viewBox="0 0 96 96" aria-hidden="true" focusable="false"><defs><linearGradient id="tr3g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8FB0FF"/><stop offset="1" stop-color="#2447C4"/></linearGradient><linearGradient id="tr3w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#DCE6FF"/></linearGradient></defs><path d="M26 76 C14 76 8 65 12 55 C14 47 22 43 30 45 C32 33 44 25 56 29 C66 31 72 39 72 47 C84 47 90 59 84 69 C81 74 76 76 72 76 Z" fill="#1B3894" transform="translate(0 5)"/><path d="M26 76 C14 76 8 65 12 55 C14 47 22 43 30 45 C32 33 44 25 56 29 C66 31 72 39 72 47 C84 47 90 59 84 69 C81 74 76 76 72 76 Z" fill="url(#tr3g)"/><path d="M20 56 C22 49 28 46 34 47" fill="none" stroke="#fff" stroke-opacity=".4" stroke-width="3" stroke-linecap="round"/><path d="M48 68 V44" fill="none" stroke="#1B3894" stroke-opacity=".4" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" transform="translate(0 3)"/><path d="M48 68 V44" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path d="M38 53 L48 43 L58 53" fill="none" stroke="#1B3894" stroke-opacity=".4" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" transform="translate(0 3)"/><path d="M38 53 L48 43 L58 53" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
         <span class="trDropTexto"><strong>Elegir fotos, PDF o video</strong></span>
         <small class="trDropAyuda">Hasta {{ max_archivos }} archivos · fotos JPG, PNG o WEBP · PDF hasta {{ max_pdf_mb }} MB · video corto (MP4, MOV, WEBM) hasta {{ max_video_mb }} MB</small>
         <input type="file" name="archivos" multiple accept="image/jpeg,image/png,image/webp,application/pdf,video/mp4,video/quicktime,video/webm">
@@ -165,7 +188,7 @@
     {% endif %}
   </div>
   {% empty %}
-  <p class="tr-vacio">Todavía no has enviado nada.</p>
+  <div class="tr-vacio-box" style="--ac:#2447C4;"><span class="tr-vacio-ico"><svg viewBox="0 0 96 96" aria-hidden="true" focusable="false"><defs><linearGradient id="tr4g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8FB0FF"/><stop offset="1" stop-color="#2447C4"/></linearGradient><linearGradient id="tr4w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#DCE6FF"/></linearGradient></defs><path d="M24 6 H54 L82 34 V82 A8 8 0 0 1 74 90 H24 A8 8 0 0 1 16 82 V14 A8 8 0 0 1 24 6 Z" fill="#1B3894" transform="translate(0 4)"/><path d="M24 6 H54 L82 34 V82 A8 8 0 0 1 74 90 H24 A8 8 0 0 1 16 82 V14 A8 8 0 0 1 24 6 Z" fill="url(#tr4g)"/><path d="M54 6 V26 A8 8 0 0 0 62 34 H82 Z" fill="url(#tr4w)"/><rect x="27" y="47" width="42" height="5" rx="2.5" fill="#fff" fill-opacity=".85"/><rect x="27" y="58" width="42" height="5" rx="2.5" fill="#fff" fill-opacity=".6"/><rect x="27" y="69" width="26" height="5" rx="2.5" fill="#fff" fill-opacity=".6"/></svg></span><div><b>Aún no hay envíos</b><small>Cuando envíes una tarea o evidencia, aparecerá aquí con su estado.</small></div></div>
   {% endfor %}
 </div>
 
