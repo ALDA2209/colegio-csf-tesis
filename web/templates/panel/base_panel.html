@@ -857,6 +857,11 @@ html body .panel-main .stats-grid .stat-card:hover::after{transform:translateX(3
 @media (max-width:1250px){html body .panel-main .stats-grid .stat-card .stat-icon{width:84px!important;height:78px!important}html body .panel-main .stats-grid .stat-card .stat-icon svg{width:72px!important;height:72px!important}html body .panel-main .stats-grid .stat-card .stat-value{font-size:38px!important}}
 @media (max-width:575.98px){html body .panel-main .stats-grid .stat-card{padding:16px 18px!important}html body .panel-main .stats-grid .stat-card .stat-value{font-size:38px!important}}
 
+/* tarjetas-sin-boton: las tarjetas son solo informativas (sin flecha, sin hover, sin clic) */
+html body .panel-main .stats-grid .stat-card{cursor:default!important}
+html body .panel-main .stats-grid .stat-card::after{display:none!important;content:none!important}
+html body .panel-main .stats-grid .stat-card:hover{transform:none!important;border-color:var(--f-border)!important;box-shadow:none!important}
+html body .panel-main .stats-grid .stat-card:hover .stat-icon{transform:none!important}
 /* frase hoy */
 html body .panel-today-card{background:rgba(255,255,255,.06)!important;border:1px solid rgba(255,255,255,.14)!important;border-radius:10px!important;box-shadow:none!important}
 html body .panel-today-label{color:rgba(255,255,255,.6)!important;font-weight:600!important}
