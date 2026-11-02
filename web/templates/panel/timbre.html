@@ -127,6 +127,67 @@
 </div>
 
 <script>
+/* timbre-sonido: suena al tocar los botones del timbre (solo en esta pagina) */
+(function () {
+  var ctx = null;
+  var enviando = false;
+  var PATRONES = {
+    entrada: [[0, 880]],
+    recreo:  [[0, 784], [0.45, 988]],
+    salida:  [[0, 988], [0.4, 784], [0.8, 659]]
+  };
+
+  function audio() {
+    if (!ctx) {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      ctx = new AC();
+    }
+    if (ctx.state === 'suspended') ctx.resume();
+    return ctx;
+  }
+
+  function campana(c, inicio, freq) {
+    // tres armonicos con caida exponencial: suena a campana, no a pitido
+    [[1, 0.55], [2.76, 0.22], [5.4, 0.1]].forEach(function (p) {
+      var o = c.createOscillator();
+      var g = c.createGain();
+      o.type = 'sine';
+      o.frequency.value = freq * p[0];
+      g.gain.setValueAtTime(0.0001, inicio);
+      g.gain.exponentialRampToValueAtTime(p[1], inicio + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001, inicio + 1.1);
+      o.connect(g);
+      g.connect(c.destination);
+      o.start(inicio);
+      o.stop(inicio + 1.2);
+    });
+  }
+
+  document.querySelectorAll('form[action*="/panel/timbre/tocar/"]').forEach(function (f) {
+    f.addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      if (enviando) return;
+      enviando = true;
+      var tipo = f.getAttribute('action').replace(/\/$/, '').split('/').pop();
+      var patron = PATRONES[tipo] || PATRONES.entrada;
+      var espera = 0;
+      try {
+        var c = audio();
+        if (c) {
+          patron.forEach(function (p) { campana(c, c.currentTime + p[0], p[1]); });
+          espera = patron[patron.length - 1][0] * 1000 + 600;
+        }
+      } catch (e) { espera = 0; }
+      setTimeout(function () { f.submit(); }, espera);
+    });
+  });
+
+  window.addEventListener('pageshow', function () { enviando = false; });
+})();
+</script>
+
+<script>
   function actualizarRelojEnVivo() {
     var elemento = document.getElementById('reloj-en-vivo');
     if (!elemento) return;
