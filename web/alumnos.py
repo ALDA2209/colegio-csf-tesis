@@ -95,13 +95,22 @@ def alumnos_aprobados():
     )
 def aprobar_alumno(alumno_id):
     coleccion = _coleccion_alumnos()
-    coleccion.update_one({"_id": ObjectId(alumno_id)}, {"$set": {"estado": "aprobado"}})
+    # salon-editable: al aprobar se sugiere el salon segun la edad (la directora
+    # lo puede cambiar despues desde Alumnos -> Datos del alumno).
+    from .demo import salon_por_edad
+    actual = coleccion.find_one({"_id": ObjectId(alumno_id)}) or {}
+    cambios = {"estado": "aprobado"}
+    if not actual.get("salon"):
+        salon = salon_por_edad(actual.get("edad"))
+        if salon:
+            cambios["salon"] = salon
+    coleccion.update_one({"_id": ObjectId(alumno_id)}, {"$set": cambios})
     return coleccion.find_one({"_id": ObjectId(alumno_id)})
 def rechazar_alumno(alumno_id):
     coleccion = _coleccion_alumnos()
     coleccion.update_one({"_id": ObjectId(alumno_id)}, {"$set": {"estado": "rechazado"}})
     return coleccion.find_one({"_id": ObjectId(alumno_id)})
-def editar_alumno(alumno_id, nombre, apellidos, edad=None):
+def editar_alumno(alumno_id, nombre, apellidos, edad=None, salon=None):
     """Corrige los datos de un alumno ya matriculado (nombre, apellidos,
     edad) — por ejemplo si el padre se equivocó al escribirlos al
     registrarse, o el personal detecta un error."""
@@ -111,7 +120,14 @@ def editar_alumno(alumno_id, nombre, apellidos, edad=None):
         "apellidos": (apellidos or "").strip(),
         "edad": int(edad) if str(edad or "").strip().isdigit() else None,
     }
-    coleccion.update_one({"_id": ObjectId(alumno_id)}, {"$set": actualizacion})
+    operacion = {"$set": actualizacion}
+    if salon is not None:
+        # salon-editable: "" = sin salon; None = no tocar el salon actual
+        if salon:
+            actualizacion["salon"] = salon
+        else:
+            operacion["$unset"] = {"salon": ""}
+    coleccion.update_one({"_id": ObjectId(alumno_id)}, operacion)
     return coleccion.find_one({"_id": ObjectId(alumno_id)})
 def eliminar_alumno(alumno_id):
     """Elimina por completo a un alumno (y todos sus registros de

@@ -27,7 +27,7 @@ from .alumnos import (
 )
 from .auth import requiere_login, usuario_actual, usuario_es_director, usuario_id_actual, usuario_rol
 from .correo import enviar_correo
-from .demo import salon_registro_web
+from .demo import salon_registro_web, SALONES, salon_por_edad
 from .mongo import get_collection
 def _correo_del_padre(padre_id):
     """Devuelve (nombre, email) del padre dueño de ese alumno, o (None, None)
@@ -98,11 +98,13 @@ def panel_alumnos(request):
         a["id"] = str(a["_id"])
     for a in aprobados:
         a["id"] = str(a["_id"])
+        a["salon_sugerido"] = salon_por_edad(a.get("edad")) or ""
         a["eventos_hoy"] = eventos_hoy_de_alumno(a["_id"])
     return render(request, "panel/alumnos.html", {
         "usuario_nombre": usuario_actual(request),
         "pendientes": pendientes,
         "aprobados": aprobados,
+        "salones": SALONES,
     })
 @requiere_login
 def panel_aprobar_alumno(request, alumno_id):
@@ -152,8 +154,13 @@ def panel_editar_alumno(request, alumno_id):
         nombre = request.POST.get("nombre", "").strip()
         apellidos = request.POST.get("apellidos", "").strip()
         edad = request.POST.get("edad", "").strip()
+        salon = None
+        if usuario_es_director(request) and "salon" in request.POST:
+            elegido = request.POST.get("salon", "").strip()
+            if elegido == "" or elegido in SALONES:
+                salon = elegido
         if nombre and apellidos:
-            editar_alumno(alumno_id, nombre, apellidos, edad)
+            editar_alumno(alumno_id, nombre, apellidos, edad, salon)
             messages.success(request, "Datos del alumno actualizados.")
         else:
             messages.error(request, "Completa nombre y apellidos.")

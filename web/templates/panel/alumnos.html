@@ -369,6 +369,16 @@ html body .panel-main .al-page .al-cols, html body .panel-main .al-page .al-sum 
               <input type="text" name="nombre" value="{{ a.nombre }}" class="form-control form-control-sm" placeholder="Nombre" required>
               <input type="text" name="apellidos" value="{{ a.apellidos }}" class="form-control form-control-sm" placeholder="Apellidos" required>
               <input type="number" name="edad" value="{{ a.edad|default:'' }}" class="form-control form-control-sm" placeholder="Edad" min="0" max="10">
+              {% if es_director %}
+              <label class="form-label small mb-0" style="font-weight:600;">Salón</label>
+              <select name="salon" class="form-select form-select-sm">
+                <option value="">Sin salón</option>
+                {% for s in salones %}
+                <option value="{{ s }}" {% if a.salon == s or not a.salon and a.salon_sugerido == s %}selected{% endif %}>{{ s }}</option>
+                {% endfor %}
+              </select>
+              {% if not a.salon and a.salon_sugerido %}<div class="small text-muted">Sugerido por la edad: {{ a.salon_sugerido }}. Guarda para confirmarlo.</div>{% endif %}
+              {% endif %}
               <div><button type="submit" class="btn-al btn-al-azul">Guardar cambios</button></div>
             </form>
             <form method="post" action="{% url 'panel_eliminar_alumno' a.id %}" onsubmit="return confirm('¿Eliminar a {{ a.nombre }} {{ a.apellidos }} del sistema? Esto también borrará todos sus registros de entrada/salida. Esta acción no se puede deshacer.');">
