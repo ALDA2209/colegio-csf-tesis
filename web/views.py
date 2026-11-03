@@ -9,6 +9,7 @@ import os
 
 from .alumnos import crear_alumno
 from .auth import confirmar_correo, registrar_usuario_publico
+from .captcha import captcha_activo, obtener_site_key, verificar_recaptcha
 from .correo import CORREO_ADMIN, enviar_correo
 from .solicitudes import crear_solicitud
 
@@ -41,24 +42,33 @@ def docentes(request):
 
 def contacto(request):
     enviado = False
+    error_captcha = False
+    usa_captcha = captcha_activo()
     if request.method == "POST":
-        nombre = request.POST.get("nombre", "")
-        apellido = request.POST.get("apellido", "")
-        email = request.POST.get("email", "")
-        telefono = request.POST.get("telefono", "")
-        edad = request.POST.get("edad", "")
-        asunto = request.POST.get("asunto", "")
-        mensaje = request.POST.get("mensaje", "")
-        cuerpo = "Nombre: " + nombre + " " + apellido + "\nCorreo: " + email + "\nTelefono: " + telefono + "\nEdad del nino: " + edad + "\nAsunto: " + asunto + "\n\nMensaje:\n" + mensaje
+        if usa_captcha and not verificar_recaptcha(request.POST.get("g-recaptcha-response", "")):
+            error_captcha = True
+        else:
+            nombre = request.POST.get("nombre", "")
+            apellido = request.POST.get("apellido", "")
+            email = request.POST.get("email", "")
+            telefono = request.POST.get("telefono", "")
+            edad = request.POST.get("edad", "")
+            asunto = request.POST.get("asunto", "")
+            mensaje = request.POST.get("mensaje", "")
+            cuerpo = "Nombre: " + nombre + " " + apellido + "\nCorreo: " + email + "\nTelefono: " + telefono + "\nEdad del nino: " + edad + "\nAsunto: " + asunto + "\n\nMensaje:\n" + mensaje
 
-        crear_solicitud({
-            "nombre": nombre, "apellido": apellido, "email": email, "telefono": telefono,
-            "edad": edad, "asunto": asunto, "mensaje": mensaje,
-        })
+            crear_solicitud({
+                "nombre": nombre, "apellido": apellido, "email": email, "telefono": telefono,
+                "edad": edad, "asunto": asunto, "mensaje": mensaje,
+            })
 
-        enviar_correo(CORREO_ADMIN, "Nuevo mensaje - " + nombre + " " + apellido, cuerpo)
-        enviado = True
-    return render(request, "web/contacto.html", {"enviado": enviado})
+            enviar_correo(CORREO_ADMIN, "Nuevo mensaje - " + nombre + " " + apellido, cuerpo)
+            enviado = True
+    return render(request, "web/contacto.html", {
+        "enviado": enviado,
+        "error_captcha": error_captcha,
+        "recaptcha_site_key": obtener_site_key() if usa_captcha else "",
+    })
 
 def registro(request):
     """Registro público (/registro/): personal de la institución o familia/usuario.
