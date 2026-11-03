@@ -21,6 +21,7 @@ from .auth import (
     usuario_id_actual,
     usuario_rol,
 )
+from .captcha import captcha_activo, obtener_site_key, verificar_recaptcha
 from .correo import enviar_correo
 from .demo import nombres_alumnos_del_salon, resumen_dashboard_salon, salon_demo, salon_registro_web
 from .ml_asistencia import riesgo_inasistencia_alumnos
@@ -47,9 +48,17 @@ from .timbre import (
 
 def panel_login(request):
     error = None
+    username = ""
+    usa_captcha = captcha_activo()
     if request.method == "POST":
         username = request.POST.get("username", "").strip()
         password = request.POST.get("password", "")
+        if usa_captcha and not verificar_recaptcha(request.POST.get("g-recaptcha-response", "")):
+            return render(request, "panel/login.html", {
+                "error": "Marca la casilla «No soy un robot» para continuar.",
+                "username": username,
+                "recaptcha_site_key": obtener_site_key(),
+            })
         resultado = autenticar(username, password)
         usuario = resultado if isinstance(resultado, dict) else None
         motivo = resultado if not isinstance(resultado, dict) else None
@@ -64,7 +73,11 @@ def panel_login(request):
             error = "Debes confirmar tu correo electronico antes de iniciar sesion."
         else:
             error = "Usuario o contrasena incorrectos."
-    return render(request, "panel/login.html", {"error": error})
+    return render(request, "panel/login.html", {
+        "error": error,
+        "username": username,
+        "recaptcha_site_key": obtener_site_key() if usa_captcha else "",
+    })
 
 
 def panel_logout(request):

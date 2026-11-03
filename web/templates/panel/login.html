@@ -181,6 +181,15 @@
   }
   .login-msg-ok { background: #ECFDF3; color: #027A48; border: 1px solid #ABEFC6; }
   .login-msg-err { background: #FEF3F2; color: #B42318; border: 1px solid #FECDCA; }
+  .login-captcha { display: flex; justify-content: center; min-height: 78px; }
+  /* La casilla de Google mide 304 px: en celulares chicos se achica un poco para que entre en la tarjeta. */
+  @media (max-width: 400px) {
+    .login-card { padding: 28px 20px; }
+    .login-captcha .g-recaptcha { transform: scale(.88); transform-origin: center top; }
+  }
+  @media (max-width: 340px) {
+    .login-captcha .g-recaptcha { transform: scale(.75); }
+  }
   @media (max-width: 767px) {
     .login-side { padding: 40px 28px; min-height: 260px; }
     .login-side h2 { font-size: 21px; }
@@ -202,6 +211,10 @@
         <small>Ingresa tus credenciales para continuar</small>
       </div>
 
+      {% if error %}
+        <div class="login-msg login-msg-err">{{ error }}</div>
+      {% endif %}
+
       {% if messages %}
         {% for m in messages %}
           <div class="login-msg {% if m.tags == 'success' %}login-msg-ok{% else %}login-msg-err{% endif %}">
@@ -215,16 +228,22 @@
         <input type="hidden" name="siguiente" value="{{ request.GET.siguiente }}">
         <div class="mb-3">
           <label class="form-label">Usuario</label>
-          <input type="text" name="username" class="form-control" required autofocus>
+          <input type="text" name="username" class="form-control" value="{{ username }}" required autofocus>
         </div>
         <div class="mb-3">
           <label class="form-label">Contraseña</label>
           <input type="password" name="password" class="form-control" required>
         </div>
+        {% if recaptcha_site_key %}
+        <div class="mb-3 login-captcha">
+          <div class="g-recaptcha" data-sitekey="{{ recaptcha_site_key }}"></div>
+        </div>
+        {% endif %}
         <button type="submit" class="btn w-100 login-btn-dark">Ingresar</button>
       </form>
       <a href="{% url 'inicio' %}" class="login-home-link">Volver al sitio web</a>
     </div>
   </div>
 </div>
+{% if recaptcha_site_key %}<script src="https://www.google.com/recaptcha/api.js?hl=es" async defer></script>{% endif %}
 {% endblock %}
