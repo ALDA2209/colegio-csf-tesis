@@ -50,7 +50,7 @@
         {% for s in solicitudes %}
         <tr>
           <td class="text-nowrap">{{ s.fecha_creacion|date:"d/m/Y H:i" }}</td>
-          <td>{{ s.nombre }} {{ s.apellido }}{% if s.nombre_nino %}<br><small class="text-muted">Niño/a: {{ s.nombre_nino }}{% if s.edad %} ({{ s.edad }}){% endif %}</small>{% endif %}</td>
+          <td>{{ s.nombre }} {{ s.apellido }}{% if s.nombre_nino or s.edad %}<br><small class="text-muted">{% if s.nombre_nino %}Niño/a: {{ s.nombre_nino }}{% if s.edad %} ({{ s.edad }}){% endif %}{% else %}Edad del niño/a: {{ s.edad }}{% endif %}</small>{% endif %}</td>
           <td>{{ s.asunto_label }}</td>
           <td><small>{{ s.email }}<br>{{ s.telefono }}</small></td>
           <td style="max-width: 280px;"><small>{{ s.mensaje|truncatewords:20 }}</small></td>

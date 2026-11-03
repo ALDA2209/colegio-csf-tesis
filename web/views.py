@@ -46,15 +46,14 @@ def contacto(request):
         apellido = request.POST.get("apellido", "")
         email = request.POST.get("email", "")
         telefono = request.POST.get("telefono", "")
-        nombre_nino = request.POST.get("nombre_nino", "")
         edad = request.POST.get("edad", "")
         asunto = request.POST.get("asunto", "")
         mensaje = request.POST.get("mensaje", "")
-        cuerpo = "Nombre: " + nombre + " " + apellido + "\nCorreo: " + email + "\nTelefono: " + telefono + "\nNino: " + nombre_nino + "\nEdad: " + edad + "\nAsunto: " + asunto + "\n\nMensaje:\n" + mensaje
+        cuerpo = "Nombre: " + nombre + " " + apellido + "\nCorreo: " + email + "\nTelefono: " + telefono + "\nEdad del nino: " + edad + "\nAsunto: " + asunto + "\n\nMensaje:\n" + mensaje
 
         crear_solicitud({
             "nombre": nombre, "apellido": apellido, "email": email, "telefono": telefono,
-            "nombre_nino": nombre_nino, "edad": edad, "asunto": asunto, "mensaje": mensaje,
+            "edad": edad, "asunto": asunto, "mensaje": mensaje,
         })
 
         enviar_correo(CORREO_ADMIN, "Nuevo mensaje - " + nombre + " " + apellido, cuerpo)
