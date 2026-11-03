@@ -15,7 +15,7 @@ class ContactoTests(SimpleTestCase):
         r = self.client.get(reverse("contacto"))
         self.assertEqual(r.status_code, 200)
         self.assertNotContains(r, 'name="nombre_nino"')
-        self.assertContains(r, "Edad del nino (opcional)")
+        self.assertContains(r, "Edad de tu hijo/a (opcional)")
 
     def test_enviar_sin_nombre_del_nino(self):
         datos = {"nombre": "Ana", "apellido": "Ruiz", "email": "a@b.com", "telefono": "",
