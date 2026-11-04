@@ -38,6 +38,7 @@ urlpatterns = [
     path('panel/registro-ml/', panel_ml.panel_registro_ml, name='panel_registro_ml'),
     path('panel/convivencia/', panel_convivencia.panel_convivencia, name='panel_convivencia'),
     path('panel/historial-ra/', panel_historiales.panel_historial_ra, name='panel_historial_ra'),
+    path('panel/historial-ra/pdf/', panel_historiales.panel_asistencia_pdf, name='panel_asistencia_pdf'),
     path('panel/historial-ce/', panel_historiales.panel_historial_ce, name='panel_historial_ce'),
     path('panel/matriculas/', panel.panel_matriculas, name='panel_matriculas'),
     path('panel/ver-como/', demo.panel_ver_como, name='panel_ver_como'),

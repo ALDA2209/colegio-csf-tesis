@@ -10,6 +10,7 @@ from .alumnos import alumnos_aprobados
 from .auth import requiere_personal, usuario_actual, usuario_id_actual
 from .demo import alumnos_del_registro, puede_marcar_registro_web, salon_registro_web
 from .mongo import get_collection
+from .panel_historiales import _contexto_pdf_mes
 from .registro_ml import (
     ESTADOS_LABELS,
     ESTADOS_VALIDOS,
@@ -74,5 +75,6 @@ def panel_registro_ml(request):
         "salon": salon,
         "alumnos": filas,
         "estados_labels": ESTADOS_LABELS,
+        **_contexto_pdf_mes(salon),
     }
     return render(request, "panel/registro_ml.html", contexto)

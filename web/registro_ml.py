@@ -10,7 +10,7 @@ el docente de cada aula (la persona que esta cerca de los ninos) marca,
 alumno por alumno y dia por dia, uno de cuatro estados: asistio, no_asistio,
 tardanza o justifico.
 """
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 
 from .mongo import get_collection
 
@@ -97,6 +97,21 @@ def obtener_registros_ventana(alumnos_ids, desde_fecha):
         alumno_id = d["alumno_id"]
         fecha = datetime.strptime(d["fecha"], "%Y-%m-%d").date()
         resultado.setdefault(alumno_id, {})[fecha] = d["estado"]
+    return resultado
+
+
+def obtener_registros_mes(alumnos_ids, anio, mes):
+    """Devuelve {alumno_id: {"YYYY-MM-DD": estado}} con las marcas de ese mes
+    (para el PDF mensual de asistencia)."""
+    desde = date(anio, mes, 1)
+    hasta = date(anio + (mes == 12), mes % 12 + 1, 1)
+    docs = _coleccion().find({
+        "alumno_id": {"$in": alumnos_ids},
+        "fecha": {"$gte": desde.isoformat(), "$lt": hasta.isoformat()},
+    })
+    resultado = {}
+    for d in docs:
+        resultado.setdefault(d["alumno_id"], {})[d["fecha"]] = d.get("estado")
     return resultado
 
 
