@@ -225,6 +225,7 @@ def armar_pdf(salon_fijo, mes_txt, salon_pedido):
 
 # Colores del Excel (iguales a los del PDF)
 _XL_AZUL = "0D1B3E"
+_XL_CABECERA = "DCE6F7"  # azul claro: la letra oscura se lee aunque el visor no pinte el fondo
 _XL_LINEA = "CBD5E1"
 _XL_GRIS = "64748B"
 _XL_FONDO = {"F": "FEE2E2", "T": "FEF3C7", "J": "DBEAFE"}
@@ -260,7 +261,6 @@ def generar_xlsx(secciones, anio, mes, hoy, generado_txt):
     libro.properties.creator = "IEI Carlos Showing Ferrari"
 
     lado = Side(style="thin", color=_XL_LINEA)
-    bordes = Border(left=lado, right=lado, top=lado, bottom=lado)
     separador = Side(style="medium", color=_XL_AZUL)
     centro = Alignment(horizontal="center", vertical="center", wrap_text=True)
     nota = Font(name="Calibri", size=9, color=_XL_GRIS)
@@ -302,10 +302,10 @@ def generar_xlsx(secciones, anio, mes, hoy, generado_txt):
         primera_total = ultima - 3
         for c, texto in enumerate(cabecera, start=1):
             x = ws.cell(row=fila_cab, column=c, value=texto)
-            x.font = Font(name="Calibri", size=10, bold=True, color="FFFFFF")
-            x.fill = PatternFill("solid", fgColor=_XL_AZUL)
+            x.font = Font(name="Calibri", size=10, bold=True, color=_XL_AZUL)
+            x.fill = PatternFill("solid", fgColor=_XL_CABECERA)
             x.alignment = centro
-            x.border = bordes
+            x.border = Border(left=lado, right=lado, top=lado, bottom=Side(style="medium", color=_XL_AZUL))
         ws.row_dimensions[fila_cab].height = 32
 
         for i, a in enumerate(alumnos, start=1):
