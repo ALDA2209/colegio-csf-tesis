@@ -37,7 +37,7 @@
   <div class="rd-hero-text">
     <div class="rd-eyebrow">Alumnos</div>
     <h1 class="rd-title">Registro de asistencia (ML)</h1>
-    <p class="rd-sub">{% if salon %}Aula: <strong>{{ salon }}</strong>. {% endif %}Este registro es independiente del marcado de entrada/salida que avisa a los padres &mdash; solo alimenta al modelo de riesgo de inasistencia.</p>
+    <p class="rd-sub">{% if salon %}Aula: <strong>{{ salon }}</strong>. {% endif %}Aqui la docente llama a lista y marca a cada alumno. Es independiente del timbre de entrada/salida que avisa a los padres, y alimenta al modelo de riesgo de inasistencia.</p>
   </div>
   <div class="rd-hero-chip">
     <span class="rd-hero-chip-lab"><span class="rd-hero-dot"></span>Fecha</span>
@@ -46,6 +46,7 @@
   </div>
 </div>
 
+{% include 'panel/_pdf_mes.html' %}
 <div class="card card-metric p-3">
   {% if alumnos %}
     {% for a in alumnos %}
