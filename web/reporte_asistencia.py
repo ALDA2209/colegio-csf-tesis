@@ -160,3 +160,54 @@ def generar_pdf(secciones, anio, mes, hoy, generado_txt):
 
     doc.build(contenido, onFirstPage=pie, onLaterPages=pie)
     return buffer.getvalue()
+
+
+def _mes_pedido(texto, hoy):
+    """Lee "AAAA-MM"; si no es valido o es un mes futuro, usa el mes de hoy."""
+    try:
+        anio, mes = (int(x) for x in texto.split("-"))
+        date(anio, mes, 1)
+    except (ValueError, AttributeError):
+        return hoy.year, hoy.month
+    if (anio, mes) > (hoy.year, hoy.month):
+        return hoy.year, hoy.month
+    return anio, mes
+
+
+def armar_pdf(salon_fijo, mes_txt, salon_pedido):
+    """Devuelve (bytes del PDF, nombre del archivo) del mes pedido ("AAAA-MM"; si no
+    es valido, el mes de hoy).
+
+    salon_fijo es el aula del docente. Si es None (direccion), se usa salon_pedido
+    (un aula) o, si tampoco viene, todas las aulas, una hoja por aula."""
+    from datetime import datetime, timedelta, timezone
+
+    from .alumnos import alumnos_aprobados
+    from .demo import SALONES
+    from .registro_ml import fecha_hoy_peru, obtener_registros_mes
+
+    hoy = fecha_hoy_peru()
+    anio, mes = _mes_pedido(mes_txt or "", hoy)
+    salon = salon_fijo or (salon_pedido if salon_pedido in SALONES else None)
+
+    por_salon = {}
+    for a in alumnos_aprobados():
+        por_salon.setdefault(a.get("salon") or "Sin salón", []).append(a)
+    orden = SALONES + ["Sin salón"]
+    nombres = [salon] if salon else [s for s in orden if s in por_salon]
+    if not nombres:
+        nombres = [SALONES[0]]
+
+    secciones = []
+    for nombre in nombres:
+        alumnos = sorted(
+            por_salon.get(nombre, []),
+            key=lambda a: (a.get("apellidos", "").lower(), a.get("nombre", "").lower()),
+        )
+        registros = obtener_registros_mes([a["_id"] for a in alumnos], anio, mes) if alumnos else {}
+        secciones.append({"salon": nombre, "alumnos": alumnos, "registros": registros})
+
+    generado = datetime.now(timezone(timedelta(hours=-5))).strftime("%d/%m/%Y %H:%M")
+    pdf = generar_pdf(secciones, anio, mes, hoy, generado)
+    etiqueta = (salon or "todas-las-aulas").lower().replace(" ", "-").replace("ñ", "n")
+    return pdf, f"asistencia_{etiqueta}_{anio}-{mes:02d}.pdf"

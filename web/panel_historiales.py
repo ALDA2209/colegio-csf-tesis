@@ -5,7 +5,7 @@ que en la app movil:
 - Historial de C.E.: todo lo que analizo la camara en vivo de Convivencia
   escolar, con y sin alerta (lo que no tuvo novedad se borra solo a los 7 dias).
 """
-from datetime import date, datetime, timedelta, timezone
+from datetime import datetime
 
 from django.http import HttpResponse
 from django.shortcuts import render
@@ -14,14 +14,8 @@ from . import convivencia
 from .alumnos import alumnos_aprobados
 from .auth import requiere_personal, usuario_actual
 from .demo import SALONES, alumnos_del_registro, puede_marcar_registro_web, salon_registro_web
-from .registro_ml import (
-    ESTADOS_LABELS,
-    fecha_hoy_peru,
-    listar_registro_fecha,
-    obtener_registros_mes,
-    resumen_por_fechas,
-)
-from .reporte_asistencia import generar_pdf
+from .registro_ml import ESTADOS_LABELS, fecha_hoy_peru, listar_registro_fecha, resumen_por_fechas
+from .reporte_asistencia import armar_pdf
 
 
 def _fecha_txt(fecha_iso):
@@ -81,53 +75,13 @@ def _contexto_pdf_mes(salon):
     }
 
 
-def _mes_pedido(texto, hoy):
-    """Lee "AAAA-MM"; si no es valido o es un mes futuro, usa el mes de hoy."""
-    try:
-        anio, mes = (int(x) for x in texto.split("-"))
-        date(anio, mes, 1)
-    except (ValueError, AttributeError):
-        return hoy.year, hoy.month
-    if (anio, mes) > (hoy.year, hoy.month):
-        return hoy.year, hoy.month
-    return anio, mes
-
-
 @requiere_personal
 def panel_asistencia_pdf(request):
     """PDF mensual de la lista de asistencia. El docente baja el de su aula; la
     direccion puede elegir un aula o bajar todas (una hoja por aula)."""
-    hoy = fecha_hoy_peru()
-    anio, mes = _mes_pedido(request.GET.get("mes", ""), hoy)
-    salon = salon_registro_web(request)
-    if not salon:
-        pedido = request.GET.get("salon", "")
-        salon = pedido if pedido in SALONES else None
-
-    por_salon = {}
-    for a in alumnos_aprobados():
-        por_salon.setdefault(a.get("salon") or "Sin salón", []).append(a)
-    orden = SALONES + ["Sin salón"]
-    nombres = [salon] if salon else [s for s in orden if s in por_salon]
-    if not nombres:
-        nombres = [SALONES[0]]
-
-    secciones = []
-    for nombre in nombres:
-        alumnos = sorted(
-            por_salon.get(nombre, []),
-            key=lambda a: (a.get("apellidos", "").lower(), a.get("nombre", "").lower()),
-        )
-        registros = obtener_registros_mes([a["_id"] for a in alumnos], anio, mes) if alumnos else {}
-        secciones.append({"salon": nombre, "alumnos": alumnos, "registros": registros})
-
-    zona = timezone(timedelta(hours=-5))
-    generado = datetime.now(zona).strftime("%d/%m/%Y %H:%M")
-    pdf = generar_pdf(secciones, anio, mes, hoy, generado)
-    etiqueta = (salon or "todas-las-aulas").lower().replace(" ", "-").replace("ñ", "n")
-    nombre_archivo = f"asistencia_{etiqueta}_{anio}-{mes:02d}.pdf"
+    pdf, nombre = armar_pdf(salon_registro_web(request), request.GET.get("mes", ""), request.GET.get("salon", ""))
     respuesta = HttpResponse(pdf, content_type="application/pdf")
-    respuesta["Content-Disposition"] = f'attachment; filename="{nombre_archivo}"'
+    respuesta["Content-Disposition"] = f'attachment; filename="{nombre}"'
     return respuesta
 
 

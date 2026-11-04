@@ -62,6 +62,7 @@ urlpatterns = [
     path('api/movil/login/', movil.api_movil_login, name='api_movil_login'),
     path('api/movil/registro-ml/', movil.api_movil_registro_ml, name='api_movil_registro_ml'),
     path('api/movil/registro-ml/historial/', movil.api_movil_registro_ml_historial, name='api_movil_registro_ml_historial'),
+    path('api/movil/registro-ml/pdf/', movil.api_movil_registro_ml_pdf, name='api_movil_registro_ml_pdf'),
     path('api/movil/registro-ml/marcar/', movil.api_movil_marcar_registro_ml, name='api_movil_marcar_registro_ml'),
     path('api/movil/logout/', movil.api_movil_logout, name='api_movil_logout'),
     path('api/movil/perfil/', movil.api_movil_perfil, name='api_movil_perfil'),
