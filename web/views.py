@@ -11,7 +11,7 @@ from .alumnos import crear_alumno
 from .auth import confirmar_correo, registrar_usuario_publico
 from .captcha import captcha_activo, obtener_site_key, verificar_recaptcha
 from .correo import CORREO_ADMIN, enviar_correo
-from .solicitudes import crear_solicitud
+from .solicitudes import ASUNTO_LABELS, crear_solicitud
 
 def inicio(request):
     return render(request, 'web/index.html')
@@ -55,14 +55,22 @@ def contacto(request):
             edad = request.POST.get("edad", "")
             asunto = request.POST.get("asunto", "")
             mensaje = request.POST.get("mensaje", "")
-            cuerpo = "Nombre: " + nombre + " " + apellido + "\nCorreo: " + email + "\nTelefono: " + telefono + "\nEdad del nino: " + edad + "\nAsunto: " + asunto + "\n\nMensaje:\n" + mensaje
+            lineas = ["¡Tienes un mensaje nuevo desde la página web!", "",
+                      "Nombre: " + (nombre + " " + apellido).strip(), "Correo: " + email]
+            if telefono:
+                lineas.append("Teléfono: " + telefono)
+            if edad:
+                lineas.append("Edad del niño: " + edad)
+            lineas += ["Asunto: " + ASUNTO_LABELS.get(asunto, asunto), "", "Mensaje:", mensaje, "",
+                       "Para responderle, entra al panel, a la sección Asuntos."]
+            cuerpo = "\n".join(lineas)
 
             crear_solicitud({
                 "nombre": nombre, "apellido": apellido, "email": email, "telefono": telefono,
                 "edad": edad, "asunto": asunto, "mensaje": mensaje,
             })
 
-            enviar_correo(CORREO_ADMIN, "Nuevo mensaje - " + nombre + " " + apellido, cuerpo)
+            enviar_correo(CORREO_ADMIN, "Nuevo mensaje - " + nombre + " " + apellido, cuerpo, firma=False)
             enviado = True
     return render(request, "web/contacto.html", {
         "enviado": enviado,

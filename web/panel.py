@@ -22,7 +22,7 @@ from .auth import (
     usuario_rol,
 )
 from .captcha import captcha_activo, obtener_site_key, verificar_recaptcha
-from .correo import enviar_correo
+from .correo import cuerpo_registro_aprobado, cuerpo_respuesta_asunto, enviar_correo
 from .demo import nombres_alumnos_del_salon, resumen_dashboard_salon, salon_demo, salon_registro_web
 from .ml_asistencia import riesgo_inasistencia_alumnos
 from .movil import resumen_dashboard
@@ -290,7 +290,8 @@ def panel_marcar_atendida(request, solicitud_id):
             if usuario_familia:
                 enviar_push_a_usuario(usuario_familia["_id"], "Respuesta a tu solicitud", cuerpo)
 
-            enviar_correo(solicitud["email"], "Respuesta a tu solicitud - IEI Cuna Jardin Carlos Showing Ferrari", cuerpo)
+            enviar_correo(solicitud["email"], "Respuesta a tu solicitud - IEI Cuna Jardin Carlos Showing Ferrari",
+                           cuerpo_respuesta_asunto(solicitud.get("nombre", ""), respuesta_clave, fecha_visita))
         messages.success(request, "Solicitud marcada como atendida. Se notifico a la persona.")
     return redirect("panel_asuntos")
 
@@ -320,10 +321,7 @@ def panel_aprobar_registro(request, usuario_id):
             if usuario.get("email"):
                 link = request.build_absolute_uri(reverse("confirmar_correo", args=[usuario["token_confirmacion"]]))
                 print("LINK DE CONFIRMACION DE CORREO:", link)
-                cuerpo = ("Hola " + usuario.get("nombre", "") + ",\n\nTu registro fue aprobado por la institución.")
-                if nombres_hijos:
-                    cuerpo += " La inscripción de " + ", ".join(nombres_hijos) + " también quedó aprobada."
-                cuerpo += ("\n\nPara activar tu cuenta, confirma tu correo electrónico entrando a este link:\n\n" + link + "\n\nDespués de confirmarlo ya podrás iniciar sesión con tu usuario y contraseña" + (" y ver los registros de entrada/salida de tu hijo/a." if nombres_hijos else "."))
+                cuerpo = cuerpo_registro_aprobado(usuario.get("nombre", ""), nombres_hijos, link)
                 enviar_correo(usuario["email"], "Tu registro fue aprobado - confirma tu correo", cuerpo)
         messages.success(request, "Registro aprobado (junto con su hijo/a, si aplica). Se le envió el correo de confirmación.")
     return redirect("panel_matriculas")

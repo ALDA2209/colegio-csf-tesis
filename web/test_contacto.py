@@ -35,7 +35,7 @@ class ContactoTests(SimpleTestCase):
         self.assertNotIn("nombre_nino", guardado)
         self.assertEqual(guardado["edad"], "4")
         cuerpo = correo.call_args[0][2]
-        self.assertIn("Edad del nino: 4", cuerpo)
+        self.assertIn("Edad del niño: 4", cuerpo)
         self.assertNotIn("Nino:", cuerpo)
 
 

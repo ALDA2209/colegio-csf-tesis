@@ -15,14 +15,15 @@ via el header Reply-To.
 enviar_correo() recibe el mismo "cuerpo" en texto plano de siempre, y
 además arma automáticamente una version en HTML: cualquier linea que
 sea un link (http:// o https://) se convierte en un boton "Aceptar", las
-lineas "Etiqueta: valor" se agrupan en un recuadro y el resto queda como
-parrafos. El correo lleva el escudo y los colores del colegio. No hace falta tocar los
+lineas "Etiqueta: valor" llevan la etiqueta en negrita y el resto queda como
+parrafos, con un saludo y una firma amable. El correo lleva el escudo del colegio. No hace falta tocar los
 lugares donde ya se arma el cuerpo del correo (panel.py, views.py, etc).
 """
 
 import html
 import os
 import re
+from datetime import datetime
 
 import requests
 
@@ -38,74 +39,134 @@ NOMBRE_COLEGIO = "I.E.I. Cuna Jardín «Carlos Showing Ferrari»"
 
 # Colores del colegio (los mismos del sitio y del panel).
 AZUL = "#0D1B3E"
+AZUL_LINK = "#1a3270"
 AMARILLO = "#F5C800"
 GRIS_BORDE = "#E4E7EC"
-GRIS_FONDO = "#F2F4F7"
+GRIS_FONDO = "#F7F8FA"
 FUENTE = "font-family:Arial,Helvetica,sans-serif;"
 
 _URL_RE = re.compile(r"(https?://\S+)")
-# "Etiqueta: valor" (etiqueta corta, sin comas), ej. "Fecha propuesta: 2026-11-04"
+# "Etiqueta: valor" (etiqueta corta, sin comas), ej. "Correo: ana@mail.com"
 _CAMPO_RE = re.compile(r"^([^:,]{2,28}):\s+(\S.*)$")
 
-
-def _tabla_campos(campos):
-    filas = "".join(
-        '<tr><td style="{f}font-size:13px;color:#475467;padding:6px 12px 6px 14px;'
-        'white-space:nowrap;vertical-align:top;width:130px;">{k}</td>'
-        '<td style="{f}font-size:14px;color:#101828;padding:6px 14px 6px 0;'
-        'font-weight:bold;">{v}</td></tr>'.format(
-            f=FUENTE, k=html.escape(k), v=html.escape(v)
-        )
-        for k, v in campos
-    )
-    return (
-        '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" '
-        'style="background:{bg};border-radius:8px;margin:14px 0;">{filas}</table>'.format(
-            bg=GRIS_FONDO, filas=filas
-        )
-    )
+_MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio",
+          "agosto", "setiembre", "octubre", "noviembre", "diciembre"]
+_DIAS = ["lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo"]
 
 
-def _texto_a_html(cuerpo):
-    """Convierte el cuerpo en texto plano a un correo HTML con el escudo y los
-    colores del colegio. Un link se muestra como boton "Aceptar"; las lineas
-    "Etiqueta: valor" se agrupan en un recuadro; el resto son parrafos.
+def fecha_legible(iso):
+    """'2026-11-04' -> 'miércoles 4 de noviembre de 2026'. Si no se entiende
+    la fecha, la devuelve tal cual."""
+    try:
+        d = datetime.strptime(iso, "%Y-%m-%d").date()
+    except (ValueError, TypeError):
+        return iso
+    return "{} {} de {} de {}".format(_DIAS[d.weekday()], d.day, _MESES[d.month - 1], d.year)
+
+
+def _primer_nombre(nombre):
+    partes = (nombre or "").strip().split()
+    return partes[0].capitalize() if partes else ""
+
+
+def _saludo(nombre):
+    n = _primer_nombre(nombre)
+    return "¡Hola, {}!".format(n) if n else "¡Hola!"
+
+
+def cuerpo_respuesta_asunto(nombre, clave, fecha_visita=""):
+    """Texto amigable para la respuesta a una solicitud de contacto (Asuntos)."""
+    fecha = fecha_legible(fecha_visita) if fecha_visita else ""
+    partes = [_saludo(nombre), "Gracias por escribirnos."]
+    if clave == "aprobada":
+        if fecha:
+            partes.append("Con mucho gusto te confirmamos tu solicitud: te esperamos en el colegio el {}. Será un gusto recibirte.".format(fecha))
+        else:
+            partes.append("Con mucho gusto te confirmamos tu solicitud. Muy pronto te avisaremos la fecha de tu visita.")
+    else:
+        textos = {
+            "sin_cupo": "Por el momento no tenemos vacantes disponibles, pero te avisaremos apenas haya un cupo.",
+            "mas_info": "Recibimos tu mensaje y alguien de nuestro equipo se pondrá en contacto contigo muy pronto para darte más información.",
+            "recibido": "Recibimos tu solicitud y te responderemos pronto.",
+        }
+        partes.append(textos.get(clave, "Tu solicitud ya fue atendida por el colegio."))
+        if fecha:
+            partes.append("Fecha propuesta para tu visita: {}.".format(fecha))
+    return "\n\n".join(partes)
+
+
+def cuerpo_registro_aprobado(nombre, nombres_hijos, link):
+    """Texto amigable para avisar que el registro fue aprobado (con el link
+    para activar la cuenta, que se muestra como enlace de texto)."""
+    aprobado = "Tu registro fue aprobado. ¡Qué alegría tenerte en nuestra comunidad!"
+    if nombres_hijos:
+        aprobado += " La inscripción de " + ", ".join(nombres_hijos) + " también quedó aprobada."
+    final = "Cuando lo hagas, ya podrás iniciar sesión con tu usuario y contraseña" + (
+        " y ver los registros de entrada y salida de tu hijo/a." if nombres_hijos else ".")
+    return "\n\n".join([
+        _saludo(nombre), aprobado,
+        "Solo falta un paso para que puedas entrar: confirma tu correo en este enlace.",
+        link, final,
+    ])
+
+
+def _p(texto, estilo):
+    return '<p style="{f}{e}">{t}</p>'.format(f=FUENTE, e=estilo, t=texto)
+
+
+def _texto_a_html(cuerpo, firma=True):
+    """Convierte el cuerpo en texto plano a un correo HTML sencillo y calido,
+    con el escudo del colegio. El primer renglon que empieza con "¡" u "Hola"
+    es el saludo; un link se muestra como enlace de texto; las lineas
+    "Etiqueta: valor" van con la etiqueta en negrita; el resto son parrafos.
     Todo el texto se escapa para que un mensaje externo no pueda meter HTML."""
     bloques = []
     campos = []
 
     def cerrar_campos():
         if campos:
-            bloques.append(_tabla_campos(campos))
+            filas = "".join(
+                _p("<b>{}:</b> {}".format(html.escape(k), html.escape(v)),
+                   "font-size:15px;color:#344054;line-height:1.5;margin:3px 0;")
+                for k, v in campos)
+            bloques.append('<div style="margin:12px 0;">' + filas + "</div>")
             campos.clear()
 
+    saludo_hecho = False
     for linea in cuerpo.split("\n"):
-        linea = linea.rstrip()
-        m = _URL_RE.search(linea)
+        linea = linea.strip()
+        # Solo una linea que es unicamente un link se muestra como enlace
+        # (el de activar la cuenta); en los avisos internos queda como texto.
+        m = _URL_RE.fullmatch(linea) if firma else None
         if m:
             cerrar_campos()
             url = html.escape(m.group(1), quote=True)
-            bloques.append(
-                '<p style="text-align:center;margin:26px 0;">'
-                '<a href="{url}" style="background-color:{am};color:{az};'
-                'padding:14px 36px;border-radius:8px;text-decoration:none;{f}'
-                'font-size:16px;font-weight:bold;display:inline-block;">'
-                "Aceptar</a></p>".format(url=url, am=AMARILLO, az=AZUL, f=FUENTE)
-            )
+            bloques.append(_p(
+                '<a href="{u}" style="color:{c};font-weight:bold;text-decoration:underline;">'
+                "Activar mi cuenta</a>".format(u=url, c=AZUL_LINK),
+                "font-size:17px;margin:18px 0;"))
             continue
-        c = _CAMPO_RE.match(linea.strip())
+        c = _CAMPO_RE.match(linea)
         if c:
             campos.append((c.group(1), c.group(2)))
             continue
         cerrar_campos()
-        if not linea.strip():
+        if not linea:
             continue
-        if linea.strip().endswith(":"):
-            estilo = "font-size:13px;color:#475467;font-weight:bold;margin:16px 0 4px;"
+        txt = html.escape(linea)
+        if not saludo_hecho and (linea.startswith("¡") or linea.startswith("Hola")):
+            saludo_hecho = True
+            bloques.append(_p(txt, "font-size:22px;font-weight:bold;color:{};margin:10px 0 8px;".format(AZUL)))
+        elif linea.endswith(":"):
+            bloques.append(_p(txt, "font-size:14px;color:{};font-weight:bold;margin:16px 0 4px;".format(AZUL)))
         else:
-            estilo = "font-size:15px;color:#101828;line-height:1.6;margin:10px 0;"
-        bloques.append('<p style="{f}{e}">{t}</p>'.format(f=FUENTE, e=estilo, t=html.escape(linea.strip())))
+            bloques.append(_p(txt, "font-size:16px;color:#344054;line-height:1.65;margin:10px 0;"))
     cerrar_campos()
+
+    if firma:
+        bloques.append(_p(
+            "Con cariño,<br><b style=\"color:{}\">Equipo de {}</b>".format(AZUL, html.escape(NOMBRE_COLEGIO)),
+            "font-size:15px;color:#344054;line-height:1.6;margin:26px 0 8px;"))
 
     return (
         '<!DOCTYPE html><html lang="es"><head><meta charset="utf-8">'
@@ -115,30 +176,30 @@ def _texto_a_html(cuerpo):
         'style="background:{fondo};padding:24px 12px;"><tr><td align="center">'
         '<table role="presentation" width="560" cellpadding="0" cellspacing="0" '
         'style="max-width:560px;width:100%;background:#ffffff;border:1px solid {borde};'
-        'border-radius:12px;overflow:hidden;">'
-        # encabezado con el escudo
-        '<tr><td align="center" style="background:{azul};padding:26px 20px 20px;">'
-        '<img src="{logo}" width="76" alt="Escudo del colegio" '
-        'style="display:block;margin:0 auto 12px;border:0;height:auto;">'
-        '<div style="{f}font-size:17px;font-weight:bold;color:#ffffff;line-height:1.3;">{nombre}</div>'
-        '<div style="{f}font-size:12px;color:{am};letter-spacing:2px;margin-top:6px;">HUÁNUCO</div>'
+        'border-top:5px solid {am};border-radius:14px;">'
+        # escudo y nombre
+        '<tr><td align="center" style="padding:28px 30px 4px;">'
+        '<img src="{logo}" width="64" alt="Escudo del colegio" '
+        'style="display:block;margin:0 auto 10px;border:0;height:auto;">'
+        '<div style="{f}font-size:14px;font-weight:bold;color:{azul};letter-spacing:.3px;">{nombre}</div>'
         '</td></tr>'
-        '<tr><td style="background:{am};height:4px;line-height:4px;font-size:0;">&nbsp;</td></tr>'
         # cuerpo
-        '<tr><td style="padding:24px 30px 10px;">{cuerpo}</td></tr>'
+        '<tr><td style="padding:10px 36px 14px;">{cuerpo}</td></tr>'
         # pie
-        '<tr><td style="padding:16px 30px 22px;border-top:1px solid {borde};">'
+        '<tr><td style="padding:14px 30px 20px;border-top:1px solid {borde};">'
         '<p style="{f}font-size:12px;color:#667085;line-height:1.5;margin:0;text-align:center;">'
-        "Mensaje automático de {nombre}.<br>Si tienes alguna duda, responde a este correo."
+        "{pie}"
         "</p></td></tr>"
         "</table></td></tr></table></body></html>"
     ).format(
+        pie=("Si tienes alguna duda, solo responde a este correo." if firma
+             else "Aviso automático del sistema del colegio."),
         fondo=GRIS_FONDO, borde=GRIS_BORDE, azul=AZUL, am=AMARILLO, f=FUENTE,
         logo=LOGO_URL, nombre=html.escape(NOMBRE_COLEGIO), cuerpo="".join(bloques),
     )
 
 
-def enviar_correo(destinatario, asunto, cuerpo):
+def enviar_correo(destinatario, asunto, cuerpo, firma=True):
     api_key = os.environ.get("BREVO_API_KEY", "")
     url = "https://api.brevo.com/v3/smtp/email"
     headers = {
@@ -152,7 +213,7 @@ def enviar_correo(destinatario, asunto, cuerpo):
         "replyTo": {"email": RESPONDER_A},
         "subject": asunto,
         "textContent": cuerpo,
-        "htmlContent": _texto_a_html(cuerpo),
+        "htmlContent": _texto_a_html(cuerpo, firma=firma),
     }
     response = requests.post(url, json=data, headers=headers)
     print("BREVO RESPONSE:", response.status_code, response.text)

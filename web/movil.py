@@ -53,7 +53,7 @@ from .auth import (
     registrar_historial_matricula,
 )
 from .convivencia import contar_alertas
-from .correo import enviar_correo
+from .correo import cuerpo_registro_aprobado, cuerpo_respuesta_asunto, enviar_correo
 from .demo import (
     alumnos_del_registro,
     hay_familia_demo,
@@ -695,15 +695,7 @@ def api_movil_aprobar_registro(request, usuario_id):
 
     if usuario.get("email"):
         link = request.build_absolute_uri(reverse("confirmar_correo", args=[usuario["token_confirmacion"]]))
-        cuerpo = "Hola " + usuario.get("nombre", "") + ",\n\nTu registro fue aprobado por la institucion."
-        if nombres_hijos:
-            cuerpo += " La inscripcion de " + ", ".join(nombres_hijos) + " tambien quedo aprobada."
-        cuerpo += (
-            "\n\nPara activar tu cuenta, confirma tu correo electronico entrando a este link:\n\n"
-            + link
-            + "\n\nDespues de confirmarlo ya podras iniciar sesion con tu usuario y contrasena"
-            + (" y ver los registros de entrada/salida de tu hijo/a." if nombres_hijos else ".")
-        )
+        cuerpo = cuerpo_registro_aprobado(usuario.get("nombre", ""), nombres_hijos, link)
         enviar_correo(usuario["email"], "Tu registro fue aprobado - confirma tu correo", cuerpo)
 
     return JsonResponse({"ok": True})
@@ -807,7 +799,8 @@ def api_movil_atender_solicitud(request, solicitud_id):
         usuario_familia = buscar_usuario_familia_por_correo(solicitud["email"])
         if usuario_familia:
             enviar_push_a_usuario(usuario_familia["_id"], "Respuesta a tu solicitud", cuerpo)
-        enviar_correo(solicitud["email"], "Respuesta a tu solicitud - IEI Cuna Jardin Carlos Showing Ferrari", cuerpo)
+        enviar_correo(solicitud["email"], "Respuesta a tu solicitud - IEI Cuna Jardin Carlos Showing Ferrari",
+                       cuerpo_respuesta_asunto(solicitud.get("nombre", ""), respuesta_clave, fecha_visita))
 
     return JsonResponse({"ok": True})
 
