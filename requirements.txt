@@ -17,3 +17,5 @@ firebase-admin==7.5.0
 google-genai==2.23.0
 scikit-learn==1.8.0
 reportlab==5.0.1
+openpyxl==3.1.5
+et_xmlfile==2.0.0

@@ -174,12 +174,13 @@ def _mes_pedido(texto, hoy):
     return anio, mes
 
 
-def armar_pdf(salon_fijo, mes_txt, salon_pedido):
-    """Devuelve (bytes del PDF, nombre del archivo) del mes pedido ("AAAA-MM"; si no
-    es valido, el mes de hoy).
+def _secciones_del_mes(salon_fijo, mes_txt, salon_pedido):
+    """Junta, por aula, los alumnos y lo marcado en el mes pedido ("AAAA-MM"; si no es
+    valido, el mes de hoy).
 
     salon_fijo es el aula del docente. Si es None (direccion), se usa salon_pedido
-    (un aula) o, si tampoco viene, todas las aulas, una hoja por aula."""
+    (un aula) o, si tampoco viene, todas las aulas, una hoja por aula.
+    Devuelve (secciones, anio, mes, hoy, generado, salon)."""
     from datetime import datetime, timedelta, timezone
 
     from .alumnos import alumnos_aprobados
@@ -208,6 +209,162 @@ def armar_pdf(salon_fijo, mes_txt, salon_pedido):
         secciones.append({"salon": nombre, "alumnos": alumnos, "registros": registros})
 
     generado = datetime.now(timezone(timedelta(hours=-5))).strftime("%d/%m/%Y %H:%M")
-    pdf = generar_pdf(secciones, anio, mes, hoy, generado)
+    return secciones, anio, mes, hoy, generado, salon
+
+
+def _nombre_archivo(salon, anio, mes):
     etiqueta = (salon or "todas-las-aulas").lower().replace(" ", "-").replace("ñ", "n")
-    return pdf, f"asistencia_{etiqueta}_{anio}-{mes:02d}.pdf"
+    return f"asistencia_{etiqueta}_{anio}-{mes:02d}"
+
+
+def armar_pdf(salon_fijo, mes_txt, salon_pedido):
+    """Devuelve (bytes del PDF, nombre del archivo) del mes pedido."""
+    secciones, anio, mes, hoy, generado, salon = _secciones_del_mes(salon_fijo, mes_txt, salon_pedido)
+    return generar_pdf(secciones, anio, mes, hoy, generado), _nombre_archivo(salon, anio, mes) + ".pdf"
+
+
+# Colores del Excel (iguales a los del PDF)
+_XL_AZUL = "0D1B3E"
+_XL_LINEA = "CBD5E1"
+_XL_GRIS = "64748B"
+_XL_FONDO = {"F": "FEE2E2", "T": "FEF3C7", "J": "DBEAFE"}
+_XL_TEXTO = {"A": "15803D", "F": "B91C1C", "T": "B45309", "J": "1D4ED8"}
+TIPO_XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+
+
+def _nombre_hoja(salon, usados):
+    """Nombre valido y no repetido para una hoja de Excel (maximo 31 letras, sin []:*?/\\)."""
+    limpio = "".join(c for c in salon if c not in "[]:*?/\\").strip() or "Aula"
+    limpio = limpio[:31]
+    base, n = limpio, 2
+    while limpio.lower() in usados:
+        limpio = f"{base[:28]} {n}"
+        n += 1
+    usados.add(limpio.lower())
+    return limpio
+
+
+def generar_xlsx(secciones, anio, mes, hoy, generado_txt):
+    """Mismo reporte que el PDF, en Excel: una hoja por aula, un alumno por fila y un
+    dia de clases por columna (A, F, T, J), con los totales de cada alumno al final.
+    Tiene filtros y la cabecera fija para poder ordenar y copiar. Devuelve los bytes."""
+    from openpyxl import Workbook
+    from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
+    from openpyxl.utils import get_column_letter
+    from openpyxl.worksheet.properties import PageSetupProperties
+
+    libro = Workbook()
+    libro.remove(libro.active)
+    libro.properties.title = f"Asistencia {MESES[mes - 1]} {anio}"
+    libro.properties.creator = "IEI Carlos Showing Ferrari"
+
+    lado = Side(style="thin", color=_XL_LINEA)
+    bordes = Border(left=lado, right=lado, top=lado, bottom=lado)
+    separador = Side(style="medium", color=_XL_AZUL)
+    centro = Alignment(horizontal="center", vertical="center", wrap_text=True)
+    usados = set()
+
+    for sec in secciones:
+        ws = libro.create_sheet(_nombre_hoja(sec["salon"], usados))
+        alumnos = sec["alumnos"]
+        registros = sec["registros"]
+        todas = {f for marcas in registros.values() for f in marcas}
+        dias = dias_del_reporte(anio, mes, hoy, todas)
+        con_lista = sum(1 for d in dias if d.isoformat() in todas)
+        dias_txt = f"{con_lista} día{'s' if con_lista != 1 else ''} con lista"
+        alcance = (
+            f"Mes completo ({dias_txt})"
+            if (anio, mes) < (hoy.year, hoy.month)
+            else f"Datos hasta el {hoy.strftime('%d/%m/%Y')} ({dias_txt})"
+        )
+
+        ws["A1"] = "Asistencia mensual — Registro de asistencia"
+        ws["A1"].font = Font(name="Calibri", size=15, bold=True, color=_XL_AZUL)
+        ws["A2"] = (
+            f"IEI Cuna Jardín “Carlos Showing Ferrari” · Aula: {sec['salon']} · "
+            f"{MESES[mes - 1].capitalize()} de {anio} · {len(alumnos)} alumno{'s' if len(alumnos) != 1 else ''}"
+        )
+        ws["A3"] = f"{alcance}. Generado el {generado_txt}."
+        for celda in ("A2", "A3"):
+            ws[celda].font = Font(name="Calibri", size=10, color=_XL_GRIS)
+
+        fila_cab = 5
+        if not alumnos:
+            ws.cell(row=fila_cab, column=1, value="No hay alumnos inscritos en esta aula.").font = Font(
+                name="Calibri", size=10, color=_XL_GRIS
+            )
+            ws.column_dimensions["A"].width = 12
+            continue
+
+        cabecera = ["N°", "Apellidos y nombres"] + [f"{d.day:02d}\n{INICIAL_DIA[d.weekday()]}" for d in dias] + ["A", "F", "T", "J"]
+        ultima = len(cabecera)
+        primera_total = ultima - 3
+        for c, texto in enumerate(cabecera, start=1):
+            x = ws.cell(row=fila_cab, column=c, value=texto)
+            x.font = Font(name="Calibri", size=10, bold=True, color="FFFFFF")
+            x.fill = PatternFill("solid", fgColor=_XL_AZUL)
+            x.alignment = centro
+            x.border = bordes
+        ws.row_dimensions[fila_cab].height = 30
+
+        for i, a in enumerate(alumnos, start=1):
+            fila = fila_cab + i
+            marcas = registros.get(a["_id"], {})
+            nombre = f"{a.get('apellidos', '')} {a.get('nombre', '')}".strip()
+            total = {"A": 0, "F": 0, "T": 0, "J": 0}
+            ws.cell(row=fila, column=1, value=i).alignment = centro
+            ws.cell(row=fila, column=2, value=nombre).alignment = Alignment(horizontal="left", vertical="center")
+            for c, d in enumerate(dias, start=3):
+                letra = LETRAS.get(marcas.get(d.isoformat()), "")
+                x = ws.cell(row=fila, column=c, value=letra or None)
+                x.alignment = centro
+                if letra:
+                    total[letra] += 1
+                    x.font = Font(name="Calibri", size=10, bold=True, color=_XL_TEXTO[letra])
+                    if letra in _XL_FONDO:
+                        x.fill = PatternFill("solid", fgColor=_XL_FONDO[letra])
+            for k, letra in enumerate(("A", "F", "T", "J")):
+                x = ws.cell(row=fila, column=primera_total + k, value=total[letra])
+                x.alignment = centro
+                x.font = Font(name="Calibri", size=10, bold=True, color=_XL_TEXTO[letra])
+            for c in range(1, ultima + 1):
+                x = ws.cell(row=fila, column=c)
+                x.border = Border(
+                    left=separador if c == primera_total else lado, right=lado, top=lado, bottom=lado
+                )
+
+        ultima_fila = fila_cab + len(alumnos)
+        ws.cell(row=ultima_fila + 2, column=1, value=(
+            "A = asistió   F = no asistió (falta)   T = tardanza   J = justificó   "
+            "Casilla en blanco = sin marcar (por ejemplo, un feriado). "
+            "Las cuatro últimas columnas son los totales de cada alumno. "
+            "Esta hoja sirve de guía para registrar la asistencia mensual en el SIAGIE."
+        )).font = Font(name="Calibri", size=9, color=_XL_GRIS)
+
+        ws.column_dimensions["A"].width = 5
+        ws.column_dimensions["B"].width = 36
+        for c in range(3, ultima + 1):
+            ws.column_dimensions[get_column_letter(c)].width = 4.6
+        ws.freeze_panes = ws.cell(row=fila_cab + 1, column=3)
+        ws.auto_filter.ref = f"A{fila_cab}:{get_column_letter(ultima)}{ultima_fila}"
+        ws.sheet_view.showGridLines = False
+        ws.page_setup.orientation = "landscape"
+        ws.page_setup.paperSize = ws.PAPERSIZE_A4
+        ws.page_setup.fitToWidth = 1
+        ws.page_setup.fitToHeight = 0
+        ws.sheet_properties.pageSetUpPr = PageSetupProperties(fitToPage=True)
+        ws.print_title_rows = f"{fila_cab}:{fila_cab}"
+
+    salida = io.BytesIO()
+    libro.save(salida)
+    return salida.getvalue()
+
+
+def armar_reporte(salon_fijo, mes_txt, salon_pedido, formato="pdf"):
+    """Devuelve (contenido, nombre del archivo, tipo) del reporte del mes, en PDF o,
+    si formato es "excel", en Excel. Cualquier otro formato da PDF."""
+    secciones, anio, mes, hoy, generado, salon = _secciones_del_mes(salon_fijo, mes_txt, salon_pedido)
+    nombre = _nombre_archivo(salon, anio, mes)
+    if (formato or "").lower() == "excel":
+        return generar_xlsx(secciones, anio, mes, hoy, generado), nombre + ".xlsx", TIPO_XLSX
+    return generar_pdf(secciones, anio, mes, hoy, generado), nombre + ".pdf", "application/pdf"
