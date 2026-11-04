@@ -247,7 +247,8 @@ def _nombre_hoja(salon, usados):
 def generar_xlsx(secciones, anio, mes, hoy, generado_txt):
     """Mismo reporte que el PDF, en Excel: una hoja por aula, un alumno por fila y un
     dia de clases por columna (A, F, T, J), con los totales de cada alumno al final.
-    Tiene filtros y la cabecera fija para poder ordenar y copiar. Devuelve los bytes."""
+    Quedan fijas la cabecera y la columna de nombres para no perderse al desplazarse.
+    Devuelve los bytes del archivo."""
     from openpyxl import Workbook
     from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
     from openpyxl.utils import get_column_letter
@@ -262,6 +263,7 @@ def generar_xlsx(secciones, anio, mes, hoy, generado_txt):
     bordes = Border(left=lado, right=lado, top=lado, bottom=lado)
     separador = Side(style="medium", color=_XL_AZUL)
     centro = Alignment(horizontal="center", vertical="center", wrap_text=True)
+    nota = Font(name="Calibri", size=9, color=_XL_GRIS)
     usados = set()
 
     for sec in secciones:
@@ -279,20 +281,19 @@ def generar_xlsx(secciones, anio, mes, hoy, generado_txt):
         )
 
         ws["A1"] = "Asistencia mensual — Registro de asistencia"
-        ws["A1"].font = Font(name="Calibri", size=15, bold=True, color=_XL_AZUL)
+        ws["A1"].font = Font(name="Calibri", size=14, bold=True, color=_XL_AZUL)
         ws["A2"] = (
-            f"IEI Cuna Jardín “Carlos Showing Ferrari” · Aula: {sec['salon']} · "
-            f"{MESES[mes - 1].capitalize()} de {anio} · {len(alumnos)} alumno{'s' if len(alumnos) != 1 else ''}"
+            f"Aula: {sec['salon']} · {MESES[mes - 1].capitalize()} de {anio} · "
+            f"{len(alumnos)} alumno{'s' if len(alumnos) != 1 else ''} · {alcance}"
         )
-        ws["A3"] = f"{alcance}. Generado el {generado_txt}."
-        for celda in ("A2", "A3"):
-            ws[celda].font = Font(name="Calibri", size=10, color=_XL_GRIS)
+        ws["A2"].font = Font(name="Calibri", size=10, color=_XL_GRIS)
+        ws["A2"].alignment = Alignment(vertical="center")
+        ws.row_dimensions[1].height = 22
+        ws.row_dimensions[2].height = 22
 
-        fila_cab = 5
+        fila_cab = 3
         if not alumnos:
-            ws.cell(row=fila_cab, column=1, value="No hay alumnos inscritos en esta aula.").font = Font(
-                name="Calibri", size=10, color=_XL_GRIS
-            )
+            ws.cell(row=fila_cab, column=1, value="No hay alumnos inscritos en esta aula.").font = nota
             ws.column_dimensions["A"].width = 12
             continue
 
@@ -305,7 +306,7 @@ def generar_xlsx(secciones, anio, mes, hoy, generado_txt):
             x.fill = PatternFill("solid", fgColor=_XL_AZUL)
             x.alignment = centro
             x.border = bordes
-        ws.row_dimensions[fila_cab].height = 30
+        ws.row_dimensions[fila_cab].height = 32
 
         for i, a in enumerate(alumnos, start=1):
             fila = fila_cab + i
@@ -313,7 +314,7 @@ def generar_xlsx(secciones, anio, mes, hoy, generado_txt):
             nombre = f"{a.get('apellidos', '')} {a.get('nombre', '')}".strip()
             total = {"A": 0, "F": 0, "T": 0, "J": 0}
             ws.cell(row=fila, column=1, value=i).alignment = centro
-            ws.cell(row=fila, column=2, value=nombre).alignment = Alignment(horizontal="left", vertical="center")
+            ws.cell(row=fila, column=2, value=nombre).alignment = Alignment(horizontal="left", vertical="center", indent=1)
             for c, d in enumerate(dias, start=3):
                 letra = LETRAS.get(marcas.get(d.isoformat()), "")
                 x = ws.cell(row=fila, column=c, value=letra or None)
@@ -328,25 +329,27 @@ def generar_xlsx(secciones, anio, mes, hoy, generado_txt):
                 x.alignment = centro
                 x.font = Font(name="Calibri", size=10, bold=True, color=_XL_TEXTO[letra])
             for c in range(1, ultima + 1):
-                x = ws.cell(row=fila, column=c)
-                x.border = Border(
+                ws.cell(row=fila, column=c).border = Border(
                     left=separador if c == primera_total else lado, right=lado, top=lado, bottom=lado
                 )
+            ws.row_dimensions[fila].height = 18
 
         ultima_fila = fila_cab + len(alumnos)
-        ws.cell(row=ultima_fila + 2, column=1, value=(
-            "A = asistió   F = no asistió (falta)   T = tardanza   J = justificó   "
-            "Casilla en blanco = sin marcar (por ejemplo, un feriado). "
-            "Las cuatro últimas columnas son los totales de cada alumno. "
-            "Esta hoja sirve de guía para registrar la asistencia mensual en el SIAGIE."
-        )).font = Font(name="Calibri", size=9, color=_XL_GRIS)
+        notas = (
+            "A = asistió   ·   F = no asistió (falta)   ·   T = tardanza   ·   J = justificó",
+            "Casilla en blanco = sin marcar (por ejemplo, un feriado).",
+            "Las cuatro últimas columnas son los totales de cada alumno.",
+            "Esta hoja sirve de guía para registrar la asistencia mensual en el SIAGIE.",
+            f"IEI Cuna Jardín “Carlos Showing Ferrari” · Generado el {generado_txt}.",
+        )
+        for k, texto in enumerate(notas):
+            ws.cell(row=ultima_fila + 2 + k, column=1, value=texto).font = nota
 
-        ws.column_dimensions["A"].width = 5
-        ws.column_dimensions["B"].width = 36
+        ws.column_dimensions["A"].width = 6
+        ws.column_dimensions["B"].width = 38
         for c in range(3, ultima + 1):
-            ws.column_dimensions[get_column_letter(c)].width = 4.6
+            ws.column_dimensions[get_column_letter(c)].width = 5.4
         ws.freeze_panes = ws.cell(row=fila_cab + 1, column=3)
-        ws.auto_filter.ref = f"A{fila_cab}:{get_column_letter(ultima)}{ultima_fila}"
         ws.sheet_view.showGridLines = False
         ws.page_setup.orientation = "landscape"
         ws.page_setup.paperSize = ws.PAPERSIZE_A4
