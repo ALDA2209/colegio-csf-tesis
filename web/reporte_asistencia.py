@@ -350,7 +350,6 @@ def generar_xlsx(secciones, anio, mes, hoy, generado_txt):
         for c in range(3, ultima + 1):
             ws.column_dimensions[get_column_letter(c)].width = 5.4
         ws.freeze_panes = ws.cell(row=fila_cab + 1, column=3)
-        ws.sheet_view.showGridLines = False
         ws.page_setup.orientation = "landscape"
         ws.page_setup.paperSize = ws.PAPERSIZE_A4
         ws.page_setup.fitToWidth = 1
