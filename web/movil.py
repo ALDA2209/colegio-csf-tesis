@@ -898,14 +898,19 @@ def api_movil_registro_ml_historial(request):
 @requiere_token_movil
 @requiere_personal_movil
 def api_movil_registro_ml_pdf(request):
-    """PDF mensual de la lista de asistencia (el mismo del panel web). ?mes=AAAA-MM
-    (por defecto, este mes). El docente recibe el de su aula; la direccion, el de
-    todas las aulas o el de una (?salon=)."""
+    """Reporte mensual de la lista de asistencia (el mismo del panel web), en PDF o,
+    con ?formato=excel, en Excel. ?mes=AAAA-MM (por defecto, este mes). El docente
+    recibe el de su aula; la direccion, el de todas las aulas o el de una (?salon=)."""
     from django.http import HttpResponse
-    from .reporte_asistencia import armar_pdf
+    from .reporte_asistencia import armar_reporte
 
-    pdf, nombre = armar_pdf(salon_registro_movil(request), request.GET.get("mes", ""), request.GET.get("salon", ""))
-    respuesta = HttpResponse(pdf, content_type="application/pdf")
+    contenido, nombre, tipo = armar_reporte(
+        salon_registro_movil(request),
+        request.GET.get("mes", ""),
+        request.GET.get("salon", ""),
+        request.GET.get("formato", ""),
+    )
+    respuesta = HttpResponse(contenido, content_type=tipo)
     respuesta["Content-Disposition"] = f'attachment; filename="{nombre}"'
     return respuesta
 
