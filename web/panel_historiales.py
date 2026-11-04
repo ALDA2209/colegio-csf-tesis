@@ -15,7 +15,7 @@ from .alumnos import alumnos_aprobados
 from .auth import requiere_personal, usuario_actual
 from .demo import SALONES, alumnos_del_registro, puede_marcar_registro_web, salon_registro_web
 from .registro_ml import ESTADOS_LABELS, fecha_hoy_peru, listar_registro_fecha, resumen_por_fechas
-from .reporte_asistencia import armar_pdf
+from .reporte_asistencia import armar_reporte
 
 
 def _fecha_txt(fecha_iso):
@@ -77,10 +77,16 @@ def _contexto_pdf_mes(salon):
 
 @requiere_personal
 def panel_asistencia_pdf(request):
-    """PDF mensual de la lista de asistencia. El docente baja el de su aula; la
-    direccion puede elegir un aula o bajar todas (una hoja por aula)."""
-    pdf, nombre = armar_pdf(salon_registro_web(request), request.GET.get("mes", ""), request.GET.get("salon", ""))
-    respuesta = HttpResponse(pdf, content_type="application/pdf")
+    """Reporte mensual de la lista de asistencia, en PDF (lo normal) o en Excel
+    (?formato=excel). El docente baja el de su aula; la direccion puede elegir un
+    aula o bajar todas (una hoja por aula)."""
+    contenido, nombre, tipo = armar_reporte(
+        salon_registro_web(request),
+        request.GET.get("mes", ""),
+        request.GET.get("salon", ""),
+        request.GET.get("formato", ""),
+    )
+    respuesta = HttpResponse(contenido, content_type=tipo)
     respuesta["Content-Disposition"] = f'attachment; filename="{nombre}"'
     return respuesta
 
