@@ -39,7 +39,7 @@
           <ol style="margin:0; padding-left:20px; line-height:1.55;" id="pasos-lista">
             <li>Completas este formulario con tus datos y los de tu hijo/a.</li>
             <li>La administración del colegio revisa tu cuenta y la inscripción de tu hijo/a, y las aprueba o las rechaza.</li>
-            <li>Si se aprueba, te llega un correo para confirmar tu cuenta.</li>
+            <li>Si se aprueba, te llega un correo de bienvenida y tu cuenta queda lista.</li>
             <li>Inicias sesión y ves sus entradas y salidas desde el panel o la app.</li>
           </ol>
           <p id="pasos-aviso" style="margin:10px 0 0; font-size:0.85rem;"><strong>Importante:</strong> la inscripción no reemplaza la matrícula oficial ni garantiza vacante. La matrícula se hace con el colegio según el proceso del Ministerio de Educación.</p>
@@ -133,7 +133,7 @@
     <div style="background:#fff;border-radius:16px;padding:40px;max-width:440px;text-align:center;box-shadow:0 8px 32px rgba(0,0,0,0.2);">
       <div style="font-size:60px;">🕓</div>
       <h2 style="color:#1a3a5c;margin:16px 0 8px;">¡Solicitud recibida!</h2>
-      <p style="color:#555;">La administración del colegio va a revisar tu solicitud (tu cuenta y, si eres familia, la inscripción del alumno/a). En cuanto sea aprobada, te enviaremos un correo con un link para confirmar tu cuenta y poder iniciar sesión.</p>
+      <p style="color:#555;">La administración del colegio va a revisar tu solicitud (tu cuenta y, si eres familia, la inscripción del alumno/a). En cuanto sea aprobada, te enviaremos un correo de bienvenida y ya podrás iniciar sesión.</p>
       <button onclick="document.getElementById('modal-registrado').style.display='none'" style="margin-top:20px;background:#f5c500;color:#1a3a5c;border:none;padding:12px 32px;border-radius:8px;font-weight:700;font-size:16px;cursor:pointer;">Entendido</button>
     </div>
   </div>
@@ -168,8 +168,8 @@
       var lista = document.getElementById('pasos-lista');
       if (lista) {
         var pasos = esFamilia
-          ? ['Completas este formulario con tus datos y los de tu hijo/a.', 'La administración del colegio revisa tu cuenta y la inscripción de tu hijo/a, y las aprueba o las rechaza.', 'Si se aprueba, te llega un correo para confirmar tu cuenta.', 'Inicias sesión y ves sus entradas y salidas desde el panel o la app.']
-          : ['Completas este formulario con tus datos.', 'La administración del colegio revisa la solicitud y la aprueba o la rechaza.', 'Si se aprueba, te llega un correo para confirmar tu cuenta.', 'Inicias sesión y usas el panel o la app del personal.'];
+          ? ['Completas este formulario con tus datos y los de tu hijo/a.', 'La administración del colegio revisa tu cuenta y la inscripción de tu hijo/a, y las aprueba o las rechaza.', 'Si se aprueba, te llega un correo de bienvenida y tu cuenta queda lista.', 'Inicias sesión y ves sus entradas y salidas desde el panel o la app.']
+          : ['Completas este formulario con tus datos.', 'La administración del colegio revisa la solicitud y la aprueba o la rechaza.', 'Si se aprueba, te llega un correo de bienvenida y tu cuenta queda lista.', 'Inicias sesión y usas el panel o la app del personal.'];
         lista.innerHTML = '';
         pasos.forEach(function(x) { var li = document.createElement('li'); li.textContent = x; lista.appendChild(li); });
       }

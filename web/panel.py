@@ -22,7 +22,7 @@ from .auth import (
     usuario_rol,
 )
 from .captcha import captcha_activo, obtener_site_key, verificar_recaptcha
-from .correo import cuerpo_registro_aprobado, cuerpo_respuesta_asunto, enviar_correo
+from .correo import cuerpo_bienvenida, cuerpo_respuesta_asunto, enviar_correo
 from .demo import nombres_alumnos_del_salon, resumen_dashboard_salon, salon_demo, salon_registro_web
 from .ml_asistencia import riesgo_inasistencia_alumnos
 from .movil import resumen_dashboard
@@ -319,11 +319,9 @@ def panel_aprobar_registro(request, usuario_id):
             registrar_historial_matricula(usuario, "aprobado", hijos=nombres_hijos)
 
             if usuario.get("email"):
-                link = request.build_absolute_uri(reverse("confirmar_correo", args=[usuario["token_confirmacion"]]))
-                print("LINK DE CONFIRMACION DE CORREO:", link)
-                cuerpo = cuerpo_registro_aprobado(usuario.get("nombre", ""), nombres_hijos, link)
-                enviar_correo(usuario["email"], "Tu registro fue aprobado - confirma tu correo", cuerpo)
-        messages.success(request, "Registro aprobado (junto con su hijo/a, si aplica). Se le envió el correo de confirmación.")
+                cuerpo = cuerpo_bienvenida(usuario.get("nombre", ""), nombres_hijos)
+                enviar_correo(usuario["email"], "¡Bienvenido/a al colegio! Tu registro fue aprobado", cuerpo)
+        messages.success(request, "Registro aprobado (junto con su hijo/a, si aplica). Se le envió un correo de bienvenida y su cuenta ya está lista.")
     return redirect("panel_matriculas")
 
 

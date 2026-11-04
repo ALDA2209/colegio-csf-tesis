@@ -53,7 +53,7 @@ from .auth import (
     registrar_historial_matricula,
 )
 from .convivencia import contar_alertas
-from .correo import cuerpo_registro_aprobado, cuerpo_respuesta_asunto, enviar_correo
+from .correo import cuerpo_bienvenida, cuerpo_respuesta_asunto, enviar_correo
 from .demo import (
     alumnos_del_registro,
     hay_familia_demo,
@@ -694,9 +694,8 @@ def api_movil_aprobar_registro(request, usuario_id):
     registrar_historial_matricula(usuario, "aprobado", hijos=nombres_hijos)
 
     if usuario.get("email"):
-        link = request.build_absolute_uri(reverse("confirmar_correo", args=[usuario["token_confirmacion"]]))
-        cuerpo = cuerpo_registro_aprobado(usuario.get("nombre", ""), nombres_hijos, link)
-        enviar_correo(usuario["email"], "Tu registro fue aprobado - confirma tu correo", cuerpo)
+        cuerpo = cuerpo_bienvenida(usuario.get("nombre", ""), nombres_hijos)
+        enviar_correo(usuario["email"], "¡Bienvenido/a al colegio! Tu registro fue aprobado", cuerpo)
 
     return JsonResponse({"ok": True})
 

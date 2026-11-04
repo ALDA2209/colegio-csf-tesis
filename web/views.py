@@ -81,11 +81,11 @@ def contacto(request):
 def registro(request):
     """Registro público (/registro/): personal de la institución o familia/usuario.
 
-    La cuenta se crea inactiva, sin mandar ningún correo todavía. Un
+    La cuenta se crea inactiva, sin mandar ningun correo todavia. Un
     administrador tiene que revisarla y aprobarla desde el panel
-    ("Registros pendientes de aprobación") — recién en ese momento se le
-    manda el correo de confirmación (ver panel.panel_aprobar_registro).
-    Solo después de confirmar ese correo la persona puede iniciar sesión.
+    ("Registros pendientes de aprobacion"): al aprobarla la cuenta queda
+    activa de inmediato y se le manda un correo de bienvenida (ver
+    panel.panel_aprobar_registro). Ya no hay que confirmar el correo.
 
     Si el rol es "familia", el formulario también exige los datos del
     hijo/a (nombre, apellidos, edad); ese alumno queda registrado con

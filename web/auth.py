@@ -134,7 +134,7 @@ def listar_historial_matriculas():
 
 def aprobar_registro(usuario_id):
     coleccion = _coleccion()
-    coleccion.update_one({"_id": ObjectId(usuario_id)}, {"$set": {"activo": True}})
+    coleccion.update_one({"_id": ObjectId(usuario_id)}, {"$set": {"activo": True, "email_confirmado": True}})
     return coleccion.find_one({"_id": ObjectId(usuario_id)})
 
 

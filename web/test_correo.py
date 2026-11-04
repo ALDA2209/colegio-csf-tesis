@@ -2,7 +2,7 @@ from django.test import SimpleTestCase
 
 from .correo import (
     _texto_a_html,
-    cuerpo_registro_aprobado,
+    cuerpo_bienvenida,
     cuerpo_respuesta_asunto,
     fecha_legible,
 )
@@ -23,10 +23,17 @@ class CorreoAmigableTests(SimpleTestCase):
         self.assertTrue(t.startswith("¡Hola!"))
         self.assertIn("ya fue atendida", t)
 
-    def test_registro_aprobado_lleva_el_link_solo_en_su_linea(self):
-        t = cuerpo_registro_aprobado("Ana Ruiz", ["Luis"], "https://sitio.pe/confirmar/x")
-        self.assertIn("\nhttps://sitio.pe/confirmar/x\n", t)
+    def test_bienvenida_sin_pedir_pasos_ni_links(self):
+        t = cuerpo_bienvenida("Ana Ruiz", ["Luis"])
+        self.assertIn("¡Hola, Ana!", t)
+        self.assertIn("bienvenida", t)
         self.assertIn("La inscripción de Luis", t)
+        self.assertNotIn("http", t)
+        self.assertNotIn("confirma", t.lower())
+
+    def test_bienvenida_de_personal_sin_hijos(self):
+        t = cuerpo_bienvenida("Luis", [])
+        self.assertNotIn("hijo", t)
 
     def test_html_escapa_texto_externo(self):
         h = _texto_a_html('Nombre: <b>x</b>\n<script>alert(1)</script>', firma=False)

@@ -95,19 +95,15 @@ def cuerpo_respuesta_asunto(nombre, clave, fecha_visita=""):
     return "\n\n".join(partes)
 
 
-def cuerpo_registro_aprobado(nombre, nombres_hijos, link):
-    """Texto amigable para avisar que el registro fue aprobado (con el link
-    para activar la cuenta, que se muestra como enlace de texto)."""
-    aprobado = "Tu registro fue aprobado. ¡Qué alegría tenerte en nuestra comunidad!"
+def cuerpo_bienvenida(nombre, nombres_hijos):
+    """Texto de bienvenida cuando el colegio aprueba un registro. La cuenta ya
+    queda lista al aprobar, asi que el correo no pide ningun paso mas."""
+    aprobado = "¡Te damos la bienvenida a la comunidad del colegio! Tu registro fue aprobado y tu cuenta ya está lista."
     if nombres_hijos:
         aprobado += " La inscripción de " + ", ".join(nombres_hijos) + " también quedó aprobada."
-    final = "Cuando lo hagas, ya podrás iniciar sesión con tu usuario y contraseña" + (
-        " y ver los registros de entrada y salida de tu hijo/a." if nombres_hijos else ".")
-    return "\n\n".join([
-        _saludo(nombre), aprobado,
-        "Solo falta un paso para que puedas entrar: confirma tu correo en este enlace.",
-        link, final,
-    ])
+    entrar = "Ya puedes iniciar sesión con tu usuario y contraseña desde la página del colegio o desde la aplicación" + (
+        ", y ver los registros de entrada y salida de tu hijo/a." if nombres_hijos else ".")
+    return "\n\n".join([_saludo(nombre), aprobado, entrar, "Estamos muy contentos de tenerte con nosotros."])
 
 
 def _p(texto, estilo):
