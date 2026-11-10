@@ -307,15 +307,31 @@ def _panel_asuntos_familia(request):
         messages.success(request, "Tu mensaje fue enviado. El colegio te respondera pronto.")
         return redirect("panel_asuntos")
 
+    return render(request, "panel/asuntos_familia.html", {
+        "usuario_nombre": usuario_actual(request),
+        "asunto_choices": ASUNTO_CHOICES,
+    })
+
+
+def _panel_historial_asuntos_familia(request):
+    """Submenu de Asuntos (familia): el historial de sus propias
+    solicitudes, separado del formulario para escribir una nueva."""
+    usuario_id = usuario_id_actual(request)
     mis_solicitudes = listar_solicitudes_de_usuario(usuario_id)
     for s in mis_solicitudes:
         s["asunto_label"] = ASUNTO_LABELS.get(s.get("asunto"), s.get("asunto"))
 
-    return render(request, "panel/asuntos_familia.html", {
+    return render(request, "panel/historial_asuntos_familia.html", {
         "usuario_nombre": usuario_actual(request),
         "mis_solicitudes": mis_solicitudes,
-        "asunto_choices": ASUNTO_CHOICES,
     })
+
+
+@requiere_login
+def panel_historial_asuntos(request):
+    if usuario_rol(request) != "familia":
+        return redirect("panel_asuntos")
+    return _panel_historial_asuntos_familia(request)
 
 
 @requiere_login

@@ -42,6 +42,7 @@ urlpatterns = [
     path('panel/matriculas/', panel.panel_matriculas, name='panel_matriculas'),
     path('panel/ver-como/', demo.panel_ver_como, name='panel_ver_como'),
     path('panel/asuntos/', panel.panel_asuntos, name='panel_asuntos'),
+    path('panel/asuntos/historial/', panel.panel_historial_asuntos, name='panel_historial_asuntos'),
     path('panel/justificaciones/', panel_justificaciones.panel_justificaciones, name='panel_justificaciones'),
     path('panel/justificaciones/historial/', panel_justificaciones.panel_historial_justificaciones, name='panel_historial_justificaciones'),
     path('panel/trabajos/', panel_trabajos.panel_trabajos, name='panel_trabajos'),
