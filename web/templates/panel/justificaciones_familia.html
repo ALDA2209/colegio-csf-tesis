@@ -3,17 +3,6 @@
 {% block extra_css %}
 {% include 'panel/_rd_estilo.html' %}
 {% include 'panel/_fm_estilo.html' %}
-<style>
-  html body .panel-main .fm-page .fm-toggle { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; background: none; border: 0; padding: 0; text-align: left; cursor: pointer; }
-  html body .panel-main .fm-page .fm-toggle .fm-card-title { margin: 0; }
-  .fm-toggle-hint { font-size: 12.5px; font-weight: 700; color: #2447C4; }
-  html[data-theme="dark"] .fm-toggle-hint { color: #9FB6FF; }
-  .fm-sol { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding: 14px 0; border-top: 1px solid var(--f-border); }
-  .fm-sol:first-of-type { border-top: 0; padding-top: 0; }
-  .fm-sol-tit { font-weight: 700; color: var(--f-text); }
-  .fm-sol-mot { font-size: 13.5px; color: var(--f-text2); margin-top: 2px; }
-  .fm-sol-nota { font-size: 12.5px; color: var(--f-mute); margin-top: 4px; }
-</style>
 {% endblock %}
 {% block content %}
 <div class="rd-page fm-page">
@@ -22,86 +11,50 @@
   <div>
     <div class="fm-eyebrow">Mi familia</div>
     <h1 class="fm-title">Justificaciones</h1>
-    <p class="fm-sub">Solicita que se justifique una falta de tu hijo/a y revisa el estado de tus solicitudes.</p>
+    <p class="fm-sub">Solicita que se justifique una falta de tu hijo/a.</p>
   </div>
+  <a href="{% url 'panel_historial_justificaciones' %}" class="fm-cta">
+    <span class="fm-cta-ico"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg></span>
+    Ver historial
+  </a>
 </div>
 
 <div class="fm-grid">
   <div class="fm-col">
-    {% if mis_justificaciones %}
     <div class="fm-card">
-      <h5 class="fm-card-title"><span class="fm-ico fm-ico3d" style="--ac:#2447C4;"><svg viewBox="0 0 96 96" aria-hidden="true" focusable="false"><defs><linearGradient id="fj1g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8FB0FF"/><stop offset="1" stop-color="#2447C4"/></linearGradient><linearGradient id="fj1w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#DCE6FF"/></linearGradient></defs><rect x="14" y="16" width="68" height="76" rx="13" fill="#1B3894"/><rect x="14" y="12" width="68" height="76" rx="13" fill="url(#fj1g)"/><rect x="24" y="24" width="48" height="56" rx="7" fill="url(#fj1w)"/><rect x="31" y="38" width="26" height="5" rx="2.5" fill="#8FB0FF" fill-opacity=".75"/><rect x="31" y="49" width="34" height="5" rx="2.5" fill="#8FB0FF" fill-opacity=".5"/><rect x="31" y="60" width="21" height="5" rx="2.5" fill="#8FB0FF" fill-opacity=".5"/><rect x="32" y="3" width="32" height="19" rx="7" fill="#1B3894"/><rect x="32" y="2" width="32" height="18" rx="7" fill="url(#fj1w)"/><rect x="40" y="8" width="16" height="6" rx="3" fill="#1B3894"/></svg></span>Mis solicitudes de justificación</h5>
-      {% for j in mis_justificaciones %}
-      <div class="fm-sol">
-        <div>
-          <div class="fm-sol-tit">{{ j.alumno_nombre }} &mdash; {{ j.fecha|date:"d/m/Y" }}</div>
-          {% if j.motivo %}<div class="fm-sol-mot">{{ j.motivo }}</div>{% endif %}
-          {% if j.estado == 'rechazado' and j.motivo_rechazo %}<div class="fm-sol-nota">Motivo del colegio: {{ j.motivo_rechazo }}</div>{% endif %}
+      {% if hijos_aprobados %}
+      <form method="post">
+        {% csrf_token %}
+        <div class="mb-3">
+          <label class="form-label">Hijo/a</label>
+          <select name="alumno_id" class="form-select" required>
+            <option value="">Selecciona un hijo/a</option>
+            {% for h in hijos_aprobados %}
+            <option value="{{ h.id }}">{{ h.nombre }} {{ h.apellidos }}</option>
+            {% endfor %}
+          </select>
         </div>
-        {% if j.estado == 'pendiente' %}<span class="fm-chip pend">Pendiente</span>
-        {% elif j.estado == 'aprobado' %}<span class="fm-chip ok">Aprobado</span>
-        {% else %}<span class="fm-chip no">Rechazado</span>{% endif %}
-      </div>
-      {% endfor %}
-    </div>
-    {% else %}
-    <div class="fm-card"><div class="fm-vacio">Todavía no tienes solicitudes de justificación.</div></div>
-    {% endif %}
-  </div>
-
-  <div class="fm-col">
-    <div class="fm-card">
-      <button class="fm-toggle" type="button" data-bs-toggle="collapse" data-bs-target="#formSolicitarJustificacion" aria-expanded="false" aria-controls="formSolicitarJustificacion">
-        <span class="fm-card-title"><span class="fm-ico fm-ico3d" style="--ac:#2447C4;"><svg viewBox="0 0 96 96" aria-hidden="true" focusable="false"><defs><linearGradient id="fj2g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8FB0FF"/><stop offset="1" stop-color="#2447C4"/></linearGradient><linearGradient id="fj2w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#DCE6FF"/></linearGradient></defs><path d="M24 6 H54 L82 34 V82 A8 8 0 0 1 74 90 H24 A8 8 0 0 1 16 82 V14 A8 8 0 0 1 24 6 Z" fill="#1B3894" transform="translate(0 4)"/><path d="M24 6 H54 L82 34 V82 A8 8 0 0 1 74 90 H24 A8 8 0 0 1 16 82 V14 A8 8 0 0 1 24 6 Z" fill="url(#fj2g)"/><path d="M54 6 V26 A8 8 0 0 0 62 34 H82 Z" fill="url(#fj2w)"/><rect x="27" y="47" width="42" height="5" rx="2.5" fill="#fff" fill-opacity=".85"/><rect x="27" y="58" width="42" height="5" rx="2.5" fill="#fff" fill-opacity=".6"/><rect x="27" y="69" width="26" height="5" rx="2.5" fill="#fff" fill-opacity=".6"/></svg></span><span id="justifToggleLabel">+ Solicitar justificación de falta</span></span>
-        <span class="fm-toggle-hint">Mostrar</span>
-      </button>
-      <div class="collapse mt-3" id="formSolicitarJustificacion">
-        {% if hijos_aprobados %}
-        <form method="post">
-          {% csrf_token %}
-          <div class="mb-3">
-            <label class="form-label">Hijo/a</label>
-            <select name="alumno_id" class="form-select" required>
-              <option value="">Selecciona un hijo/a</option>
-              {% for h in hijos_aprobados %}
-              <option value="{{ h.id }}">{{ h.nombre }} {{ h.apellidos }}</option>
-              {% endfor %}
-            </select>
-          </div>
-          <div class="mb-3">
-            <label class="form-label">Fecha de la falta</label>
-            <input type="date" name="fecha" class="form-control" required>
-          </div>
-          <div class="mb-3">
-            <label class="form-label">Motivo</label>
-            <input type="text" name="motivo" class="form-control" placeholder="Ej: estuvo enfermo, cita médica, viaje familiar...">
-          </div>
-          <button type="submit" class="btn btn-panel-gold">Enviar solicitud</button>
-        </form>
-        <p class="fm-ayuda mt-3 mb-0" style="font-size:0.85rem;">
-          El colegio revisará tu solicitud y te avisaremos cuando sea aprobada o rechazada.
-        </p>
-        {% else %}
-        <p class="fm-ayuda mb-0">
-          Todavía no tienes un hijo/a aprobado por el colegio para poder solicitar una justificación.
-        </p>
-        {% endif %}
-      </div>
+        <div class="mb-3">
+          <label class="form-label">Fecha de la falta</label>
+          <input type="date" name="fecha" class="form-control" required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Motivo</label>
+          <input type="text" name="motivo" class="form-control" placeholder="Ej: estuvo enfermo, cita médica, viaje familiar...">
+        </div>
+        <button type="submit" class="btn btn-panel-gold">Enviar solicitud</button>
+      </form>
+      <p class="fm-ayuda mt-3 mb-0" style="font-size:0.85rem;">
+        El colegio revisará tu solicitud y te avisaremos cuando sea aprobada o rechazada.
+      </p>
+      {% else %}
+      <p class="fm-ayuda mb-0">
+        Todavía no tienes un hijo/a aprobado por el colegio para poder solicitar una justificación.
+      </p>
+      {% endif %}
     </div>
   </div>
 </div>
 
 </div>
-
-<script>
-(function(){
-  var col = document.getElementById('formSolicitarJustificacion');
-  var label = document.getElementById('justifToggleLabel');
-  var hint = document.querySelector('.fm-toggle-hint');
-  if (col && label) {
-    col.addEventListener('shown.bs.collapse', function(){ label.textContent = 'Solicitar justificación de falta'; if (hint) hint.textContent = 'Ocultar'; });
-    col.addEventListener('hidden.bs.collapse', function(){ label.textContent = '+ Solicitar justificación de falta'; if (hint) hint.textContent = 'Mostrar'; });
-  }
-})();
-</script>
 {% endblock %}

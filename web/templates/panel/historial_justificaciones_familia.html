@@ -1,0 +1,54 @@
+{% extends 'panel/base_panel.html' %}
+{% block title %}Historial de Justificaciones{% endblock %}
+{% block extra_css %}
+{% include 'panel/_rd_estilo.html' %}
+{% include 'panel/_fm_estilo.html' %}
+<style>
+  .fm-sol { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding: 14px 0; border-top: 1px solid var(--f-border); }
+  .fm-sol:first-of-type { border-top: 0; padding-top: 0; }
+  .fm-sol-tit { font-weight: 700; color: var(--f-text); }
+  .fm-sol-mot { font-size: 13.5px; color: var(--f-text2); margin-top: 2px; }
+  .fm-sol-nota { font-size: 12.5px; color: var(--f-mute); margin-top: 4px; }
+</style>
+{% endblock %}
+{% block content %}
+<div class="rd-page fm-page">
+
+<div class="fm-head">
+  <div>
+    <div class="fm-eyebrow">Justificaciones</div>
+    <h1 class="fm-title">Historial de Justificaciones</h1>
+    <p class="fm-sub">El estado de todas las solicitudes que has hecho.</p>
+  </div>
+  <a href="{% url 'panel_justificaciones' %}" class="fm-cta">
+    <span class="fm-cta-ico"><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"></path></svg></span>
+    Solicitar justificación
+  </a>
+</div>
+
+<div class="fm-grid">
+  <div class="fm-col">
+    {% if mis_justificaciones %}
+    <div class="fm-card">
+      <h5 class="fm-card-title"><span class="fm-ico fm-ico3d" style="--ac:#2447C4;"><svg viewBox="0 0 96 96" aria-hidden="true" focusable="false"><defs><linearGradient id="fh1g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8FB0FF"/><stop offset="1" stop-color="#2447C4"/></linearGradient><linearGradient id="fh1w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#DCE6FF"/></linearGradient></defs><rect x="14" y="16" width="68" height="76" rx="13" fill="#1B3894"/><rect x="14" y="12" width="68" height="76" rx="13" fill="url(#fh1g)"/><rect x="24" y="24" width="48" height="56" rx="7" fill="url(#fh1w)"/><rect x="31" y="38" width="26" height="5" rx="2.5" fill="#8FB0FF" fill-opacity=".75"/><rect x="31" y="49" width="34" height="5" rx="2.5" fill="#8FB0FF" fill-opacity=".5"/><rect x="31" y="60" width="21" height="5" rx="2.5" fill="#8FB0FF" fill-opacity=".5"/><rect x="32" y="3" width="32" height="19" rx="7" fill="#1B3894"/><rect x="32" y="2" width="32" height="18" rx="7" fill="url(#fh1w)"/><rect x="40" y="8" width="16" height="6" rx="3" fill="#1B3894"/></svg></span>Mis solicitudes de justificación</h5>
+      {% for j in mis_justificaciones %}
+      <div class="fm-sol">
+        <div>
+          <div class="fm-sol-tit">{{ j.alumno_nombre }} &mdash; {{ j.fecha|date:"d/m/Y" }}</div>
+          {% if j.motivo %}<div class="fm-sol-mot">{{ j.motivo }}</div>{% endif %}
+          {% if j.estado == 'rechazado' and j.motivo_rechazo %}<div class="fm-sol-nota">Motivo del colegio: {{ j.motivo_rechazo }}</div>{% endif %}
+        </div>
+        {% if j.estado == 'pendiente' %}<span class="fm-chip pend">Pendiente</span>
+        {% elif j.estado == 'aprobado' %}<span class="fm-chip ok">Aprobado</span>
+        {% else %}<span class="fm-chip no">Rechazado</span>{% endif %}
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="fm-card"><div class="fm-vacio">Todavía no tienes solicitudes de justificación.</div></div>
+    {% endif %}
+  </div>
+</div>
+
+</div>
+{% endblock %}

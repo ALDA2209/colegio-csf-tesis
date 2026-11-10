@@ -125,10 +125,24 @@ def _panel_justificaciones_familia(request):
     hijos_aprobados = [h for h in alumnos_de_padre(padre_id) if h.get("estado") == "aprobado"]
     for h in hijos_aprobados:
         h["id"] = str(h["_id"])
-    mis_justificaciones = listar_justificaciones_de_padre(padre_id)
 
     return render(request, "panel/justificaciones_familia.html", {
         "usuario_nombre": usuario_actual(request),
         "hijos_aprobados": hijos_aprobados,
+    })
+
+
+@requiere_login
+def panel_historial_justificaciones(request):
+    """Submenu de Justificaciones (familia): el historial de sus propias
+    solicitudes, separado del formulario para pedir una nueva."""
+    if usuario_rol(request) != "familia":
+        return redirect("panel_justificaciones")
+
+    padre_id = usuario_id_actual(request)
+    mis_justificaciones = listar_justificaciones_de_padre(padre_id)
+
+    return render(request, "panel/historial_justificaciones_familia.html", {
+        "usuario_nombre": usuario_actual(request),
         "mis_justificaciones": mis_justificaciones,
     })
