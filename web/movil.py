@@ -504,8 +504,7 @@ def api_movil_rechazar_alumno(request, alumno_id):
             "Sobre el registro de tu hijo/a - IEI Cuna Jardin Carlos Showing Ferrari",
             "Hola " + (nombre_padre or "") + ",\n\nNo pudimos confirmar el registro de " +
             alumno.get("nombre", "") + " " + alumno.get("apellidos", "") + " con los "
-            "datos que nos enviaste.\n\nPor favor acercate a la institucion (o "
-            "escribenos desde la seccion de Contacto de nuestra pagina web) para "
+            "datos que nos enviaste.\n\nPor favor acercate a la institucion para "
             "resolverlo.",
         )
     return JsonResponse({"ok": True})

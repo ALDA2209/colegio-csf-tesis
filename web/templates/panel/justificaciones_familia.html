@@ -1,5 +1,5 @@
 {% extends 'panel/base_panel.html' %}
-{% block title %}Información familiar{% endblock %}
+{% block title %}Justificaciones{% endblock %}
 {% block extra_css %}
 {% include 'panel/_rd_estilo.html' %}
 {% include 'panel/_fm_estilo.html' %}
@@ -21,49 +21,16 @@
 <div class="fm-head">
   <div>
     <div class="fm-eyebrow">Mi familia</div>
-    <h1 class="fm-title">Información familiar</h1>
-    <p class="fm-sub">Los datos de tu hijo/a, lo que pasó hoy en el colegio y tus solicitudes de justificación.</p>
+    <h1 class="fm-title">Justificaciones</h1>
+    <p class="fm-sub">Solicita que se justifique una falta de tu hijo/a y revisa el estado de tus solicitudes.</p>
   </div>
 </div>
 
 <div class="fm-grid">
   <div class="fm-col">
-    {% for h in hijos %}
-    <div class="fm-card">
-      <div class="fm-hijo-cab">
-        <div class="fm-av">{{ h.nombre|first|upper }}</div>
-        <div>
-          <div class="fm-hijo-nombre">{{ h.nombre }} {{ h.apellidos }}</div>
-          <div class="fm-chips">
-            {% if h.edad %}<span class="fm-chip">{{ h.edad }} año{{ h.edad|pluralize }}</span>{% endif %}
-            {% if h.salon %}<span class="fm-chip">Salón: {{ h.salon }}</span>{% endif %}
-            {% if h.estado == 'pendiente' %}<span class="fm-chip pend">Pendiente de aprobación</span>
-            {% elif h.estado == 'aprobado' %}<span class="fm-chip ok">Activo</span>
-            {% else %}<span class="fm-chip no">No aprobado</span>{% endif %}
-          </div>
-        </div>
-      </div>
-      {% if h.estado == 'aprobado' %}
-      <div class="fm-sep"></div>
-      <div class="fm-hoy-tit">Hoy en el colegio</div>
-      {% if h.eventos_hoy %}
-      <div class="fm-linea">
-        {% for e in h.eventos_hoy %}
-        <div class="fm-evento {{ e.tipo }}"><span class="fm-evento-dot"></span><span class="fm-evento-txt">{{ e.tipo_label }}</span><span class="fm-evento-hora">{{ e.hora }}</span></div>
-        {% endfor %}
-      </div>
-      {% else %}
-      <div class="fm-vacio">Todavía no hay registros de hoy.</div>
-      {% endif %}
-      {% endif %}
-    </div>
-    {% empty %}
-    <div class="fm-card"><div class="fm-vacio">Todavía no tienes un hijo/a registrado.</div></div>
-    {% endfor %}
-
     {% if mis_justificaciones %}
     <div class="fm-card">
-      <h5 class="fm-card-title"><span class="fm-ico fm-ico3d" style="--ac:#2447C4;"><svg viewBox="0 0 96 96" aria-hidden="true" focusable="false"><defs><linearGradient id="fm7g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8FB0FF"/><stop offset="1" stop-color="#2447C4"/></linearGradient><linearGradient id="fm7w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#DCE6FF"/></linearGradient></defs><rect x="14" y="16" width="68" height="76" rx="13" fill="#1B3894"/><rect x="14" y="12" width="68" height="76" rx="13" fill="url(#fm7g)"/><rect x="24" y="24" width="48" height="56" rx="7" fill="url(#fm7w)"/><rect x="31" y="38" width="26" height="5" rx="2.5" fill="#8FB0FF" fill-opacity=".75"/><rect x="31" y="49" width="34" height="5" rx="2.5" fill="#8FB0FF" fill-opacity=".5"/><rect x="31" y="60" width="21" height="5" rx="2.5" fill="#8FB0FF" fill-opacity=".5"/><rect x="32" y="3" width="32" height="19" rx="7" fill="#1B3894"/><rect x="32" y="2" width="32" height="18" rx="7" fill="url(#fm7w)"/><rect x="40" y="8" width="16" height="6" rx="3" fill="#1B3894"/></svg></span>Mis solicitudes de justificación</h5>
+      <h5 class="fm-card-title"><span class="fm-ico fm-ico3d" style="--ac:#2447C4;"><svg viewBox="0 0 96 96" aria-hidden="true" focusable="false"><defs><linearGradient id="fj1g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8FB0FF"/><stop offset="1" stop-color="#2447C4"/></linearGradient><linearGradient id="fj1w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#DCE6FF"/></linearGradient></defs><rect x="14" y="16" width="68" height="76" rx="13" fill="#1B3894"/><rect x="14" y="12" width="68" height="76" rx="13" fill="url(#fj1g)"/><rect x="24" y="24" width="48" height="56" rx="7" fill="url(#fj1w)"/><rect x="31" y="38" width="26" height="5" rx="2.5" fill="#8FB0FF" fill-opacity=".75"/><rect x="31" y="49" width="34" height="5" rx="2.5" fill="#8FB0FF" fill-opacity=".5"/><rect x="31" y="60" width="21" height="5" rx="2.5" fill="#8FB0FF" fill-opacity=".5"/><rect x="32" y="3" width="32" height="19" rx="7" fill="#1B3894"/><rect x="32" y="2" width="32" height="18" rx="7" fill="url(#fj1w)"/><rect x="40" y="8" width="16" height="6" rx="3" fill="#1B3894"/></svg></span>Mis solicitudes de justificación</h5>
       {% for j in mis_justificaciones %}
       <div class="fm-sol">
         <div>
@@ -77,20 +44,21 @@
       </div>
       {% endfor %}
     </div>
+    {% else %}
+    <div class="fm-card"><div class="fm-vacio">Todavía no tienes solicitudes de justificación.</div></div>
     {% endif %}
   </div>
 
   <div class="fm-col">
     <div class="fm-card">
       <button class="fm-toggle" type="button" data-bs-toggle="collapse" data-bs-target="#formSolicitarJustificacion" aria-expanded="false" aria-controls="formSolicitarJustificacion">
-        <span class="fm-card-title"><span class="fm-ico fm-ico3d" style="--ac:#2447C4;"><svg viewBox="0 0 96 96" aria-hidden="true" focusable="false"><defs><linearGradient id="fm8g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8FB0FF"/><stop offset="1" stop-color="#2447C4"/></linearGradient><linearGradient id="fm8w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#DCE6FF"/></linearGradient></defs><path d="M24 6 H54 L82 34 V82 A8 8 0 0 1 74 90 H24 A8 8 0 0 1 16 82 V14 A8 8 0 0 1 24 6 Z" fill="#1B3894" transform="translate(0 4)"/><path d="M24 6 H54 L82 34 V82 A8 8 0 0 1 74 90 H24 A8 8 0 0 1 16 82 V14 A8 8 0 0 1 24 6 Z" fill="url(#fm8g)"/><path d="M54 6 V26 A8 8 0 0 0 62 34 H82 Z" fill="url(#fm8w)"/><rect x="27" y="47" width="42" height="5" rx="2.5" fill="#fff" fill-opacity=".85"/><rect x="27" y="58" width="42" height="5" rx="2.5" fill="#fff" fill-opacity=".6"/><rect x="27" y="69" width="26" height="5" rx="2.5" fill="#fff" fill-opacity=".6"/></svg></span><span id="justifToggleLabel">+ Solicitar justificación de falta</span></span>
+        <span class="fm-card-title"><span class="fm-ico fm-ico3d" style="--ac:#2447C4;"><svg viewBox="0 0 96 96" aria-hidden="true" focusable="false"><defs><linearGradient id="fj2g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8FB0FF"/><stop offset="1" stop-color="#2447C4"/></linearGradient><linearGradient id="fj2w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#DCE6FF"/></linearGradient></defs><path d="M24 6 H54 L82 34 V82 A8 8 0 0 1 74 90 H24 A8 8 0 0 1 16 82 V14 A8 8 0 0 1 24 6 Z" fill="#1B3894" transform="translate(0 4)"/><path d="M24 6 H54 L82 34 V82 A8 8 0 0 1 74 90 H24 A8 8 0 0 1 16 82 V14 A8 8 0 0 1 24 6 Z" fill="url(#fj2g)"/><path d="M54 6 V26 A8 8 0 0 0 62 34 H82 Z" fill="url(#fj2w)"/><rect x="27" y="47" width="42" height="5" rx="2.5" fill="#fff" fill-opacity=".85"/><rect x="27" y="58" width="42" height="5" rx="2.5" fill="#fff" fill-opacity=".6"/><rect x="27" y="69" width="26" height="5" rx="2.5" fill="#fff" fill-opacity=".6"/></svg></span><span id="justifToggleLabel">+ Solicitar justificación de falta</span></span>
         <span class="fm-toggle-hint">Mostrar</span>
       </button>
       <div class="collapse mt-3" id="formSolicitarJustificacion">
         {% if hijos_aprobados %}
         <form method="post">
           {% csrf_token %}
-          <input type="hidden" name="accion" value="solicitar_justificacion">
           <div class="mb-3">
             <label class="form-label">Hijo/a</label>
             <select name="alumno_id" class="form-select" required>

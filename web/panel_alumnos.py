@@ -21,9 +21,7 @@ from .alumnos import (
     eliminar_alumno,
     eliminar_evento_alumno,
     eventos_hoy_de_alumno,
-    listar_justificaciones_de_padre,
     rechazar_alumno,
-    solicitar_justificacion_falta,
 )
 from .auth import requiere_login, usuario_actual, usuario_es_director, usuario_id_actual, usuario_rol
 from .correo import enviar_correo
@@ -36,49 +34,6 @@ def _correo_del_padre(padre_id):
     if not padre or not padre.get("email"):
         return None, None
     return padre.get("nombre", ""), padre["email"]
-@requiere_login
-def panel_mis_hijos(request):
-    if request.method == "POST":
-        accion = request.POST.get("accion", "agregar_hijo")
-        if accion == "solicitar_justificacion":
-            padre_id = usuario_id_actual(request)
-            alumno_id_str = request.POST.get("alumno_id", "").strip()
-            fecha_str = request.POST.get("fecha", "").strip()
-            motivo = request.POST.get("motivo", "").strip()
-            hijos_ids = {
-                str(h["_id"]) for h in alumnos_de_padre(padre_id)
-                if h.get("estado") == "aprobado"
-            }
-            if alumno_id_str not in hijos_ids:
-                messages.error(request, "No puedes solicitar justificación para ese alumno.")
-                return redirect("panel_mis_hijos")
-            try:
-                alumno_id = ObjectId(alumno_id_str)
-                fecha_local = datetime.strptime(fecha_str, "%Y-%m-%d").date()
-            except (InvalidId, ValueError, TypeError):
-                messages.error(request, "Fecha inválida.")
-                return redirect("panel_mis_hijos")
-            solicitar_justificacion_falta(alumno_id, fecha_local, motivo=motivo, padre_id=padre_id)
-            messages.success(request, "Tu solicitud fue enviada. El colegio la revisará pronto.")
-            return redirect("panel_mis_hijos")
-        # Ya no se agregan hijos desde la cuenta de familia: cada hijo/a se inscribe
-        # desde la cuenta de su propio apoderado (pueden ser padres separados).
-        messages.error(request, "Cada hijo/a se inscribe desde la cuenta de su apoderado, en la página de inscripción.")
-        return redirect("panel_mis_hijos")
-    padre_id = usuario_id_actual(request)
-    hijos = alumnos_de_padre(padre_id)
-    for h in hijos:
-        h["id"] = str(h["_id"])
-        if h.get("estado") == "aprobado":
-            h["eventos_hoy"] = eventos_hoy_de_alumno(h["_id"])
-    hijos_aprobados = [h for h in hijos if h.get("estado") == "aprobado"]
-    mis_justificaciones = listar_justificaciones_de_padre(padre_id)
-    return render(request, "panel/mis_hijos.html", {
-        "usuario_nombre": usuario_actual(request),
-        "hijos": hijos,
-        "hijos_aprobados": hijos_aprobados,
-        "mis_justificaciones": mis_justificaciones,
-    })
 @requiere_login
 def panel_alumnos(request):
     if usuario_rol(request) != "personal":

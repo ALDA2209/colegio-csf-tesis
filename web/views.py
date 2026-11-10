@@ -125,8 +125,7 @@ def chatbot_publico(request):
     usos = cache.get(clave, 0)
     if usos >= 10:
         return JsonResponse({
-            "respuesta": "Has hecho muchas preguntas seguidas. Espera un minuto e intenta de nuevo, "
-                         "o escribenos desde la seccion de Contacto."
+            "respuesta": "Has hecho muchas preguntas seguidas. Espera un minuto e intenta de nuevo."
         }, status=429)
     cache.set(clave, usos + 1, 60)
     try:

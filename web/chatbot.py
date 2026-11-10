@@ -98,8 +98,7 @@ RESPALDO_LOCAL = [
      "educacion inicial (Cuna y Jardin) fundado en 1965. Contamos con una app movil "
      "para que los padres vean la entrada y salida de sus hijos."),
     (("matricula", "inscripcion", "vacante", "costo", "pension", "cuanto cuesta"),
-     "Para matriculas, vacantes y costos comunicate con la direccion del colegio "
-     "o escribenos desde la seccion de Contacto de esta pagina."),
+     "Para matriculas, vacantes y costos comunicate con la direccion del colegio."),
     (("nombre", "como se llama", "cual es el nombre"),
      "El colegio se llama IEI Cuna Jardin \"Carlos Showing Ferrari\"."),
     (("historia", "carlos showing", "quien fue", "fundo", "fundacion",
@@ -204,5 +203,5 @@ def responder_pregunta(pregunta: str) -> str:
         return respaldo
     return (
         "El asistente esta ocupado en este momento. "
-        "Intenta de nuevo en unos minutos, o escribenos desde la seccion de Contacto."
+        "Intenta de nuevo en unos minutos."
     )

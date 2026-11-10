@@ -500,7 +500,8 @@
       <nav class="panel-nav-links{% if usuario_rol == 'familia' %} panel-nav-familia{% endif %}" tabindex="0">
         <a href="{% url 'panel_inicio' %}" class="panel-link {% if request.resolver_match.url_name == 'panel_inicio' %}active{% endif %}"><span class="panel-link-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg></span>Inicio</a>
         {% if usuario_rol == 'familia' %}
-          <a href="{% url 'panel_mis_hijos' %}" class="panel-link {% if request.resolver_match.url_name == 'panel_mis_hijos' %}active{% endif %}"><span class="panel-link-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle></svg></span>Información familiar</a>
+          <a href="{% url 'panel_justificaciones' %}" class="panel-link {% if request.resolver_match.url_name == 'panel_justificaciones' %}active{% endif %}"><span class="panel-link-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"></path><rect x="9" y="3" width="6" height="4" rx="1"></rect><path d="m9 14 2 2 4-4"></path></svg></span>Justificaciones</a>
+          <a href="{% url 'panel_asuntos' %}" class="panel-link {% if request.resolver_match.url_name == 'panel_asuntos' %}active{% endif %}"><span class="panel-link-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg></span>Asuntos</a>
           <a href="{% url 'panel_trabajos' %}" class="panel-link {% if request.resolver_match.url_name == 'panel_trabajos' %}active{% endif %}"><span class="panel-link-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg></span>Tareas</a>
         {% else %}
           <div class="panel-group">
@@ -535,13 +536,13 @@
         <div class="panel-hijos-mini">
           <div class="panel-hijos-mini-tit">{% if hijos_menu|length == 1 and not hijos_menu_mas %}Mi hijo/a{% else %}Mis hijos{% endif %}</div>
           {% for h in hijos_menu %}
-          <a href="{% url 'panel_mis_hijos' %}" class="panel-hijo-mini">
+          <a href="{% url 'panel_inicio' %}" class="panel-hijo-mini">
             <span class="panel-hijo-mini-av">{{ h.inicial }}</span>
             <span class="panel-hijo-mini-txt"><span>{{ h.nombre }}</span><small>{{ h.estado }}</small></span>
             <span class="panel-hijo-mini-dot {{ h.clase }}"></span>
           </a>
           {% endfor %}
-          {% if hijos_menu_mas %}<a href="{% url 'panel_mis_hijos' %}" class="panel-hijos-mini-mas">+{{ hijos_menu_mas }} más</a>{% endif %}
+          {% if hijos_menu_mas %}<a href="{% url 'panel_inicio' %}" class="panel-hijos-mini-mas">+{{ hijos_menu_mas }} más</a>{% endif %}
         </div>
         {% endif %}
         <div class="panel-today-card">

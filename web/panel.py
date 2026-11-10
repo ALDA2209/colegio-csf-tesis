@@ -17,6 +17,7 @@ from .auth import (
     registrar_historial_matricula,
     requiere_login,
     usuario_actual,
+    usuario_doc_actual,
     usuario_es_director,
     usuario_id_actual,
     usuario_rol,
@@ -28,11 +29,14 @@ from .ml_asistencia import riesgo_inasistencia_alumnos
 from .movil import resumen_dashboard
 from .notificaciones import enviar_push_a_usuario
 from .solicitudes import (
+    ASUNTO_CHOICES,
     ASUNTO_LABELS,
     RESPUESTA_CHOICES,
     RESPUESTA_TEXTOS,
     buscar_usuario_familia_por_correo,
+    crear_solicitud,
     listar_solicitudes,
+    listar_solicitudes_de_usuario,
     marcar_atendida,
     obtener_solicitud,
 )
@@ -253,7 +257,10 @@ def panel_matriculas(request):
 
 @requiere_login
 def panel_asuntos(request):
-    if usuario_rol(request) != "personal":
+    rol = usuario_rol(request)
+    if rol == "familia":
+        return _panel_asuntos_familia(request)
+    if rol != "personal":
         return redirect("panel_inicio")
 
     solicitudes = listar_solicitudes()
@@ -269,6 +276,46 @@ def panel_asuntos(request):
         "respuesta_choices": RESPUESTA_CHOICES,
     }
     return render(request, "panel/asuntos.html", contexto)
+
+
+def _panel_asuntos_familia(request):
+    """Un asunto lo crea ahora la propia cuenta de familia desde el panel
+    (ya no hay formulario publico). Ve solo sus propias solicitudes."""
+    usuario_id = usuario_id_actual(request)
+
+    if request.method == "POST":
+        asunto = request.POST.get("asunto", "").strip()
+        mensaje = request.POST.get("mensaje", "").strip()
+        if not mensaje:
+            messages.error(request, "Escribe un mensaje antes de enviar.")
+            return redirect("panel_asuntos")
+
+        usuario = usuario_doc_actual(request)
+        nombre_completo = (usuario.get("nombre") if usuario else "") or ""
+        partes = nombre_completo.split(" ", 1)
+        nombre = partes[0] if partes else ""
+        apellido = partes[1] if len(partes) > 1 else ""
+
+        crear_solicitud({
+            "nombre": nombre,
+            "apellido": apellido,
+            "email": (usuario.get("email") if usuario else "") or "",
+            "asunto": asunto,
+            "mensaje": mensaje,
+            "usuario_id": usuario_id,
+        })
+        messages.success(request, "Tu mensaje fue enviado. El colegio te respondera pronto.")
+        return redirect("panel_asuntos")
+
+    mis_solicitudes = listar_solicitudes_de_usuario(usuario_id)
+    for s in mis_solicitudes:
+        s["asunto_label"] = ASUNTO_LABELS.get(s.get("asunto"), s.get("asunto"))
+
+    return render(request, "panel/asuntos_familia.html", {
+        "usuario_nombre": usuario_actual(request),
+        "mis_solicitudes": mis_solicitudes,
+        "asunto_choices": ASUNTO_CHOICES,
+    })
 
 
 @requiere_login

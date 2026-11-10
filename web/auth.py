@@ -187,6 +187,19 @@ def usuario_id_actual(request):
     return request.session.get(SESSION_KEY)
 
 
+def usuario_doc_actual(request):
+    """El documento completo (Mongo) del usuario logueado, o None. Sirve
+    para leer campos que no estan en la sesion (p. ej. el email), sin
+    tener que guardarlos todos ahi."""
+    usuario_id = usuario_id_actual(request)
+    if not usuario_id:
+        return None
+    try:
+        return _coleccion().find_one({"_id": ObjectId(usuario_id)})
+    except Exception:
+        return None
+
+
 def usuario_rol(request):
     if SESSION_KEY not in request.session:
         return None

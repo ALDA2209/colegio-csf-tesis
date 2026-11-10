@@ -2,6 +2,7 @@ import re
 from datetime import datetime, timezone
 
 from bson import ObjectId
+from bson.errors import InvalidId
 
 from .mongo import get_collection
 
@@ -35,6 +36,10 @@ def crear_solicitud(datos):
         "edad": datos.get("edad", ""),
         "asunto": datos.get("asunto", ""),
         "mensaje": datos.get("mensaje", ""),
+        # Cuenta de familia que la creo desde el panel (ya no hay formulario
+        # publico): sirve para que cada quien vea solo sus propias
+        # solicitudes en "Asuntos", sin depender de que el correo coincida.
+        "usuario_id": ObjectId(datos["usuario_id"]) if datos.get("usuario_id") else None,
         "fecha_creacion": datetime.now(timezone.utc),
         "atendida": False,
     }
@@ -46,6 +51,20 @@ def crear_solicitud(datos):
 def listar_solicitudes(solo_pendientes=False):
     filtro = {"atendida": False} if solo_pendientes else {}
     return list(_coleccion().find(filtro).sort("fecha_creacion", -1))
+
+
+def listar_solicitudes_de_usuario(usuario_id, limite=100):
+    """Las solicitudes (Asuntos) creadas por esta cuenta de familia, de la
+    mas reciente a la mas antigua."""
+    try:
+        usuario_oid = ObjectId(usuario_id) if usuario_id else None
+    except (InvalidId, TypeError, ValueError):
+        return []
+    if not usuario_oid:
+        return []
+    return list(
+        _coleccion().find({"usuario_id": usuario_oid}).sort("fecha_creacion", -1).limit(limite)
+    )
 
 
 def marcar_atendida(solicitud_id, atendida=True, respuesta="", fecha_visita=None):
