@@ -206,6 +206,19 @@ body {
   background: #e6b800;
 }
 
+.nav-highlight {
+  background: #F5C800;
+  color: #6b4a00 !important;
+  padding: 8px 18px !important;
+  border-radius: 999px;
+  font-weight: 900;
+}
+
+.nav-highlight:hover {
+  background: #e6b800;
+  color: #6b4a00 !important;
+}
+
 .hero-right {
   position: relative;
   overflow: hidden;
