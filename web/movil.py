@@ -734,7 +734,7 @@ def api_movil_rechazar_registro(request, usuario_id):
         )
         if nombres_hijos:
             cuerpo += " (incluyendo el de " + ", ".join(nombres_hijos) + ")"
-        cuerpo += ".\n\nPor favor acercate a la institucion (o escribenos desde la seccion de Contacto de nuestra pagina web) para resolverlo."
+        cuerpo += ".\n\nPor favor acercate a la institucion para resolverlo."
         enviar_correo(usuario["email"], "Sobre tu registro - IEI Cuna Jardin Carlos Showing Ferrari", cuerpo)
 
     return JsonResponse({"ok": True})
