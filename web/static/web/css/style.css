@@ -206,16 +206,17 @@ body {
   background: #e6b800;
 }
 
-.nav-highlight {
-  background: #F5C800;
+.navbar-nav .nav-link.nav-highlight {
+  background: #F5C800 !important;
   color: #6b4a00 !important;
   padding: 8px 18px !important;
-  border-radius: 999px;
+  border-radius: 999px !important;
   font-weight: 900;
 }
 
-.nav-highlight:hover {
-  background: #e6b800;
+.navbar-nav .nav-link.nav-highlight:hover,
+.navbar-nav .nav-link.nav-highlight:focus {
+  background: #e6b800 !important;
   color: #6b4a00 !important;
 }
 
