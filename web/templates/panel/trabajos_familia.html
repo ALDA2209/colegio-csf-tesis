@@ -5,8 +5,7 @@
 {% include 'panel/_fm_estilo.html' %}
 <style>
   .tr-card { background:var(--f-card,#fff); border:1px solid var(--f-border,#E4E7EC); border-radius:12px; padding:22px; min-width:0; }
-  .tr-card + .tr-card, .tr-card + h2.tr-seccion { margin-top:20px; }
-  h2.tr-seccion { font-size:16px; font-weight:600; margin:28px 0 12px; color:var(--f-text,#101828); }
+  .tr-card + .tr-card { margin-top:20px; }
   .tr-hijo-cab { display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
   .tr-av { width:40px; height:40px; border-radius:50%; background:var(--f-tint,#EEF2FF); color:var(--f-acc,#2447C4); display:flex; align-items:center; justify-content:center; font-weight:600; font-size:15px; flex-shrink:0; }
   .tr-hijo-nombre { font-weight:600; font-size:15.5px; color:var(--f-text,#101828); }
@@ -41,25 +40,6 @@
   .tr-lista li { padding:2px 0; word-break:break-all; }
   .tr-acciones { margin-top:18px; }
   .tr-acciones .btn { padding:10px 24px; font-size:14px; }
-  .tr-ent { padding:18px 0; border-bottom:1px solid var(--f-border,#E4E7EC); }
-  .tr-ent:first-child { padding-top:4px; }
-  .tr-ent:last-child { border-bottom:none; padding-bottom:4px; }
-  .tr-ent-cab { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
-  .tr-ent-alumno { font-weight:600; font-size:15px; color:var(--f-text,#101828); margin-right:4px; }
-  .tr-ent-titulo { font-size:14.5px; font-weight:600; color:var(--f-text,#101828); margin:8px 0 2px; }
-  .tr-ent-desc { font-size:14px; color:var(--f-text2,#475467); line-height:1.55; margin:0; white-space:pre-line; }
-  .tr-ent-meta { font-size:12.5px; color:var(--f-mute,#667085); margin-top:6px; }
-  .tr-archivos { display:flex; gap:10px; flex-wrap:wrap; margin-top:12px; }
-  .tr-thumb { display:block; width:96px; height:96px; object-fit:cover; border-radius:10px; border:1px solid var(--f-border,#E4E7EC); background:var(--f-bg,#F6F7F9); }
-  .tr-fchip { display:inline-flex; align-items:center; gap:8px; max-width:100%; padding:9px 12px; border:1px solid var(--f-border,#E4E7EC); border-radius:10px; background:var(--f-bg,#F6F7F9); color:var(--f-text,#101828); text-decoration:none; font-size:13px; }
-  .tr-fchip:hover { border-color:var(--f-acc,#2447C4); color:var(--f-acc,#2447C4); }
-  .tr-fchip small { color:var(--f-mute,#667085); }
-  .tr-coment { margin-top:12px; background:var(--f-bg,#F6F7F9); border:1px solid var(--f-border,#E4E7EC); border-left:3px solid var(--f-acc,#2447C4); border-radius:8px; padding:10px 14px; font-size:13.5px; color:var(--f-text,#101828); line-height:1.5; white-space:pre-line; }
-  .tr-coment small { display:block; color:var(--f-mute,#667085); font-size:12px; margin-bottom:3px; }
-  .tr-btn-mini { border:1px solid var(--f-border,#E4E7EC); background:var(--f-card,#fff); color:var(--f-text2,#475467); border-radius:8px; padding:5px 12px; font-size:12.5px; font-weight:500; cursor:pointer; margin-top:10px; }
-  .tr-btn-mini.peligro { color:#B42318; }
-  .tr-btn-mini.peligro:hover { border-color:#B42318; }
-  [data-theme="dark"] .tr-btn-mini.peligro { color:#FCA5A5; }
   .tr-vacio { color:var(--f-mute,#667085); font-size:14px; margin:0; }
   /* tr-ico3d: Tareas (familia) con el estilo moderno del resto del panel */
   html body .panel-main .fm-page .tr-card { border-radius:18px; padding:24px; box-shadow:0 1px 2px rgba(13,27,62,.05), 0 8px 22px rgba(13,27,62,.07); }
@@ -74,15 +54,11 @@
   html body .panel-main .fm-page .tr-tipo:has(input:checked)::after { content:"\2713"; position:absolute; top:10px; right:12px; width:22px; height:22px; border-radius:50%; background:var(--ac); color:#fff; font-size:13px; font-weight:800; display:flex; align-items:center; justify-content:center; }
   html body .panel-main .fm-page .tr-tipo span { font-size:15px; font-weight:800; }
   .tr-tipo-ico { width:54px; height:52px; flex:0 0 54px; display:block; }
-  .tr-tipo-ico svg, .tr-drop-ico svg, .tr-vacio-ico svg { width:100%; height:100%; display:block; filter:drop-shadow(0 6px 5px color-mix(in srgb,var(--ac) 38%,transparent)); }
+  .tr-tipo-ico svg, .tr-drop-ico svg { width:100%; height:100%; display:block; filter:drop-shadow(0 6px 5px color-mix(in srgb,var(--ac) 38%,transparent)); }
   html body .panel-main .fm-page .tr-drop { border-radius:18px; padding:22px 16px 20px; gap:4px; background:linear-gradient(180deg,color-mix(in srgb,var(--f-acc) 5%,var(--f-card)),var(--f-card)); border-color:color-mix(in srgb,var(--f-acc) 30%,var(--f-border)); transition:transform .15s ease, border-color .15s ease, box-shadow .15s ease; }
   html body .panel-main .fm-page .tr-drop:hover, html body .panel-main .fm-page .tr-drop:focus-within { border-color:var(--f-acc); transform:translateY(-2px); box-shadow:0 16px 30px -22px color-mix(in srgb,var(--f-acc) 80%,transparent); }
   html body .panel-main .fm-page .tr-drop strong { font-size:15.5px; font-weight:800; color:var(--f-text); }
   .tr-drop-ico { width:64px; height:60px; display:block; margin-bottom:2px; }
-  .tr-vacio-box { display:flex; align-items:center; gap:16px; padding:6px 4px; }
-  .tr-vacio-ico { width:64px; height:60px; flex:0 0 64px; }
-  .tr-vacio-box b { display:block; font-size:15.5px; font-weight:800; color:var(--f-text); }
-  .tr-vacio-box small { display:block; font-size:13.5px; color:var(--f-mute,#667085); margin-top:2px; }
   @media (max-width: 520px) { .tr-card { padding:16px; } .tr-tipos { grid-template-columns:1fr; } }
 </style>
 {% endblock %}
@@ -151,46 +127,6 @@
   <p class="tr-vacio">Todavía no tienes hijos inscritos. Cuando el colegio apruebe el registro, aparecerán aquí.</p>
 </div>
 {% endfor %}
-
-<h2 class="tr-seccion">Mis envíos</h2>
-<div class="tr-card">
-  {% for e in entregas %}
-  <div class="tr-ent">
-    <div class="tr-ent-cab">
-      <span class="tr-ent-alumno">{{ e.alumno_nombre }}</span>
-      <span class="tr-chip {% if e.tipo == 'evidencia' %}evid{% endif %}">{{ e.tipo_texto }}</span>
-      {% if e.estado == 'revisado' %}<span class="tr-chip ok">Revisado</span>{% else %}<span class="tr-chip pend">Esperando revisión</span>{% endif %}
-    </div>
-    {% if e.titulo %}<div class="tr-ent-titulo">{{ e.titulo }}</div>{% endif %}
-    {% if e.descripcion %}<p class="tr-ent-desc">{{ e.descripcion }}</p>{% endif %}
-    <div class="tr-ent-meta">Enviado el {{ e.fecha }}</div>
-    <div class="tr-archivos">
-      {% for a in e.archivos %}
-        {% if a.es_imagen %}
-          <a href="{{ a.url }}" target="_blank" rel="noopener" title="{{ a.nombre }}"><img class="tr-thumb" src="{{ a.url }}" alt="{{ a.nombre }}" loading="lazy"></a>
-        {% elif a.es_video %}
-          <a class="tr-fchip" href="{{ a.url }}" target="_blank" rel="noopener">▶ <span>{{ a.nombre }}</span> <small>{{ a.tamano }}</small></a>
-        {% else %}
-          <a class="tr-fchip" href="{{ a.url }}">⬇ <span>{{ a.nombre }}</span> <small>{{ a.tamano }}</small></a>
-        {% endif %}
-      {% endfor %}
-    </div>
-    {% if e.estado == 'revisado' and e.comentario %}
-    <div class="tr-coment"><small>Comentario del colegio · {{ e.revisado_en }}</small>{{ e.comentario }}</div>
-    {% endif %}
-    {% if e.estado != 'revisado' %}
-    <form method="post" onsubmit="return confirm('¿Borrar este envío? Podrás subirlo de nuevo.');">
-      {% csrf_token %}
-      <input type="hidden" name="accion" value="borrar">
-      <input type="hidden" name="entrega_id" value="{{ e.id }}">
-      <button type="submit" class="tr-btn-mini peligro">Borrar envío</button>
-    </form>
-    {% endif %}
-  </div>
-  {% empty %}
-  <div class="tr-vacio-box" style="--ac:#2447C4;"><span class="tr-vacio-ico"><svg viewBox="0 0 96 96" aria-hidden="true" focusable="false"><defs><linearGradient id="tr4g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8FB0FF"/><stop offset="1" stop-color="#2447C4"/></linearGradient><linearGradient id="tr4w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#DCE6FF"/></linearGradient></defs><path d="M24 6 H54 L82 34 V82 A8 8 0 0 1 74 90 H24 A8 8 0 0 1 16 82 V14 A8 8 0 0 1 24 6 Z" fill="#1B3894" transform="translate(0 4)"/><path d="M24 6 H54 L82 34 V82 A8 8 0 0 1 74 90 H24 A8 8 0 0 1 16 82 V14 A8 8 0 0 1 24 6 Z" fill="url(#tr4g)"/><path d="M54 6 V26 A8 8 0 0 0 62 34 H82 Z" fill="url(#tr4w)"/><rect x="27" y="47" width="42" height="5" rx="2.5" fill="#fff" fill-opacity=".85"/><rect x="27" y="58" width="42" height="5" rx="2.5" fill="#fff" fill-opacity=".6"/><rect x="27" y="69" width="26" height="5" rx="2.5" fill="#fff" fill-opacity=".6"/></svg></span><div><b>Aún no hay envíos</b><small>Cuando envíes una tarea o evidencia, aparecerá aquí con su estado.</small></div></div>
-  {% endfor %}
-</div>
 
 <script>
   (function () {

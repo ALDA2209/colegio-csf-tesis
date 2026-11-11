@@ -128,11 +128,6 @@ def _vista_familia(request):
                     request.POST.get("descripcion", ""), archivos,
                 )
                 messages.success(request, "Listo, el colegio recibió tu envío.")
-            elif accion == "borrar":
-                if trabajos.borrar_entrega(request.POST.get("entrega_id", ""), padre_id=padre_id):
-                    messages.success(request, "Envío borrado.")
-                else:
-                    messages.error(request, "No se puede borrar: ya fue revisado o no es tuyo.")
         except trabajos.TrabajoError as error:
             messages.error(request, str(error))
         except Exception as error:
@@ -142,11 +137,10 @@ def _vista_familia(request):
 
     try:
         autorizaciones = trabajos.autorizaciones_de_alumnos([h["_id"] for h in hijos])
-        entregas = _con_enlaces(trabajos.listar_entregas(padre_id=padre_id))
         error = None
     except Exception as exc:
         print(f"[trabajos-debug] familia listar fallo: {type(exc).__name__}: {exc}")
-        autorizaciones, entregas = {}, []
+        autorizaciones = {}
         error = "No se pudieron cargar las tareas. Intenta recargar la página."
     bloques = []
     for h in hijos:
@@ -161,10 +155,36 @@ def _vista_familia(request):
     return render(request, "panel/trabajos_familia.html", {
         "usuario_nombre": padre_nombre,
         "bloques": bloques,
-        "entregas": entregas,
         "max_archivos": trabajos.MAX_ARCHIVOS,
         "max_video_mb": trabajos.MAX_VIDEO_BYTES // (1024 * 1024),
         "max_pdf_mb": trabajos.MAX_PDF_BYTES // (1024 * 1024),
+        "error": error,
+    })
+
+
+def _historial_vista_familia(request):
+    """Submenu de Tareas (familia): el historial de sus propios envios
+    (y borrarlos), separado del formulario para enviar uno nuevo."""
+    padre_id = usuario_id_actual(request)
+
+    if request.method == "POST" and request.POST.get("accion") == "borrar":
+        if trabajos.borrar_entrega(request.POST.get("entrega_id", ""), padre_id=padre_id):
+            messages.success(request, "Envío borrado.")
+        else:
+            messages.error(request, "No se puede borrar: ya fue revisado o no es tuyo.")
+        return redirect("panel_historial_trabajos")
+
+    try:
+        entregas = _con_enlaces(trabajos.listar_entregas(padre_id=padre_id))
+        error = None
+    except Exception as exc:
+        print(f"[trabajos-debug] familia historial fallo: {type(exc).__name__}: {exc}")
+        entregas = []
+        error = "No se pudieron cargar los envíos. Intenta recargar la página."
+
+    return render(request, "panel/historial_trabajos_familia.html", {
+        "usuario_nombre": usuario_actual(request),
+        "entregas": entregas,
         "error": error,
     })
 
@@ -174,6 +194,13 @@ def panel_trabajos(request):
     if usuario_rol(request) == "familia":
         return _vista_familia(request)
     return _vista_personal(request)
+
+
+@requiere_login
+def panel_historial_trabajos(request):
+    if usuario_rol(request) != "familia":
+        return redirect("panel_trabajos")
+    return _historial_vista_familia(request)
 
 
 @requiere_login

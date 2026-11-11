@@ -46,6 +46,7 @@ urlpatterns = [
     path('panel/justificaciones/', panel_justificaciones.panel_justificaciones, name='panel_justificaciones'),
     path('panel/justificaciones/historial/', panel_justificaciones.panel_historial_justificaciones, name='panel_historial_justificaciones'),
     path('panel/trabajos/', panel_trabajos.panel_trabajos, name='panel_trabajos'),
+    path('panel/trabajos/historial/', panel_trabajos.panel_historial_trabajos, name='panel_historial_trabajos'),
     path('panel/trabajos/archivo/<str:entrega_id>/<int:indice>/', panel_trabajos.panel_trabajos_archivo, name='panel_trabajos_archivo'),
     path('panel/solicitudes/<str:solicitud_id>/atender/', panel.panel_marcar_atendida, name='panel_marcar_atendida'),
     path('panel/registros/<str:usuario_id>/aprobar/', panel.panel_aprobar_registro, name='panel_aprobar_registro'),
