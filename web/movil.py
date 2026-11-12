@@ -68,11 +68,14 @@ from .ml_asistencia import riesgo_inasistencia_alumnos
 from .mongo import get_collection
 from .notificaciones import enviar_push_a_usuario
 from .solicitudes import (
+    ASUNTO_CHOICES,
     ASUNTO_LABELS,
     RESPUESTA_CHOICES,
     RESPUESTA_TEXTOS,
     buscar_usuario_familia_por_correo,
+    crear_solicitud,
     listar_solicitudes,
+    listar_solicitudes_de_usuario,
     marcar_atendida,
     obtener_solicitud,
 )
@@ -386,6 +389,65 @@ def api_movil_solicitar_matricula_hijo(request):
         {"error": "Cada hijo/a se inscribe desde la cuenta de su apoderado, en la pagina de inscripcion."},
         status=403,
     )
+
+
+@require_http_methods(["GET"])
+@requiere_token_movil
+def api_movil_asuntos_familia(request):
+    """Datos para la seccion 'Asuntos' de la app movil (rol familia): el
+    historial de sus propios asuntos enviados al colegio -- mismo
+    contenido que _panel_historial_asuntos_familia en la web -- mas las
+    opciones del selector de asunto para el formulario de envio."""
+    usuario_id = str(request.usuario_movil["_id"])
+    solicitudes = listar_solicitudes_de_usuario(usuario_id)
+    resultado = []
+    for s in solicitudes:
+        resultado.append({
+            "id": str(s["_id"]),
+            "asunto_label": ASUNTO_LABELS.get(s.get("asunto"), s.get("asunto")),
+            "mensaje": s.get("mensaje", ""),
+            "fecha_creacion": s["fecha_creacion"].isoformat() if s.get("fecha_creacion") else "",
+            "atendida": bool(s.get("atendida")),
+            "respuesta": s.get("respuesta", ""),
+            "fecha_visita": s.get("fecha_visita", ""),
+        })
+    return JsonResponse({
+        "solicitudes": resultado,
+        "asunto_choices": [{"clave": c, "texto": t} for c, t in ASUNTO_CHOICES],
+    })
+
+
+@csrf_exempt
+@require_http_methods(["POST"])
+@requiere_token_movil
+def api_movil_asuntos_enviar(request):
+    """La familia envia un asunto (consulta) al colegio desde la app,
+    igual que _panel_asuntos_familia en la web. Body: {"asunto": "...",
+    "mensaje": "..."}."""
+    try:
+        datos = json.loads(request.body or "{}")
+    except json.JSONDecodeError:
+        return JsonResponse({"error": "JSON invalido"}, status=400)
+
+    mensaje = (datos.get("mensaje") or "").strip()
+    if not mensaje:
+        return JsonResponse({"error": "escribe un mensaje antes de enviar"}, status=400)
+
+    usuario = request.usuario_movil
+    nombre_completo = usuario.get("nombre", "") or ""
+    partes = nombre_completo.split(" ", 1)
+    nombre = partes[0] if partes else ""
+    apellido = partes[1] if len(partes) > 1 else ""
+
+    crear_solicitud({
+        "nombre": nombre,
+        "apellido": apellido,
+        "email": usuario.get("email", "") or "",
+        "asunto": (datos.get("asunto") or "").strip(),
+        "mensaje": mensaje,
+        "usuario_id": str(usuario["_id"]),
+    })
+    return JsonResponse({"ok": True})
 
 
 @require_http_methods(["GET"])
