@@ -110,6 +110,18 @@
   .cv-vivo video { width:100%; max-height:300px; border-radius:10px; background:#000; display:block; }
   .cv-vivo-msg { font-size:13px; color:var(--f-mute,#667085); margin:8px 0 0; min-height:18px; }
   .cv-vivo.parado .cv-vivo-cab, .cv-vivo.parado video, .cv-vivo.parado .cv-cam-acc { display:none; }
+  .cv-btn-cam { display:inline-flex; align-items:center; gap:8px; height:42px; padding:0 20px; border-radius:999px;
+    font:600 14px/1 inherit; letter-spacing:.01em; cursor:pointer; transition:transform .15s ease, box-shadow .15s ease, background .15s ease; }
+  .cv-btn-cam svg { width:18px; height:18px; flex:none; transition:transform .35s ease; }
+  .cv-btn-cam:hover { transform:translateY(-1px); }
+  .cv-btn-cam:active { transform:translateY(0) scale(.98); }
+  .cv-btn-cam:focus-visible { outline:3px solid rgba(36,71,196,.35); outline-offset:2px; }
+  .cv-btn-cam.cambiar { border:1.5px solid var(--f-acc,#2447C4); background:var(--f-card,#fff); color:var(--f-acc,#2447C4); }
+  .cv-btn-cam.cambiar:hover { background:var(--f-tint,#EEF2FF); box-shadow:0 4px 12px rgba(36,71,196,.18); }
+  .cv-btn-cam.cambiar:hover svg { transform:rotate(180deg); }
+  .cv-btn-cam.parar { border:1.5px solid #D92D20; background:#D92D20; color:#fff; }
+  .cv-btn-cam.parar:hover { background:#B42318; border-color:#B42318; box-shadow:0 4px 12px rgba(217,45,32,.35); }
+  [data-theme="dark"] .cv-btn-cam.cambiar { background:transparent; }
 </style>
 <style>
 /* ===== Convivencia escolar: mismo estilo calmado de Inicio (solo apariencia) ===== */
@@ -258,8 +270,8 @@ html body .panel-main .cv-page .cv-barra > span { background: #2447C4; }
       <video id="cvVivoVideo" autoplay playsinline muted></video>
       <p class="cv-vivo-msg" id="cvVivoMsg"></p>
       <div class="cv-cam-acc">
-        <button type="button" class="cv-btn-mini" id="cvVivoCambiar">Cambiar camara</button>
-        <button type="button" class="cv-btn-mini peligro" id="cvVivoParar">Detener</button>
+        <button type="button" class="cv-btn-cam cambiar" id="cvVivoCambiar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 21v-5h5"/></svg>Cambiar cámara</button>
+        <button type="button" class="cv-btn-cam parar" id="cvVivoParar"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>Detener</button>
       </div>
     </div>
   </div>
