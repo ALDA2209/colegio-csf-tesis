@@ -185,6 +185,16 @@ html body .panel-main .cv-page .cv-barra > span { background: #2447C4; }
   html body .panel-main .cv-page .cv-tabs { width: 100%; }
   html body .panel-main .cv-page .cv-tab { flex: 1; text-align: center; padding: 7px 8px; }
 }
+.cv-ia { display:inline-flex; align-items:center; gap:5px; padding:3px 10px; border-radius:999px; background:#EDE9FE; color:#5B21B6; font-size:12px; font-weight:700; white-space:nowrap; text-transform:none; letter-spacing:0; }
+  .cv-ia svg { width:12px; height:12px; }
+  .cv-ia-oscuro { background:rgba(167,139,250,.25); color:#EDE9FE; border:1px solid rgba(196,181,253,.6); padding:5px 12px; font-size:13px; }
+  [data-theme="dark"] .cv-ia { background:rgba(167,139,250,.22); color:#DDD6FE; }
+  .cv-titulo-fila { display:flex; flex-wrap:wrap; align-items:center; gap:14px; }
+  .cv-card-cab { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-bottom:4px; }
+  .cv-card-cab .cv-card-title { margin:0; }
+  .cv-aviso .cv-ia { margin-right:8px; vertical-align:middle; }
+  .cv-fila-cab .cv-ia { margin-left:8px; }
+  .cv-conf { display:block; font-size:12px; color:var(--f-mute,#667085); margin-top:3px; }
 @media (prefers-reduced-motion: reduce) { .cv-fila, .cv-drop { transition: none !important; } }
 </style>
 {% endblock %}
@@ -193,7 +203,7 @@ html body .panel-main .cv-page .cv-barra > span { background: #2447C4; }
 <div class="cv-hero">
   <div class="cv-hero-text">
     <div class="cv-eyebrow">Alumnos</div>
-    <h1 class="cv-title">Convivencia escolar</h1>
+    <div class="cv-titulo-fila"><h1 class="cv-title">Convivencia escolar</h1><span class="cv-ia cv-ia-oscuro"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.4 6.6L21 11l-6.6 2.4L12 20l-2.4-6.6L3 11l6.6-2.4z"/></svg>Con IA &middot; Gemini</span></div>
     <p class="cv-sub">Sube una imagen o un video corto y el sistema te avisa si ve una posible agresion.
     {% if salon %}Aula: <strong>{{ salon }}</strong>. Solo ves y revisas lo de tu salon.{% else %}Cada salon tiene su propia Convivencia; la direccion tambien tiene la suya. Puedes analizar sin elegir salon (queda en Direccion) o elegir un salon, y mira abajo el historial separado.{% endif %}</p>
   </div>
@@ -205,6 +215,7 @@ html body .panel-main .cv-page .cv-barra > span { background: #2447C4; }
 </div>
 
 <div class="cv-aviso">
+  <span class="cv-ia"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.4 6.6L21 11l-6.6 2.4L12 20l-2.4-6.6L3 11l6.6-2.4z"/></svg>IA &middot; Gemini</span>
   <strong>La IA solo alerta; la decision siempre es de una persona.</strong>
   El archivo no se guarda: solo queda el resultado en el historial.
   Para pruebas usa escenas simuladas o imagenes sin menores reales.
@@ -237,7 +248,7 @@ html body .panel-main .cv-page .cv-barra > span { background: #2447C4; }
       <div class="cv-acciones">
         <button type="button" class="cv-btn-foto" id="cvFoto">Tomar foto</button>
         <button type="button" class="cv-btn-foto" id="cvVivoBtn">Camara en vivo</button>
-        <button type="submit" class="btn btn-panel-gold" id="cvEnviar">Analizar</button>
+        <button type="submit" class="btn btn-panel-gold" id="cvEnviar">Analizar con IA</button>
       </div>
     </form>
     <div class="cv-vivo" id="cvVivo" hidden>
@@ -252,7 +263,7 @@ html body .panel-main .cv-page .cv-barra > span { background: #2447C4; }
   </div>
 
   <div class="cv-card">
-    <h2 class="cv-card-title">Resultado</h2>
+    <div class="cv-card-cab"><h2 class="cv-card-title">Resultado</h2><span class="cv-ia"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.4 6.6L21 11l-6.6 2.4L12 20l-2.4-6.6L3 11l6.6-2.4z"/></svg>IA &middot; Gemini</span></div>
     {% if resultado %}
       <p class="cv-card-sub">{{ resultado.archivo }}</p>
       {% if resultado.modelo %}<p class="cv-card-sub">Analizado con: {{ resultado.modelo }}</p>{% endif %}
@@ -277,7 +288,7 @@ html body .panel-main .cv-page .cv-barra > span { background: #2447C4; }
       {% endif %}
       <div class="cv-meta">Personas visibles: {{ resultado.personas_visibles }} &middot; Modelo: {{ resultado.modelo }}. Confirma o descarta la alerta en el historial.</div>
     {% else %}
-      <p class="cv-vacio">Aqui aparecera el resultado del analisis.</p>
+      <p class="cv-vacio"><span>Aqui aparecera el resultado del analisis.<small style="display:block; margin-top:4px;">Lo genera la IA y puede equivocarse. Revisalo antes de decidir.</small></span></p>
     {% endif %}
   </div>
 </div>
@@ -296,12 +307,12 @@ html body .panel-main .cv-page .cv-barra > span { background: #2447C4; }
   </div>
   {% for g in grupos %}
     <h3 class="cv-salon-titulo" style="font-size:1.05rem; font-weight:800; color:var(--azul); margin:18px 0 6px;">{% if g.salon == "Sin salón" %}Dirección (sin salón){% else %}Salon: {{ g.salon }}{% endif %} <span class="text-muted" style="font-weight:500; font-size:.85rem;">({{ g.filas|length }})</span></h3>
-    <div class="cv-fila cv-fila-cab"><span>Fecha</span><span>Archivo</span><span>Nivel</span><span>Que se observa</span><span>Revision</span></div>
+    <div class="cv-fila cv-fila-cab"><span>Fecha</span><span>Origen</span><span>Nivel</span><span>Que se observa <span class="cv-ia"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.4 6.6L21 11l-6.6 2.4L12 20l-2.4-6.6L3 11l6.6-2.4z"/></svg>IA &middot; Gemini</span></span><span>Revision</span></div>
     {% for h in g.filas %}
     <div class="cv-fila">
       <span class="cv-c-fecha">{{ h.fecha }}</span>
-      <span class="cv-c-archivo cv-archivo">{{ h.archivo }}{% if h.modelo %}<br><small style="opacity:.7;">Analizado con: {{ h.modelo }}</small>{% endif %}</span>
-      <span class="cv-c-nivel"><span class="cv-chip cv-n-{{ h.nivel }}">{{ h.nivel|capfirst }} &middot; {{ h.confianza_pct }}%</span></span>
+      <span class="cv-c-archivo cv-archivo">{% if "camara_en_vivo" in h.archivo %}Cámara en vivo{% else %}{{ h.archivo }}{% endif %}{% if h.modelo %}<br><small style="opacity:.7;">Analizado con: {{ h.modelo }}</small>{% endif %}</span>
+      <span class="cv-c-nivel"><span class="cv-chip cv-n-{{ h.nivel }}">{{ h.nivel|capfirst }}</span><span class="cv-conf">Confianza {{ h.confianza_pct }}%</span></span>
       <span class="cv-c-desc cv-desc">{{ h.descripcion }}</span>
       <span class="cv-c-rev cv-rev">
         <form method="post">{% csrf_token %}
@@ -361,7 +372,7 @@ html body .panel-main .cv-page .cv-barra > span { background: #2447C4; }
     if (!input.files || !input.files[0]) { e.preventDefault(); nombre.textContent = 'Elige primero un archivo.'; return; }
     boton.disabled = true; boton.textContent = 'Analizando… puede tardar unos segundos';
   });
-  window.addEventListener('pageshow', function () { boton.disabled = false; boton.textContent = 'Analizar'; });
+  window.addEventListener('pageshow', function () { boton.disabled = false; boton.textContent = 'Analizar con IA'; });
 
   // Boton Actualizar: recarga solo el historial, sin perder el archivo elegido ni el resultado.
   var hist = document.getElementById('cvHistorial');
