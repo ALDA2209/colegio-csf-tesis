@@ -1,462 +1,469 @@
-# Colegio CSF - Sistema web (IEI Cuna Jardin "Carlos Showing Ferrari")
+# Colegio CSF - Sistema web (IEI Cuna Jardín "Carlos Showing Ferrari")
 
-> **Nota (octubre 2026):** el estado mas reciente del panel y de la API
-> movil esta en la seccion "Actualizacion (octubre 2026)" al final de este
-> archivo. Alli se listan los modulos y endpoints que se agregaron despues
-> de las tablas de arriba.
+> **Estado verificado contra el código el 16 de noviembre de 2026** (último
+> commit: `45252a6`). Este archivo describe cómo funciona el sistema **hoy**.
+> Lo que ya no existe o cambió está resumido al final, en "Historial de
+> cambios". Para el detalle de las pantallas por rol, ver
+> `README_APLICACION_WEB.md`; para la app Android, el repo
+> `ALDA2209/colegiocsf_app`.
 
-Backend + sitio publico + panel de gestion para un jardin/cuna, hecho en
-Django y MongoDB. Sirve tambien como API para la app movil Android
-(`ColegioCSF_APP`, repo hermano).
+Backend, sitio público y panel de gestión para un jardín/cuna, hecho con
+Django y MongoDB. También sirve de API para la app Android.
 
-**Produccion:** https://colegio-csf-tesis.onrender.com/ (hosteado en Render,
-plan gratuito -- el servicio "duerme" tras inactividad y la primera
-peticion puede tardar hasta 50+ segundos en responder).
+**Producción:** https://colegio-csf-tesis.onrender.com/ (Render, plan
+gratuito: el servicio "duerme" tras un rato sin visitas y la primera petición
+puede tardar más de 50 segundos). `GET /health/` responde `{"status": "ok"}` y
+sirve para un monitor externo de disponibilidad.
 
-Este README existe para que cualquier sesion nueva (de Claude o de
-cualquier otra IA) pueda retomar el proyecto sin depender del historial de
-una conversacion anterior. Se actualiza cada vez que se agrega una
-funcionalidad grande.
+Este README existe para que cualquier sesión nueva (de Claude o de otra IA)
+pueda retomar el proyecto sin depender de una conversación anterior.
+
+## Qué hace el sistema
+
+- **Sitio público:** inicio, nosotros, programas (cuna, 3, 4 y 5 años),
+  galería, **registro** de cuentas y un **chatbot** institucional.
+- **Panel de gestión** (`/panel/`), con dos roles:
+  - **Familia:** ve a su hijo/a, justifica faltas, escribe asuntos al colegio,
+    entrega tareas cuando el colegio lo autoriza y consulta el timbre.
+  - **Personal:** docentes (cada uno con su salón) y dirección (marca
+    `es_director`). Gestionan alumnos, justificaciones, tareas, inscripciones,
+    asuntos, asistencia, convivencia escolar, riesgo de inasistencia, timbre y
+    dashboard.
+- **App Android** (repo hermano): mismas funciones del panel, más el marcado de
+  entrada y salida de cada alumno, que **solo existe en la app**.
+- **Dos usos de IA/ML:** Gemini (chatbot y Convivencia escolar) y un modelo
+  RandomForest propio (Clasificación ML).
 
 ## Stack y decisiones de arquitectura
 
-- **Django** para las vistas, pero **sin ORM**: todo el acceso a datos es
-  con **pymongo** directo contra **MongoDB Atlas**. No hay modelos de
-  Django ni migraciones para los datos de negocio.
-- **Sin DRF** (Django REST Framework): los endpoints de API (tanto los del
-  timbre como los de la app movil) son vistas planas de Django que
+- **Django 6 sin ORM:** todo el acceso a datos es con **pymongo** contra
+  **MongoDB Atlas**. No hay modelos de Django ni migraciones para los datos de
+  negocio.
+- **Sin DRF:** todos los endpoints (timbre y app móvil) son vistas planas que
   devuelven `JsonResponse`.
-- **Dos sistemas de autenticacion distintos**:
-  - Panel web (`/panel/...`): sesiones de Django normales (cookies
-    firmadas), usuario/contrasena.
-  - App movil (`/api/movil/...`): autenticacion por **token**. La app
-    manda usuario/contrasena a `POST /api/movil/login/`, el servidor
-    genera un token random y lo guarda en la coleccion `tokens_movil`
-    vinculado al usuario. La app manda ese token en cada peticion
-    siguiente como header `Authorization: Bearer <token>`.
-- **Correcorreos transaccionales** via la API HTTP de Brevo (Sendinblue),
-  no SMTP directo. Ver seccion "Correo" abajo -- importante por un bug ya
-  resuelto (remitente de Gmail spoofeado causaba hard-bounce).
+- **Despliegue:** `gunicorn` (1 worker, 4 hilos, timeout 90 s; ver `Procfile`)
+  y **WhiteNoise** para los archivos estáticos.
+- **Dos sistemas de autenticación:**
+  - Panel web (`/panel/...`): sesión de Django (cookie firmada),
+    usuario/contraseña. El login puede pedir reCAPTCHA v2 si las claves
+    `RECAPTCHA_SITE_KEY` y `RECAPTCHA_SECRET_KEY` están en el servidor.
+  - App móvil (`/api/movil/...`): **token**. `POST /api/movil/login/` genera un
+    token aleatorio guardado en `tokens_movil`; la app lo manda en cada
+    petición como `Authorization: Bearer <token>`.
+- **Correo** por la API HTTP de Brevo (no SMTP). Ver "Correo".
+- **Notificaciones push** con Firebase Cloud Messaging (`firebase-admin`).
+- **IA:** Gemini por HTTP directo (`urllib`), sin la librería de Google, para
+  el chatbot y la Convivencia escolar.
+- **ML:** scikit-learn (RandomForest), entrenado al vuelo en cada consulta.
+- **Archivos de Tareas:** GridFS dentro de MongoDB.
+- **Reportes:** PDF de asistencia mensual (`reportlab`) y Excel (`openpyxl`).
 
-## Estructura del codigo (carpeta `web/`)
+## Estructura del código (carpeta `web/`)
 
-| Archivo | Que hace |
+| Archivo | Qué hace |
 |---|---|
-| `views.py` | Sitio publico: home, programas, registro, contacto, confirmacion de correo. |
-| `auth.py` | Login/registro/aprobacion de cuentas de usuario (`usuarios`), no confundir con aprobacion de alumnos. |
-| `panel.py` | Vistas del panel de gestion (personal/familia): inicio, timbre, dashboard, inscripciones, asuntos. |
-| `panel_alumnos.py` | Vistas del panel para gestionar alumnos (aprobar/rechazar/editar/eliminar alumno y sus eventos). |
-| `alumnos.py` | Logica de negocio de alumnos y su asistencia (colecciones `alumnos`, `eventos_alumno`, `faltas_justificadas`). |
-| `timbre.py` | Timbre digital (colecciones `horarios`, `eventos_timbre`): el personal registra el toque de entrada, recreo o salida con botones del panel web y de la app. |
-| `solicitudes.py` | Solicitudes de contacto del formulario publico (coleccion `solicitudes`) -- lo que en el panel se llama "Asuntos". |
-| `correo.py` | Envio de correos via Brevo API. Ver seccion "Correo". |
-| `notificaciones.py` | Push notifications (Firebase) a usuarios de la app movil. |
-| `demo.py` | Modo demostracion "Ver como" del panel web (solo cuenta Admin). Ver seccion "Modo demostracion". |
-| `ml_asistencia.py` | Modelo de Machine Learning (RandomForestClassifier de scikit-learn, entrenado al vuelo en cada request) que predice riesgo de inasistencia por alumno. |
-| `movil.py` | **API completa para la app Android.** Todos los endpoints `/api/movil/...`. Ver seccion dedicada abajo. |
-| `urls.py` | Todas las rutas del proyecto. |
-| `mongo.py` | Conexion a MongoDB Atlas (`get_collection(nombre)`). |
+| `views.py` | Sitio público: inicio, programas, galería, registro, confirmación de correo, `health`, chatbot público. |
+| `auth.py` | Login, registro y aprobación de **cuentas** de usuario (`usuarios`). No confundir con la aprobación de alumnos. |
+| `captcha.py` | reCAPTCHA v2 del login del panel (opcional). |
+| `panel.py` | Panel: inicio, timbre, dashboard, Clasificación ML, Inscripciones (cuentas), Asuntos, aprobación de cuentas. |
+| `panel_alumnos.py`, `alumnos.py` | Alumnos: aprobar/rechazar/editar/eliminar, eventos de entrada/salida y su corrección (colecciones `alumnos`, `eventos_alumno`). Lógica de push de entrada/salida. |
+| `panel_justificaciones.py` | Justificaciones: aprobar/rechazar solicitudes de la familia, justificar directamente e historial (colección `faltas_justificadas`). |
+| `trabajos.py`, `panel_trabajos.py` | **Tareas** (antes "Trabajos"): autorización, entregas y revisión. |
+| `registro_ml.py`, `panel_ml.py` | **Registro de asistencia** diario (el que alimenta al modelo). |
+| `panel_historiales.py` | Historial de R.A. (con PDF mensual) e Historial de C.E. |
+| `convivencia.py`, `panel_convivencia.py` | **Convivencia escolar** con Gemini (imagen, video corto y cámara en vivo). |
+| `ml_asistencia.py` | Modelo de riesgo de inasistencia (RandomForest). |
+| `timbre.py`, `mqtt_bridge.py` | Timbre digital (`horarios`, `eventos_timbre`) y puente MQTT opcional. |
+| `solicitudes.py` | Asuntos (colección `solicitudes`). |
+| `chatbot.py` | Chatbot institucional con Gemini y respaldo local. |
+| `correo.py` | Correos por Brevo. |
+| `notificaciones.py` | Push (Firebase). |
+| `demo.py` | Modo demostración "Ver como". |
+| `reporte_asistencia.py` | Datos y PDF del reporte mensual de asistencia. |
+| `movil.py`, `movil_ml.py`, `movil_tareas.py` | **API completa para la app Android.** |
+| `urls.py` | Todas las rutas. |
+| `mongo.py` | Conexión a Atlas (`get_collection(nombre)`). |
 
-Colecciones de Mongo en uso (14): `usuarios`, `alumnos`, `eventos_alumno`,
-`faltas_justificadas`, `horarios`, `eventos_timbre`, `solicitudes`,
-`historial_matriculas`, `tokens_movil`, `registro_asistencia_ml` (Registro ML),
-`trabajos_autorizaciones` y `trabajos_entregas` (Tareas),
-`convivencia_analisis` (analisis por imagen o video) y `convivencia_vivo`
-(camara en vivo; los registros sin novedad se borran solos a los 7 dias).
-Los archivos de Tareas van en GridFS (`trabajos_archivos`). Las dos colecciones
-de convivencia guardan el campo `salon`.
+Comandos de administración (`python3 manage.py ...`): `crear_usuario`,
+`marcar_admin <usuario> [--quitar]`, `asignar_salon <usuario> "<salón>"
+[--quitar]` y `cargar_demo [--simular]`.
 
-## Variables de entorno (configuradas en Render, no en el repo)
+## Colecciones de MongoDB (14)
 
-| Variable | Para que |
+`usuarios`, `alumnos`, `eventos_alumno`, `faltas_justificadas`, `horarios`,
+`eventos_timbre`, `solicitudes`, `historial_matriculas`, `tokens_movil`,
+`registro_asistencia_ml`, `trabajos_autorizaciones`, `trabajos_entregas`,
+`convivencia_analisis` y `convivencia_vivo`. Los archivos de Tareas van en
+GridFS (`trabajos_archivos`). Las dos colecciones de convivencia guardan el
+campo `salon`. En `convivencia_vivo` los registros sin novedad se borran
+solos a los 7 días (índice TTL).
+
+## Roles y permisos (verificado en el código)
+
+Solo existen dos roles de cuenta: `familia` y `personal`. **"Director" no es un
+rol:** es la marca `es_director: true` dentro de una cuenta de personal.
+Además, `es_admin: true` habilita el modo demostración "Ver como".
+
+| Acción | Familia | Docente | Dirección (`es_director`) |
+|---|---|---|---|
+| Ver a su hijo/a, entrada/salida de hoy | Sí | — | — |
+| Solicitar justificación y ver su historial | Sí | — | — |
+| Escribir un asunto y ver su historial | Sí | — | — |
+| Entregar tareas (solo con autorización vigente) | Sí | — | — |
+| Consulta del timbre (solo lectura) | Sí | — | — |
+| Marcar entrada/salida de un alumno (**solo app**) | — | Sí | Sí |
+| Registro de asistencia (marcar) | — | **Sí** (su salón) | **No** (solo consulta el Historial de R.A.) |
+| Justificaciones: aprobar, rechazar, justificar directo | — | Sí | Sí |
+| Tareas: autorizar, revisar | — | Sí | Sí |
+| Convivencia escolar | — | Sí (su salón) | Sí (todos los salones) |
+| Clasificación ML, Dashboard | — | Sí (su salón) | Sí (todos) |
+| Timbre: registrar toque | — | Sí | Sí |
+| Asuntos: responder | — | Sí | Sí |
+| Inscripciones: aprobar/rechazar **cuentas** | — | Solo consulta a los aprobados de su salón | **Sí (solo dirección)** |
+| Aprobar/rechazar **alumnos** | — | No | **Sí (solo dirección)** |
+| Asignar el salón de un alumno | — | No | Sí |
+
+En la API móvil la restricción de dirección es el decorador
+`requiere_director_movil` y solo protege: aprobar/rechazar alumno, y
+Inscripciones (`matriculas/admin`, `aprobar`, `rechazar`). El marcado del
+Registro de asistencia lo protege `requiere_docente_movil`. El resto de los
+endpoints de personal usan `requiere_personal_movil`. En la API móvil la
+seguridad se valida siempre en el servidor, no depende de que la app oculte un
+botón. **En el panel web hay excepciones:** ver "Pendientes conocidos".
+
+**Salón:** cada alumno aprobado tiene el campo `salon` (`Cuna`, `4 años`,
+`5 años`); un docente real tiene su salón en `usuarios.salon`
+(`asignar_salon`). Un docente solo ve y marca a los alumnos de su aula; la
+dirección, o un docente sin salón asignado, ve todos.
+
+**Cómo se obtiene la marca `es_director`:** con
+`python3 manage.py marcar_admin <usuario>` (que además marca `es_admin`) o con
+un `update` manual en Mongo. El endpoint
+`POST /api/movil/verificar-codigo-director/` (compara contra la variable
+`CODIGO_DIRECTOR`) **sigue en el servidor**, pero la app actual ya no tiene el
+menú "Restringido" desde el cual se llamaba, así que hoy no se usa desde la
+interfaz.
+
+## Variables de entorno (Render; la lista completa está en `.env.example`)
+
+| Variable | Para qué |
 |---|---|
-| `BREVO_API_KEY` | Enviar correos transaccionales. |
-| `CODIGO_DIRECTOR` | Codigo secreto que desbloquea permanentemente el rol de director/a en la app movil (ver seccion "Codigo de director"). Solo lo conoce el dueno del proyecto. |
-| `TIMBRE_API_KEY` | Clave opcional para la API de eventos del timbre (`X-API-Key`). Si no esta configurada, no se exige. |
-| Credenciales de Mongo / Firebase | Conexion a Atlas y a Firebase Cloud Messaging (revisar `.env.example` para la lista completa). |
-
-## Correo (importante -- bug ya resuelto)
-
-**No usar un remitente `@gmail.com` falso.** Gmail hace hard-bounce /
-bloquea correos que dicen venir de un `@gmail.com` pero en realidad salen
-de un servidor externo (Brevo). El remitente real configurado es una
-cuenta de SENATI (`1176049@senati.pe`), con `Reply-To` apuntando a
-`pasivi22@gmail.com` (el dueno del proyecto). Esto vive en
-`web/correo.py`, en la constante `REMITENTE`. **Si en el futuro alguien
-"simplifica" esto y vuelve a poner un remitente Gmail falso, los correos
-se van a bloquear otra vez.**
-
-**Avisos a la administracion:** cada registro nuevo de `/registro/` (cuenta
-de familia con la inscripcion del hijo/a, o cuenta de personal) y cada mensaje
-del formulario de contacto mandan un correo de aviso a la direccion fija
-`CORREO_ADMIN` (constante en `web/correo.py`, hoy `pasivi22@gmail.com`),
-con asunto "Nuevo registro pendiente de aprobacion" o "Nuevo mensaje - ...".
-Asi el personal se entera de las solicitudes sin tener que abrir el panel.
-Para cambiar el destinatario hay que editar esa constante y volver a
-desplegar.
-
-`enviar_correo(destinatario, asunto, cuerpo)` es la funcion compartida que
-usan `views.py` (formulario de contacto), `panel.py`/`panel_alumnos.py`
-(aprobaciones) y `movil.py` (las mismas acciones pero desde el app). El
-cuerpo en texto plano se convierte automaticamente a HTML, mostrando
-cualquier URL como un boton "Aceptar" en vez de un link pelado.
-
-## Codigo de director (control de acceso para secciones sensibles)
-
-No existe un rol "director" separado en el sistema de roles original
-(solo `personal` y `familia`). En vez de eso se agrego un campo booleano
-`es_director` al documento del usuario en Mongo. Se activa asi:
-
-1. La app movil tiene un dialogo de "Codigo de direccion" (solo accesible
-   tocando una seccion bloqueada del menu, nunca desde el registro
-   publico).
-2. El usuario mete un codigo secreto.
-3. `POST /api/movil/verificar-codigo-director/` compara ese codigo contra
-   la variable de entorno `CODIGO_DIRECTOR` en Render.
-4. Si coincide, se marca `es_director: true` de forma **permanente** en
-   Mongo -- no es un desbloqueo por sesion, es un ascenso de cuenta. Para
-   revocarlo hay que hacer un update manual en Mongo (`es_director: false`).
-
-Todos los endpoints de gestion restringida (`*_admin`, aprobar/rechazar/
-editar/eliminar) estan protegidos server-side con el decorador
-`requiere_director_movil` en `movil.py` -- no dependen de que el app
-oculte el boton, se valida siempre en el backend.
-
-## API para la app movil (`web/movil.py`)
-
-Autenticacion: header `Authorization: Bearer <token>` (obtenido en
-`POST /api/movil/login/`). Endpoints principales:
-
-- `POST /api/movil/login/` / `POST /api/movil/logout/`
-- `GET /api/movil/perfil/`
-- `POST /api/movil/verificar-codigo-director/`
-- `GET /api/movil/dashboard/` -- resumen para pantalla principal de familia
-- `GET /api/movil/alumnos/` + `POST /api/movil/alumnos/<id>/marcar/` +
-  `.../justificar/` -- marcar asistencia (rol `personal`)
-- `GET /api/movil/estadisticas/resumen/` -- dashboard completo (series 7
-  dias, actividad reciente, riesgo de inasistencia por ML)
-- `POST /api/movil/fcm-token/` -- registrar token de notificaciones push
-- `POST /api/movil/chatbot/` -- chatbot institucional (via Gemini, 3
-  modelos en cascada + respaldo local) -- diagnosticado y corregido,
-  funcionando en produccion.
-
-**Registro de asistencia (ML):** lo marca el docente de cada aula
-(`requiere_personal_movil`). Cada docente ve y marca solo los alumnos de su
-salon (campo `salon` en `usuarios`; se asigna con `python3 manage.py
-asignar_salon <usuario> "4 años"`); el servidor responde 403 si intenta
-marcar a un alumno de otra aula. Direccion, o un docente sin salon asignado,
-ve a todos.
-
-**Secciones restringidas (requieren `es_director: true`):**
-
-- Alumnos: `GET /api/movil/alumnos/admin/`, aprobar/rechazar/editar/
-  eliminar alumno, editar/eliminar evento de asistencia.
-- Timbre: `GET /api/movil/timbre/admin/`, `POST /api/movil/timbre/tocar/`
-  (registra el toque del timbre desde la app: timbre digital).
-- Inscripciones: `GET /api/movil/matriculas/admin/`, aprobar/rechazar
-  registros de cuenta pendientes (con motivo de rechazo e historial). Solo la
-  direccion (`requiere_director_movil`); la ruta conserva el nombre `matriculas`
-  por compatibilidad con la app. Los docentes solo consultan, con
-  `GET /api/movil/alumnos/admin/`, los alumnos ya aprobados de su salon.
-- Asuntos: `GET /api/movil/asuntos/admin/`, `POST
-  /api/movil/asuntos/<id>/atender/` (responder solicitudes de contacto de
-  la web publica, con respuesta predefinida y fecha de visita opcional).
-
-Todos estos endpoints replican exactamente la misma logica de negocio que
-ya usaba el panel web (mismas funciones de `alumnos.py`, `timbre.py`,
-`auth.py`, `solicitudes.py`) -- no hay datos duplicados ni una version
-"simplificada" para el app: es la misma base de datos, en tiempo real.
-
-## Estado actual / pendientes conocidos
-
-- El **chatbot** (`web/chatbot.py`): diagnosticado -- el problema eran
-  errores 503 intermitentes de Gemini y cuota agotada en un modelo.
-  Corregido con cascada de 3 modelos (`gemini-3.7-flash`,
-  `gemini-3.8-flash`, `gemini-3.1-pro-preview`, en ese orden) y
-  respaldo local si los tres fallan. Mismo backend para web y app.
-- Hay registros de prueba en Mongo de sesiones de testing anteriores
-  (nombres como "PRUEBA MANUAL BORRAR", "PRUEBA TERMINAL") que se
-  ofrecieron limpiar pero sigue pendiente.
-- El campo `fecha_visita` al aprobar una solicitud de "Asuntos" es
-  opcional -- si se deja vacio, el correo de respuesta no incluye fecha,
-  eso es comportamiento esperado, no un bug.
-
-## App movil (repo hermano)
-
-El codigo de la app Android esta en un repositorio separado:
-`ALDA2209/ColegioCSF_APP`. Tiene su propio README con el detalle de esa
-parte. Ambos proyectos comparten la misma base de datos MongoDB Atlas y
-se comunican exclusivamente via la API descrita arriba.
-
-## Modelo de Machine Learning: prediccion de riesgo de inasistencia
-
-Esta seccion documenta, con fines de sustentacion de tesis, el funcionamiento
-tecnico del modelo de aprendizaje automatico implementado en
-`web/ml_asistencia.py`, cuyo objetivo es identificar tempranamente a los
-alumnos con riesgo de inasistencia (abandono escolar por ausentismo), a
-partir de su propio historial de asistencia registrado en MongoDB Atlas.
-
-### 1. Naturaleza del problema y justificacion del enfoque
-
-El sistema no cuenta con un historial confirmado de "abandono real" (una
-etiqueta verdadera que indique si un alumno efectivamente dejo de asistir
-de forma definitiva), ya que se trata de un sistema en produccion desde
-hace poco tiempo. Por esta razon, se adopta un enfoque de **supervision
-debil (weak supervision)**: se generan etiquetas iniciales de riesgo
-mediante reglas de negocio simples y verificables, y sobre esas etiquetas
-se entrena un clasificador supervisado capaz de generalizar relaciones
-entre variables que las reglas por si solas no capturan (por ejemplo,
-combinaciones de asistencia moderada con tendencia negativa).
-
-### 2. Fuente de datos y ventana de analisis
-
-El modelo trabaja exclusivamente con datos reales de produccion, sin
-datos sinteticos ni de prueba. Su unica fuente es el **Registro de
-asistencia (ML)**, coleccion `registro_asistencia_ml`, donde el docente de
-cada aula marca dia a dia, alumno por alumno, uno de cuatro estados:
-asistio, no asistio, tardanza o justifico (`registro_ml.py`).
-
-Es independiente del marcado de entrada/salida (que avisa a las familias)
-y de las justificaciones de la pantalla Justificaciones: **esas dos cosas
-no alimentan al modelo**. Un dia solo se trata como justificado si el
-docente lo marca como "Justifico" en el Registro de asistencia.
-
-La ventana de analisis considera los ultimos **30 dias corridos**
-(`VENTANA_DIAS = 30`), de los cuales solo se toman los dias habiles
-(lunes a viernes, aprox. 21 o 22), en huso horario de Peru (UTC-5). Los
-dias sin marcar y los dias marcados "Justifico" se excluyen por completo:
-no se computan ni como asistencia ni como inasistencia, evitando que
-penalicen injustamente al alumno.
-
-**Nota sobre las pruebas:** el Registro de asistencia permite marcar varias
-veces al mismo alumno en un mismo dia; cada marca extra se guarda en el dia
-habil anterior que este libre (`marcar_estado_alumno` en `registro_ml.py`).
-Se hizo asi a proposito, para poder simular varios dias de historial sin
-esperar dias reales. Por eso las pruebas del modelo se hicieron con dias
-simulados; su validacion con dias reales queda para cuando el colegio
-acumule su propio historial.
-
-### 3. Ingenieria de caracteristicas (feature engineering)
-
-Por cada alumno se calculan cuatro caracteristicas numericas, extraidas
-en `_features_alumno()`:
-
-| Caracteristica     | Definicion                                                                                   |
-|---------------------|-----------------------------------------------------------------------------------------------|
-| `tasa_asistencia`   | Proporcion de dias habiles (no justificados) en los que existe un evento de entrada.          |
-| `racha_faltas`      | Numero de dias habiles consecutivos, contados hacia atras desde hoy, sin evento de entrada.   |
-| `tasa_tardanza`     | Proporcion de los dias asistidos en los que la entrada se registro como tardanza.              |
-| `tendencia`         | Diferencia entre la tasa de asistencia de la segunda mitad y la primera mitad de la ventana.  |
-
-La tardanza se determina de dos formas, segun disponibilidad del dato: si
-el evento trae explicitamente el campo `tardanza`, se usa ese valor; en
-caso contrario, se calcula comparando la hora de entrada contra la hora
-esperada (`HORA_ENTRADA_ESPERADA = 07:45`) mas una tolerancia de
-`TOLERANCIA_TARDANZA_MIN = 10` minutos.
-
-### 4. Etiquetado inicial por reglas (weak supervision)
-
-La funcion `_etiquetar_riesgo()` asigna una etiqueta preliminar de
-riesgo (`bajo`, `medio`, `alto`) segun los siguientes umbrales:
-
-- **Alto**: tasa de asistencia menor a 70%, o racha de faltas consecutivas
-  mayor o igual a 3 dias.
-- **Medio**: tasa de asistencia menor a 85%, o tasa de tardanza mayor a
-  30%.
-- **Bajo**: en cualquier otro caso.
-
-Estas etiquetas no se muestran directamente al usuario final; su funcion
-es servir como conjunto de entrenamiento para el clasificador.
-
-### 5. Modelo de clasificacion
-
-Se utiliza un **RandomForestClassifier** de scikit-learn
-(`n_estimators=100`, `max_depth=4`, `random_state=42`), un metodo de
-ensamble que combina 100 arboles de decision entrenados sobre
-submuestras distintas de los datos, y cuya prediccion final surge de la
-votacion mayoritaria entre ellos. Se eligio Random Forest por su
-robustez frente a datasets pequeños y ruidosos, su resistencia al
-sobreajuste comparado con un arbol de decision individual, y porque
-provee probabilidades de clase interpretables (`predict_proba`), utiles
-para ordenar a los alumnos por severidad del riesgo.
-
-El modelo se entrena (`fit`) y se utiliza para inferencia
-(`predict_proba`) en la misma llamada a `riesgo_inasistencia_alumnos()`.
-No se persiste en disco: se trata de un **reentrenamiento en linea
-(online)**, ejecutado en cada consulta, lo que garantiza que las
-predicciones siempre reflejen el estado mas reciente de los datos, a
-costa de no conservar "memoria" entre ejecuciones. Este diseño es
-adecuado dado el tamaño reducido del dataset (decenas de alumnos), que
-permite entrenar en milisegundos sin impacto perceptible en el tiempo de
-respuesta.
-
-### 6. Condiciones de activacion y casos de respaldo
-
-- El modelo requiere un minimo de `MINIMO_ALUMNOS_PARA_MODELO = 4`
-  alumnos aprobados para ejecutarse; de lo contrario, devuelve una lista
-  vacia.
-- Si todos los alumnos evaluados comparten la misma etiqueta de riesgo
-  (no hay variedad de clases), no existe informacion suficiente para que
-  el clasificador aprenda una relacion real, y el sistema retorna
-  directamente la etiqueta calculada por reglas, en lugar de una
-  prediccion del Random Forest.
-
-### 7. Alumnos sin datos
-
-Los alumnos que todavia no tienen ningun dia marcado en el Registro de
-asistencia se excluyen del resultado: no hay nada que evaluar, y no se
-asume ni asistencia ni falta.
-
-### 8. Consumo del modelo (arquitectura compartida web/movil)
-
-Las predicciones se exponen a traves de la funcion
-`resumen_dashboard()` (en `web/movil.py`), consumida por dos rutas
-distintas sin duplicar logica:
-
-- `GET /api/movil/estadisticas/resumen/` -- usada por la app Android.
-- La vista del Dashboard del panel web (`web/panel.py`, que importa y
-  reutiliza directamente `resumen_dashboard()`).
-
-Esto garantiza que el panel web y la aplicacion movil muestren siempre
-el mismo resultado, calculado por la misma instancia del modelo, en el
-mismo momento.
-
-### 9. Estado actual y trabajo futuro
-
-Actualmente, el resultado del modelo se presenta de forma pasiva
-(visual) en una tarjeta del Dashboard ("Riesgo de inasistencia (IA)"),
-tanto en la app como en el panel web. No existe todavia un mecanismo de
-notificacion proactiva: el riesgo debe ser consultado manualmente por el
-personal autorizado. Como trabajo futuro se contempla:
-
-- Persistir el ultimo nivel de riesgo conocido por alumno, para detectar
-  transiciones (por ejemplo, de "Medio" a "Alto") y notificar
-  automaticamente al director mediante el sistema de notificaciones push
-  ya existente (`enviar_push_a_usuario`), evitando notificaciones
-  repetidas para un mismo estado.
-- Incorporar un minimo de dias de historial por alumno antes de emitir
-  una prediccion individual, para reducir el ruido en alumnos recien
-  inscritos.
-- Evaluar el reemplazo del reentrenamiento en cada consulta por un
-  recalculo condicionado a la llegada de nuevos eventos de asistencia
-  (o una vez al dia), dado que la asistencia de un alumno no cambia mas
-  de una vez por jornada.
-
-## Actualizacion (octubre 2026): panel con submenu y secciones nuevas
-
-### Menu del panel (`web/templates/panel/base_panel.html`)
-
-El panel de personal ahora agrupa las secciones dentro de **Alumnos**, con
-un submenu desplegable. Orden actual:
-
-1. **Justificaciones** (`/panel/justificaciones/`): el personal aprueba o
-   rechaza las solicitudes que envian los padres y, ademas, puede **justificar
-   una falta directamente** cuando el padre aviso por otro medio (llamada,
-   WhatsApp o en persona) y no uso la app. La justificacion queda guardada
-   con su fecha y motivo. Ojo: no cambia el Registro de asistencia; para que
-   ese dia no cuente en el modelo de riesgo, el docente debe marcarlo como
-   "Justifico" en el Registro de asistencia.
-2. **Tareas** (`/panel/trabajos/`)
-3. **Inscripciones** y **Asuntos** (solo personal). La direccion aprueba o rechaza las
-   inscripciones; el docente solo ve, sin botones, a los alumnos ya aprobados de su salon
-   (sin pendientes, sin DNI ni correo)
-4. **Registro de asistencia** (`/panel/registro-ml/`, con su Historial de
-   R.A.) -- lo marca el docente de cada aula; y **Convivencia escolar**
-   (`/panel/convivencia/`, con su Historial de C.E.) -- de todo el personal,
-   cada salon con la suya
-5. **Clasificacion ML** (`/panel/riesgo-inasistencia/`)
-
-La familia ve un menu mas corto: Inicio, Informacion familiar (`mis-hijos`)
-y Tareas. Estilo: barra lateral navy, tipografia Inter, un solo acento
-azul, modo claro y oscuro.
-
-### Modulos agregados a `web/`
-
-| Archivo | Que hace |
-|---|---|
-| `panel_justificaciones.py` | Pagina Justificaciones: el personal aprueba o rechaza las solicitudes de los padres, ve el historial y puede justificar una falta directamente (cuando el padre aviso por otro medio). |
-| `trabajos.py`, `panel_trabajos.py` | **Tareas** (antes "Trabajos"): el personal autoriza a un alumno que no puede asistir (motivo, indicaciones, fecha limite opcional); solo mientras la autorizacion este vigente la familia sube tareas y evidencias (foto, PDF o video corto, guardados en MongoDB con GridFS); el personal revisa y comenta. Colecciones `trabajos_autorizaciones` y `trabajos_entregas`. La misma URL muestra una pantalla u otra segun el rol. |
-| `registro_ml.py`, `panel_ml.py` | **Registro de asistencia**: registro diario manual (asistio / no asistio / tardanza / justifico) que alimenta el modelo de ML. Coleccion `registro_asistencia_ml`. Lo marca el **docente de cada aula** (ve y marca solo su salon; direccion o docente sin salon ve todos). |
-| `convivencia.py`, `panel_convivencia.py` | **Convivencia escolar**: analisis de una imagen o video corto con Gemini para alertar posibles agresiones. La IA solo alerta, nunca sanciona; no se guarda la imagen ni el video, solo el resultado (coleccion `convivencia_analisis`). **Independiente por salon**: cada analisis guarda su `salon`; el docente ve y revisa solo el de su aula y la direccion ve todos separados por salon (al analizar elige el salon). |
-| `movil_ml.py` | Endpoints moviles de Clasificacion ML y Justificaciones (ver abajo). |
-| `movil_tareas.py` | Endpoints moviles de Tareas y Convivencia escolar; reutilizan la logica de `trabajos.py` y `convivencia.py`. |
-
-### Clasificacion ML (pagina propia)
-
-El riesgo de inasistencia ahora tiene su propia pagina,
-`/panel/riesgo-inasistencia/` (`panel.panel_riesgo_inasistencia`): totales
-de riesgo alto y medio y la lista completa de alumnos (sin limite),
-calculados con `riesgo_inasistencia_alumnos(limite=None)`. En **Inicio**, el
-boton "Revisar alumnos en riesgo" del banner lleva a esta pagina. El
-Dashboard conserva el resumen en dona. Los textos dicen "ML" (ya no "IA").
-
-### Endpoints nuevos de la API movil
-
-Mismos decoradores de acceso que el resto (`requiere_token_movil`,
-`requiere_personal_movil`, `requiere_director_movil`):
-
-- `GET /api/movil/riesgo-inasistencia/` -> `{total_alto, total_medio,
-  alumnos[]}` (personal).
-- `GET /api/movil/justificaciones/` -> `{alumnos[], pendientes[],
-  historial[]}`; `POST /api/movil/justificaciones/<id>/aprobar/` y
-  `.../rechazar/` (cuerpo `{motivo_rechazo}`).
-- Tareas: `GET /api/movil/tareas/familia/`, `POST
-  /api/movil/tareas/familia/enviar/`, `GET /api/movil/tareas/personal/`,
-  `POST .../personal/autorizar/`, `.../revocar/`, `.../<id>/revisar/`,
-  borrar y descarga de archivo (`/api/movil/tareas/archivo/<id>/<indice>/`).
-- `GET /api/movil/estadisticas/resumen/` ahora incluye `riesgo_resumen
-  {alto, medio}` con los conteos completos. `riesgo_alumnos` sigue
-  limitado a 10 elementos, asi que los contadores deben usar
-  `riesgo_resumen`.
-
-### Pendiente
-
-- Los registros de prueba en Mongo ("PRUEBA MANUAL BORRAR", "PRUEBA
-  TERMINAL") siguen sin limpiarse.
-- Notificacion proactiva cuando un alumno pasa a riesgo alto, y minimo de
-  dias de historial antes de predecir (ver seccion del modelo de ML).
-- La app movil sigue redisenandose para igualar este panel (ver el README
-  del repo `ColegioCSF_APP`).
-
-## Modo demostracion "Ver como" (solo panel web)
-
-Pensado para la sustentacion: con **una sola cuenta** (la de Admin) se puede
-mirar el panel como lo veria cada rol, sin cerrar sesion ni recordar otras
-claves. Es una **simulacion de vista**: por dentro sigue siendo la misma
-cuenta y no reemplaza a un control de permisos real por docente. La app
-movil no cambia.
-
-- **Quien lo ve:** solo usuarios con `es_admin: true` en Mongo. Se activa con
-  `python3 manage.py marcar_admin <usuario>` (marca tambien `es_director`);
-  `--quitar` lo desactiva. Una cuenta normal no ve el selector ni puede usar
-  la ruta `/panel/ver-como/`.
-- **Vistas disponibles** (cuadro amarillo "MODO DEMOSTRACION" en el menu):
-  Directora, Docente Mariano (4 anos), Docente Rosa (5 anos), Docente Carmen
-  (Cuna) y Familia (Aldahir Silva, padre de Alda Silva). Los docentes son
-  nombres inventados definidos en `web/demo.py` (`DOCENTES_DEMO`).
-- **Salones:** cada alumno aprobado tiene un campo `salon` ("Cuna", "4 anos"
-  o "5 anos"). `python3 manage.py cargar_demo` lo asigna segun la edad (3 o
-  menos = Cuna, 4, 5 o mas) solo a los que no lo tienen; es idempotente y
-  `--simular` muestra el reparto sin guardar.
-- **Que ve un docente simulado:** solo los alumnos de su salon en Alumnos,
-  Justificaciones, Riesgo de inasistencia y Dashboard (alumnos, asistencias,
-  actividad en vivo solo de sus alumnos, riesgo y convivencia; la grafica de timbre
-  sigue siendo general porque suena para toda la institucion, y el timbre en la
-  Actividad en vivo lo ve solo la direccion). Si ve y marca el
-  Registro de asistencia y la Convivencia de su salon. En Inscripciones solo
-  consulta (sin botones) a los alumnos ya aprobados de su salon, sin DNI ni
-  correo; aprobar o rechazar inscripciones es solo de la direccion (web, API y
-  app).
-- **Docente real:** con un salon asignado (`asignar_salon`) ve lo mismo que el
-  docente simulado de ese salon. **Direccion:** ve todos los salones separados
-  (con el nombre del salon) y el total junto; en el Dashboard hay una tarjeta
-  con donut por salon (riesgo y convivencia) ademas de los graficos generales.
-- **Familia:** muestra el panel de la familia de ejemplo, con su hijo.
-- Al cerrar sesion se limpia el modo demostracion.
+| `SECRET_KEY`, `DEBUG` | Configuración de Django. |
+| `MONGODB_URI`, `MONGODB_NAME` | Conexión a MongoDB Atlas. |
+| `BREVO_API_KEY` | Enviar correos. |
+| `SITE_URL` | URL base para los enlaces de los correos (por defecto, la de producción). |
+| `GEMINI_API_KEY` | Chatbot y Convivencia escolar. |
+| `GEMINI_MODELOS_CONVIVENCIA`, `GEMINI_INCLUIR_PRO` | Opcional: lista de modelos de Convivencia (separados por coma) y si se incluye el modelo "pro". |
+| `FIREBASE_CREDENTIALS_JSON` / `FIREBASE_CREDENTIALS_PATH` | Notificaciones push. |
+| `RECAPTCHA_SITE_KEY`, `RECAPTCHA_SECRET_KEY` | Casilla "No soy un robot" del login (opcional). |
+| `CODIGO_DIRECTOR` | Código del endpoint heredado `verificar-codigo-director` (ver "Roles y permisos"). |
+| `TIMBRE_API_KEY` | Clave opcional (`X-API-Key`) para la API de eventos del timbre. |
+| `MQTT_HOST`, `MQTT_PORT`, `MQTT_USER`, `MQTT_PASSWORD`, `MQTT_TOPIC_PREFIX` | Puente MQTT opcional (ver "Timbre"). Si `MQTT_HOST` está vacío, el puente no se inicia. |
+
+## Correo (importante: bug ya resuelto)
+
+**No usar un remitente `@gmail.com` falso.** Gmail rechaza los correos que dicen
+venir de `@gmail.com` pero salen de un servidor externo (Brevo). El remitente
+real es una cuenta institucional de SENATI, con `Reply-To` al correo del dueño
+del proyecto. Vive en `web/correo.py`, constante `REMITENTE`. Si alguien
+"simplifica" esto y vuelve a poner un remitente Gmail falso, los correos se
+bloquean otra vez.
+
+Correos que envía el sistema (`enviar_correo`, que convierte el texto plano en
+HTML y muestra cada URL como botón):
+
+- **Aviso a la administración** (`CORREO_ADMIN`, constante en `correo.py`) cuando
+  alguien se registra en `/registro/` (familia con su hijo/a, o personal).
+- **Bienvenida** al aprobar una cuenta, o **aviso de rechazo**.
+- **Inscripción aprobada/rechazada** del alumno, al padre o madre.
+- **Respuesta a un asunto**, junto con una notificación push si la persona tiene
+  la app.
+
+Ya **no hay formulario de contacto público**: los mensajes al colegio ahora los
+escribe la familia desde su cuenta, en "Asuntos".
+
+## Flujos principales
+
+**Registro y aprobación.** `/registro/` crea la cuenta **inactiva** (familia con
+los datos del hijo/a, o personal). La dirección la revisa en **Inscripciones**;
+al aprobarla, la cuenta queda activa y se envía el correo de bienvenida. El
+alumno nace en estado `pendiente` y se aprueba por separado (solo dirección),
+con correo al padre o madre. Cada hijo/a se inscribe desde la cuenta de su
+propio apoderado (`solicitar-matricula-hijo` está desactivado).
+
+**Entrada y salida.** El personal marca "entrada" o "salida" de un alumno desde
+la app (`POST /api/movil/alumnos/<id>/marcar/`, con `tardanza` opcional). Se
+guarda en `eventos_alumno` y se envía **push al padre o madre** ("<alumno>
+marcó entrada en el colegio"). La web permite corregir o borrar esos registros
+desde Alumnos, pero no crearlos.
+
+**Registro de asistencia (el que alimenta al modelo).** El docente llama a lista
+cada día y marca a cada alumno de su salón: `asistió`, `no asistió`,
+`tardanza` o `justificó` (`registro_asistencia_ml`). Es **independiente** del
+marcado de entrada/salida y de la pantalla Justificaciones: esas dos cosas no
+alimentan al modelo.
+
+**Justificaciones.** La familia solicita justificar una falta (fecha y motivo). El
+personal aprueba o rechaza (con motivo), o justifica directamente cuando el
+padre avisó por otro medio. La justificación queda guardada pero **no cambia el
+Registro de asistencia**: para que ese día no cuente en el modelo, el docente
+debe marcarlo como "justificó" allí.
+
+**Tareas.** El personal autoriza a un alumno que no puede asistir (motivo,
+indicaciones, fecha límite opcional). Solo mientras la autorización esté
+vigente, la familia sube evidencias (foto, PDF o video corto, en GridFS); el
+personal revisa y comenta. La misma URL muestra una pantalla u otra según el
+rol.
+
+**Asuntos.** La familia escribe un asunto (consulta sobre programas, solicitar
+visita u otro) desde su cuenta. El personal responde con una respuesta
+predefinida y, opcionalmente, una fecha de visita; se avisa por correo y push.
+
+**Convivencia escolar.** Gemini analiza una imagen, un video corto o la cámara en
+vivo y **solo alerta** posibles agresiones; nunca sanciona (decide una persona).
+**No se guarda la imagen ni el video, solo el resultado en texto.** Cada salón
+tiene la suya: el docente ve y revisa solo su aula; la dirección ve todos
+separados por salón y al analizar elige el salón. Cada análisis muestra con qué
+modelo se hizo. El porcentaje es la **confianza** de la IA en su decisión; la
+gravedad es la etiqueta (baja, media, alta). La cámara en vivo manda un
+fotograma cada ~15 s desde la app; los sin novedad se borran a los 7 días.
+Prueba en orden los modelos de `MODELOS_CONVIVENCIA` (`gemini-3.7-flash`,
+`gemini-3.6-flash`, `gemini-2.5-flash`, `gemini-3.5-flash`, `gemini-3.8-flash`,
+`gemini-2.5-flash-lite`), con reintentos si Google responde saturado. Los modelos
+"pro" solo se agregan al final con `GEMINI_INCLUIR_PRO=1`, porque no tienen
+cuota en el plan gratuito.
+
+**Chatbot.** Mismo backend para la web (`/chatbot/` y `/panel/chatbot/`) y la app
+(`POST /api/movil/chatbot/`). Prueba cuatro modelos en cascada
+(`gemini-3.8-flash`, `gemini-3.5-flash-lite`, `gemini-3.6-flash`,
+`gemini-3.1-flash-lite`), guarda en caché la misma pregunta por una hora y, si
+Gemini no responde, usa respuestas locales básicas. Solo responde preguntas
+generales del colegio; no usa datos de ningún alumno.
+
+**Notificaciones push.** Hoy se envían solo en dos casos: **marcado de entrada o
+salida** (al padre o madre) y **respuesta a un asunto** (a la familia). No hay
+push por justificaciones, tareas ni por riesgo de inasistencia.
 
 ## Timbre digital
 
-El timbre del sistema es **digital**: el personal registra cada toque
-(entrada, recreo o salida) con botones en el panel web y en la app movil.
-El toque se guarda con su hora exacta en MongoDB (`eventos_timbre`) y se
-muestra en el panel, en el dashboard y a las familias.
+El personal registra cada toque (entrada, recreo o salida) con botones del
+panel web (`/panel/timbre/`) y de la app. Se guarda con su hora exacta en
+`eventos_timbre` y se muestra en el panel, en el dashboard y a las familias
+("Consulta del timbre", solo lectura). Los horarios por defecto son 07:45,
+10:00 y 12:00 (`horarios`).
+
+Heredado y opcional: `timbre.py` conserva la API para un ESP32
+(`GET /api/timbre/horarios/`, `GET|POST /api/timbre/eventos/`, con
+`X-API-Key` opcional) y `mqtt_bridge.py` un puente MQTT que solo arranca si
+`MQTT_HOST` está configurado.
+
+## API para la app móvil
+
+Autenticación: `Authorization: Bearer <token>`. Los endpoints viven en
+`web/movil.py`, `web/movil_ml.py` y `web/movil_tareas.py`; el mapa completo está en
+`web/urls.py` (prefijo `api/movil/`). Resumen:
+
+- **Sesión:** `login/`, `logout/`, `perfil/`, `fcm-token/`,
+  `verificar-codigo-director/` (heredado), `demo/` y `demo/ver-como/`.
+- **Familia:** `dashboard/`, `mis-hijos/`, `solicitar-justificacion/`,
+  `asuntos/familia/` y `asuntos/familia/enviar/`, `tareas/familia/...`.
+- **Alumnos y asistencia (personal):** `alumnos/`, `alumnos/<id>/marcar/`,
+  `alumnos/<id>/justificar/`, `alumnos/admin/`, editar/eliminar alumno y
+  eventos, `registro-ml/` (+ `marcar/`, `historial/`, `pdf/`).
+- **Dirección:** aprobar/rechazar alumno, `matriculas/admin/` y
+  aprobar/rechazar cuenta.
+- **Timbre:** `timbre/admin/` y `timbre/tocar/` (personal).
+- **Asuntos (personal):** `asuntos/admin/` y `asuntos/<id>/atender/`.
+- **Justificaciones (personal):** `justificaciones/` y `.../aprobar/`,
+  `.../rechazar/`.
+- **ML y dashboard:** `riesgo-inasistencia/` y `estadisticas/resumen/` (incluye
+  `riesgo_resumen {alto, medio}` con los conteos completos; `riesgo_alumnos`
+  viene limitado a 10).
+- **Tareas (personal):** `tareas/personal/` (+ `autorizar/`, `revocar/`,
+  `<id>/revisar/`, borrar) y `tareas/archivo/<id>/<indice>/`.
+- **Convivencia:** `convivencia/`, `convivencia/completo/`,
+  `convivencia/analizar/`, `convivencia/limpiar/`, `<id>/revisar/` y
+  `<id>/borrar/`.
+- **Chatbot:** `chatbot/`.
+
+Todos replican la misma lógica de negocio del panel web: es la misma base de
+datos en tiempo real, sin versión "simplificada" para la app.
+
+## Modo demostración "Ver como" (solo panel web y app)
+
+Pensado para la sustentación: con **una sola cuenta** Admin se puede mirar el
+sistema como lo vería cada rol, sin cerrar sesión. Es una **simulación de
+vista**; por dentro sigue siendo la misma cuenta y no reemplaza a un control de
+permisos real por docente.
+
+- **Quién lo ve:** solo cuentas con `es_admin: true`
+  (`python3 manage.py marcar_admin <usuario>`, que también marca `es_director`;
+  `--quitar` lo desactiva).
+- **Vistas:** Directora, Docente Mariano (4 años), Docente Rosa (5 años),
+  Docente Carmen (Cuna) y Familia (Aldahir Silva, padre de Alda Silva). Los
+  docentes son nombres inventados en `web/demo.py` (`DOCENTES_DEMO`).
+- **Salones:** `python3 manage.py cargar_demo` asigna `salon` a los alumnos que no
+  lo tienen según la edad (3 o menos = Cuna, 4 = 4 años, 5 o más = 5 años);
+  es idempotente y `--simular` muestra el reparto sin guardar.
+- **Docente simulado o real con salón:** ve solo a los alumnos de su salón en
+  Alumnos, Justificaciones, Clasificación ML y Dashboard. La gráfica de timbre
+  del dashboard sigue siendo general y el timbre en "Actividad en vivo" lo ve
+  solo la dirección.
+- **Dirección:** ve todos los salones separados y el total junto; en el
+  Dashboard hay una tarjeta con dona por salón (riesgo y convivencia).
+- Al cerrar sesión se limpia el modo demostración.
+
+## Modelo de Machine Learning: predicción de riesgo de inasistencia
+
+Esta sección documenta, con fines de sustentación, el modelo de
+`web/ml_asistencia.py`, cuyo objetivo es identificar a tiempo a los alumnos con
+riesgo de inasistencia (ausentismo que puede terminar en abandono escolar).
+
+### 1. Naturaleza del problema y enfoque
+
+El sistema no tiene un historial confirmado de "abandono real" (una etiqueta
+verdadera que indique si un alumno dejó de asistir de forma definitiva), porque
+lleva poco tiempo en producción. Por eso se usa **supervisión débil (weak
+supervision)**: se generan etiquetas iniciales de riesgo con reglas simples y
+verificables, y sobre esas etiquetas se entrena un clasificador supervisado.
+
+### 2. Fuente de datos y ventana de análisis
+
+La **única fuente** es el **Registro de asistencia** (colección
+`registro_asistencia_ml`), donde el docente de cada aula marca día a día, alumno
+por alumno, uno de cuatro estados: `asistió`, `no asistió`, `tardanza` o
+`justificó` (`registro_ml.py`). El marcado de entrada/salida (que avisa a las
+familias) y la pantalla Justificaciones **no alimentan al modelo**.
+
+La ventana son los últimos **30 días corridos** (`VENTANA_DIAS = 30`), de los
+cuales solo se toman los días hábiles (lunes a viernes, unos 21 o 22), en hora
+de Perú (UTC-5). Los días **sin marcar** y los marcados **"justificó"** se
+excluyen por completo: no cuentan ni como asistencia ni como inasistencia.
+
+Nota sobre las pruebas: el Registro permite marcar varias veces al mismo
+alumno en un mismo día; cada marca extra se guarda en el día hábil anterior que
+esté libre (`marcar_estado_alumno`). Se hizo a propósito para simular varios
+días de historial sin esperar días reales. Por eso las pruebas del modelo se
+hicieron con días simulados; su validación con días reales queda para cuando el
+colegio acumule su propio historial.
+
+### 3. Características (feature engineering)
+
+Por alumno se calculan cuatro características (`_features_alumno()`), sobre los
+días evaluables de la ventana (con dato y no justificados):
+
+| Característica | Definición |
+|---|---|
+| `tasa_asistencia` | (días `asistió` + días `tardanza`) / días evaluables. |
+| `racha_faltas` | Días hábiles consecutivos `no asistió`, contados hacia atrás desde el día evaluable más reciente; se corta con cualquier otro estado. |
+| `tasa_tardanza` | Días `tardanza` / días asistidos. |
+| `tendencia` | Tasa de asistencia de la segunda mitad de los días evaluables menos la de la primera mitad. |
+
+La tardanza **la marca el docente** en el Registro; el modelo no calcula
+horas de llegada.
+
+### 4. Etiquetado inicial por reglas (`_etiquetar_riesgo`)
+
+- **Alto:** tasa de asistencia menor a 70 %, o racha de faltas de 3 o más días.
+- **Medio:** tasa de asistencia menor a 85 %, o tasa de tardanza mayor a 30 %.
+- **Bajo:** cualquier otro caso.
+
+Estas etiquetas no se muestran tal cual al usuario; sirven como conjunto de
+entrenamiento del clasificador.
+
+### 5. Modelo
+
+`RandomForestClassifier` de scikit-learn (`n_estimators=100`, `max_depth=4`,
+`random_state=42`): 100 árboles de decisión cuya predicción final sale de la
+votación. Se eligió por su robustez con pocos datos, su menor sobreajuste que
+un árbol único y porque entrega probabilidades de clase (`predict_proba`) para
+ordenar a los alumnos por severidad.
+
+No se guarda en disco: se **entrena y predice en cada consulta**
+(`riesgo_inasistencia_alumnos()`), con las cuatro características como
+entrada. Con decenas de alumnos entrena en milisegundos. El resultado ordena
+de mayor a menor riesgo y **solo devuelve alumnos de riesgo Alto o Medio**.
+
+### 6. Condiciones de activación y respaldo
+
+- Se necesitan al menos `MINIMO_ALUMNOS_PARA_MODELO = 4` alumnos **con al menos
+  un día marcado**; si no, la lista sale vacía.
+- Si todos los alumnos evaluados tienen la misma etiqueta de reglas (no hay
+  variedad de clases), el sistema devuelve directamente la etiqueta por reglas
+  en lugar de entrenar el Random Forest.
+- Los alumnos sin ningún día marcado se excluyen.
+
+### 7. Limitaciones que conviene decir en la sustentación
+
+- Las etiquetas vienen de reglas, no de abandono real: el modelo **reproduce y
+  suaviza** esas reglas, no descubre un patrón nuevo.
+- Se entrena y predice sobre los mismos alumnos (no hay conjunto de prueba
+  separado), así que **no se reporta una métrica de exactitud**. Es una
+  herramienta de alerta temprana, no un diagnóstico.
+- Las pruebas se hicieron con días simulados (ver nota de la sección 2).
+
+### 8. Consumo del modelo (web y app)
+
+`resumen_dashboard()` (en `web/movil.py`) alimenta tanto
+`GET /api/movil/estadisticas/resumen/` (app) como el Dashboard del panel web, y
+`riesgo_inasistencia_alumnos(limite=None)` alimenta la página
+**Clasificación ML** (`/panel/riesgo-inasistencia/` en la web; pantalla propia en
+la app). Así ambos clientes muestran el mismo resultado. En la web, el botón
+"Revisar alumnos en riesgo" del Inicio lleva a esa página; el Dashboard conserva
+la dona de riesgo (alto y medio). Los textos dicen "ML".
+
+### 9. Estado actual y trabajo futuro
+
+Hoy el resultado se **consulta manualmente** (Clasificación ML, dona del
+Dashboard, banner del Inicio); no hay notificación proactiva. Trabajo futuro:
+
+- Guardar el último nivel de riesgo por alumno para detectar transiciones
+  (por ejemplo, de Medio a Alto) y avisar a la dirección con el sistema de push
+  (`enviar_push_a_usuario`), sin repetir avisos.
+- Exigir un mínimo de días de historial por alumno antes de predecir.
+- Recalcular solo cuando lleguen marcas nuevas, en vez de reentrenar en cada
+  consulta.
+
+## Pendientes conocidos
+
+- **Permisos del panel web (revisado el 16 de nov. 2026):** cuatro vistas de
+  `web/panel.py` usan solo `@requiere_login` y no comprueban el rol:
+  `panel_tocar_timbre` (POST que registra un toque del timbre),
+  `panel_dashboard` y `panel_dashboard_datos` (devuelve actividad y alumnos en
+  riesgo) y `panel_marcar_atendida` (POST que responde un asunto y envía correo).
+  El menú no las muestra a la familia, pero una cuenta de familia que escriba la
+  URL podría usarlas. Corrección sugerida: usar `@requiere_personal`, el mismo
+  decorador de `auth.py` que ya protege el Registro de asistencia.
+- Hay registros de prueba en Mongo de sesiones anteriores ("PRUEBA MANUAL
+  BORRAR", "PRUEBA TERMINAL") que siguen sin limpiarse.
+- Algunos textos de correo del código aún mencionan secciones que ya no existen
+  ("Mis hijos" del panel y la "sección de Contacto" de la web) en
+  `panel_alumnos.py`.
+- El campo `fecha_visita` al responder un asunto es opcional: si se deja vacío,
+  el correo no incluye fecha (comportamiento esperado).
+
+## Historial de cambios (resumen)
+
+Las fechas salen de los README anteriores y del historial de commits (el clon
+solo tiene los últimos commits); donde no hay fecha registrada se dice así.
+
+- **Octubre 2026:** el panel de personal agrupa las secciones dentro de
+  **Alumnos**; nacen Justificaciones, Tareas, Registro de asistencia, Convivencia
+  escolar y Clasificación ML como páginas propias; la app se alinea con la web.
+- **Octubre 2026:** "Matrículas" pasa a llamarse **Inscripciones**; "Registro
+  ML" pasa a **Registro de asistencia**; "Trabajos" pasa a **Tareas**.
+- **13 de octubre de 2026:** Convivencia escolar independiente **por salón**.
+  Después, Registro de asistencia lo marca solo el docente de cada aula y la
+  dirección solo consulta el Historial de R.A. (fecha exacta no registrada).
+- **30 de octubre de 2026 (según el README del panel):** se corrige el Dashboard
+  de la app para igualar el de la web (conteos completos en `riesgo_resumen`).
+- **Octubre a noviembre de 2026 (fecha exacta no registrada):** se quita el
+  formulario de contacto público (los asuntos los escribe la familia), el menú
+  "Información familiar" de la familia y el menú "Restringido" de la app; el
+  menú de la familia queda en Inicio, Justificaciones, Asuntos, Tareas y
+  Consulta del timbre, con historiales.
+- **12 de noviembre de 2026:** Historial de R.A. bajo Registro de asistencia
+  (panel docente); calendario nativo en Justificaciones de la familia (app).
+- **16 de noviembre de 2026:** etiquetas **IA** en Convivencia escolar; botones
+  de cámara en vivo más grandes y con iconos; se quita el escudo del aviso de
+  convivencia.
