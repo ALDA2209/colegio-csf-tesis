@@ -3,10 +3,11 @@
   .tt-tab { padding:9px 16px; border-radius:10px; font-size:14px; font-weight:600; color:var(--f-text2,#475467); text-decoration:none; line-height:1.2; }
   .tt-tab:hover { color:var(--f-acc,#2447C4); background:var(--f-tint,#EEF2FF); }
   .tt-tab.activo { background:var(--f-acc,#2447C4); color:#fff; }
+  .tt-ia { display:inline-block; margin-left:8px; padding:1px 8px; border-radius:999px; background:#EDE9FE; color:#5B21B6; font-size:11px; font-weight:700; line-height:1.5; vertical-align:1px; }
   .tt-tab small { font-weight:500; opacity:.8; margin-left:4px; }
   @media (max-width:520px) { .tt-tabs { width:100%; } .tt-tab { flex:1 1 100%; text-align:center; } }
 </style>
 <nav class="tt-tabs" aria-label="Secciones de Tareas">
-  <a class="tt-tab {% if pestana == 'actividades' %}activo{% endif %}" href="{% url 'panel_actividades' %}"{% if pestana == 'actividades' %} aria-current="page"{% endif %}>Actividades para casa</a>
+  <a class="tt-tab {% if pestana == 'actividades' %}activo{% endif %}" href="{% url 'panel_actividades' %}"{% if pestana == 'actividades' %} aria-current="page"{% endif %}>Actividades para casa{% if usuario_rol == 'personal' %}<span class="tt-ia">IA</span>{% endif %}</a>
   <a class="tt-tab {% if pestana == 'inasistencia' %}activo{% endif %}" href="{% url 'panel_trabajos' %}"{% if pestana == 'inasistencia' %} aria-current="page"{% endif %}>Entrega por inasistencia</a>
 </nav>
