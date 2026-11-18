@@ -54,19 +54,13 @@
         </select>
       {% endif %}
 
-      <div class="ac-fila2">
-        <div>
-          <label class="ac-label" for="acArea">Área <small>(Currículo Nacional)</small></label>
-          <select class="ac-input" name="area" id="acArea">
-            <option value="">Sin definir</option>
-            {% for a in curriculo %}<option value="{{ a }}">{{ a }}</option>{% endfor %}
-          </select>
-        </div>
-        <div>
-          <label class="ac-label" for="acComp">Competencia</label>
-          <select class="ac-input" name="competencia" id="acComp" disabled></select>
-        </div>
-      </div>
+      <label class="ac-label" for="acArea">Área <small>(Currículo Nacional)</small></label>
+      <select class="ac-input" name="area" id="acArea">
+        <option value="">Sin definir</option>
+        {% for a in curriculo %}<option value="{{ a }}">{{ a }}</option>{% endfor %}
+      </select>
+      <label class="ac-label" for="acComp">Competencia</label>
+      <select class="ac-input" name="competencia" id="acComp" disabled></select>
 
       <label class="ac-label" for="acTema">Tema <small>(por ejemplo: los colores, el cuidado del agua)</small></label>
       <input class="ac-input" type="text" name="tema" id="acTema" maxlength="120" placeholder="De qué trata la actividad">
@@ -96,10 +90,22 @@
           <input class="ac-input" type="date" name="hasta" id="acHasta">
         </div>
       </div>
+      <div class="ac-rapidos" aria-label="Atajos para la fecha límite">
+        <span class="ac-rapidos-t">Fecha límite rápida:</span>
+        <button type="button" class="ac-rapido" data-dias="1">Mañana</button>
+        <button type="button" class="ac-rapido" data-dias="3">En 3 días</button>
+        <button type="button" class="ac-rapido" data-dias="7">En 1 semana</button>
+        <button type="button" class="ac-rapido" data-dias="">Sin fecha</button>
+      </div>
       <label class="ac-label" for="acEnv">Qué debe enviar la familia <small>(opcional)</small></label>
       <input class="ac-input" type="text" name="que_enviar" id="acEnv" maxlength="200" placeholder="Ej.: una foto de tu hijo/a con los objetos rojos">
-      <label class="ac-label" for="acAdj">Adjunto <small>(opcional: foto o PDF, hasta {{ max_adjunto_mb }} MB)</small></label>
-      <input class="ac-input" type="file" name="adjunto" id="acAdj" accept="image/jpeg,image/png,image/webp,application/pdf">
+      <label class="ac-label" for="acAdj">Adjunto <small>(opcional)</small></label>
+      <label class="ac-drop ac-drop-chico" for="acAdj">
+        <strong id="acAdjTexto">Elegir una foto o un PDF</strong>
+        <small id="acAdjAyuda">Por ejemplo, una ficha para imprimir · hasta {{ max_adjunto_mb }} MB</small>
+        <input type="file" name="adjunto" id="acAdj" accept="image/jpeg,image/png,image/webp,application/pdf">
+      </label>
+      <button type="button" class="ac-btn-mini ac-quitar" id="acAdjQuitar" hidden>Quitar adjunto</button>
       <div class="ac-acciones"><button type="submit" class="btn btn-panel-gold" id="acPublicar">Publicar a las familias</button></div>
     </form>
   </div>
@@ -236,6 +242,38 @@
         .catch(function () { mostrar('mal', 'No se pudo conectar con la IA. Intenta de nuevo o escribe la actividad tú misma.'); })
         .then(function () { btn.disabled = false; etiqueta.textContent = 'Redactar con IA'; });
     });
+
+    // Atajos para la fecha límite (la IA no la toca: la docente conoce su calendario).
+    var fecha = document.getElementById('acHasta');
+    document.querySelectorAll('.ac-rapido').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var dias = b.getAttribute('data-dias');
+        if (dias === '') { fecha.value = ''; return; }
+        var d = new Date(); d.setDate(d.getDate() + parseInt(dias, 10));
+        var mm = String(d.getMonth() + 1).padStart(2, '0'), dd = String(d.getDate()).padStart(2, '0');
+        fecha.value = d.getFullYear() + '-' + mm + '-' + dd;
+      });
+    });
+
+    // Adjunto: muestra el nombre elegido y deja quitarlo.
+    var adj = document.getElementById('acAdj');
+    var adjTexto = document.getElementById('acAdjTexto');
+    var adjAyuda = document.getElementById('acAdjAyuda');
+    var adjQuitar = document.getElementById('acAdjQuitar');
+    var textoInicial = adjTexto.textContent, ayudaInicial = adjAyuda.textContent;
+    var LIMITE_ADJ = {{ max_adjunto_mb }} * 1048576;
+    function limpiarAdjunto() {
+      adj.value = ''; adjTexto.textContent = textoInicial; adjAyuda.textContent = ayudaInicial; adjQuitar.hidden = true;
+    }
+    adj.addEventListener('change', function () {
+      var f = adj.files[0];
+      if (!f) { limpiarAdjunto(); return; }
+      if (f.size > LIMITE_ADJ) { alert('"' + f.name + '" pesa demasiado. El máximo es {{ max_adjunto_mb }} MB.'); limpiarAdjunto(); return; }
+      adjTexto.textContent = f.name;
+      adjAyuda.textContent = (f.size / 1048576).toFixed(1) + ' MB · pulsa para cambiarlo';
+      adjQuitar.hidden = false;
+    });
+    adjQuitar.addEventListener('click', limpiarAdjunto);
 
     form.addEventListener('submit', function () {
       var b = document.getElementById('acPublicar'); b.disabled = true; b.textContent = 'Publicando…';
