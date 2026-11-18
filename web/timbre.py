@@ -8,12 +8,14 @@ No se usa DRF: son vistas planas de Django que devuelven JsonResponse,
 consistente con el resto del proyecto (sin ORM, todo vía pymongo).
 """
 import json
+import threading
 from datetime import datetime, timedelta, timezone
 from django.conf import settings
 from django.http import JsonResponse
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_http_methods
 from .mongo import get_collection
+from .notificaciones import enviar_push_masivo, ids_de_usuarios_con_token
 TIPOS_VALIDOS = {"entrada", "recreo", "salida"}
 # Horarios por defecto si la colección todavía está vacía (primer arranque).
 HORARIOS_POR_DEFECTO = {
@@ -29,6 +31,43 @@ TIPO_LABELS = {
     "recreo": "Recreo",
     "salida": "Salida",
 }
+# Toques del timbre que se avisan por push a las familias. Para avisar solo la entrada y la
+# salida, basta con quitar "recreo" de este conjunto.
+TIPOS_CON_PUSH = {"entrada", "recreo", "salida"}
+
+
+def _en_segundo_plano(funcion, *args):
+    """Mandar los push toma unos segundos: se hace aparte para que el toque se guarde
+    al instante y quien presiona el boton no espere."""
+    def _trabajo():
+        try:
+            funcion(*args)
+        except Exception as error:
+            print(f"[timbre-debug] push fallo: {type(error).__name__}: {error}")
+    threading.Thread(target=_trabajo, daemon=True).start()
+
+
+def _familias_a_avisar():
+    """Familias con al menos un hijo aprobado que instalaron la app (tienen token)."""
+    con_hijos = {i for i in get_collection("alumnos").distinct("padre_id", {"estado": "aprobado"}) if i}
+    return [i for i in ids_de_usuarios_con_token(rol="familia") if i in con_hijos]
+
+
+def _enviar_aviso_toque(titulo, cuerpo):
+    enviar_push_masivo(_familias_a_avisar(), titulo, cuerpo)
+
+
+def avisar_toque_a_familias(tipo, momento_utc=None):
+    """Avisa por push a las familias que sono el timbre (entrada, recreo o salida), con la
+    hora de Peru. Nunca lanza excepciones: si el aviso falla, el toque ya quedo guardado."""
+    if tipo not in TIPOS_CON_PUSH:
+        return
+    momento = momento_utc or datetime.now(timezone.utc)
+    hora = momento.astimezone(_ZONA_PERU).strftime("%H:%M")
+    titulo = f"Timbre de {TIPO_LABELS[tipo].lower()}"
+    _en_segundo_plano(_enviar_aviso_toque, titulo, f"Sonó a las {hora}.")
+
+
 def _coleccion_horarios():
     return get_collection("horarios")
 def _coleccion_eventos():
@@ -84,6 +123,7 @@ def registrar_evento_manual(tipo, origen="panel"):
         "origen": origen,
     }
     _coleccion_eventos().insert_one(evento)
+    avisar_toque_a_familias(tipo, evento["timestamp"])
     return evento
 
 
@@ -122,6 +162,7 @@ def api_eventos(request):
             "origen": datos.get("origen", "esp32"),
         }
         _coleccion_eventos().insert_one(evento)
+        avisar_toque_a_familias(tipo, evento["timestamp"])
         return JsonResponse({"ok": True})
     # GET: historial reciente (para el panel de gestión)
     eventos = list(_coleccion_eventos().find().sort("timestamp", -1).limit(50))
