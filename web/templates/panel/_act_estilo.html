@@ -27,6 +27,27 @@
   .ac-btn-ia:disabled { opacity:.6; cursor:wait; }
   .ac-btn-ia svg { width:16px; height:16px; }
   [data-theme="dark"] .ac-btn-ia { background:rgba(167,139,250,.14); border-color:rgba(167,139,250,.5); color:#DDD6FE; }
+  /* Competencia: tarjetas de opcion (los nombres oficiales son largos y se leen completos) */
+  .ac-comps { display:flex; flex-direction:column; gap:8px; }
+  .ac-comp { display:flex; gap:10px; align-items:flex-start; padding:10px 12px; border:1px solid var(--f-border,#E4E7EC); border-radius:10px; background:var(--f-card,#fff); font-size:14px; line-height:1.4; color:var(--f-text,#101828); cursor:pointer; }
+  .ac-comp:hover { border-color:var(--f-acc,#2447C4); }
+  .ac-comp input { margin-top:3px; accent-color:var(--f-acc,#2447C4); flex:none; }
+  .ac-comp:has(input:checked) { border-color:var(--f-acc,#2447C4); background:var(--f-tint,#EEF2FF); }
+  .ac-comp-vacio { padding:10px 12px; border:1px dashed var(--f-border,#E4E7EC); border-radius:10px; font-size:13.5px; color:var(--f-mute,#667085); }
+  /* Ideas de tema con IA */
+  .ac-temas-barra { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-top:10px; }
+  .ac-btn-ia-chico { padding:7px 12px; font-size:13px; }
+  .ac-btn-ia-chico svg { width:14px; height:14px; }
+  .ac-temas-pista { font-size:12px; color:var(--f-mute,#667085); }
+  .ac-temas { margin-top:10px; padding:12px; border:1px solid #DDD6FE; background:#F5F3FF; border-radius:12px; }
+  .ac-temas[hidden] { display:none; }
+  .ac-temas-lista { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px; }
+  .ac-tema-chip { border:1px solid #C4B5FD; background:#fff; color:#4C1D95; border-radius:999px; padding:6px 13px; font-size:13px; font-weight:600; cursor:pointer; text-align:left; }
+  .ac-tema-chip:hover { background:#EDE9FE; }
+  .ac-tema-chip.activo { background:#5B21B6; border-color:#5B21B6; color:#fff; }
+  [data-theme="dark"] .ac-temas { background:rgba(167,139,250,.1); border-color:rgba(167,139,250,.4); }
+  [data-theme="dark"] .ac-tema-chip { background:rgba(167,139,250,.14); border-color:rgba(167,139,250,.5); color:#DDD6FE; }
+  [data-theme="dark"] .ac-tema-chip.activo { background:#7C3AED; border-color:#7C3AED; color:#fff; }
   .ac-ia-aviso { margin-top:12px; padding:11px 14px; border-radius:10px; font-size:13px; line-height:1.5; display:none; }
   .ac-ia-aviso.ok { display:block; background:#F5F3FF; border:1px solid #DDD6FE; color:#4C1D95; }
   .ac-ia-aviso.mal { display:block; background:rgba(220,38,38,.08); border:1px solid rgba(220,38,38,.3); color:#B42318; }

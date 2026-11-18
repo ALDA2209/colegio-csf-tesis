@@ -21,12 +21,15 @@ import urllib.request
 
 from django.conf import settings
 
-# Area -> competencias (nombres del Programa Curricular de Educacion Inicial, ciclo II).
+# Area -> competencias (nombres del Programa Curricular de Educacion Inicial, ciclo II:
+# las 14 competencias de su tabla de areas curriculares, 12 de area + 2 transversales).
 # La direccion puede ajustar esta lista si su programacion anual usa otra redaccion.
 CURRICULO = {
     "Personal Social": [
         "Construye su identidad",
         "Convive y participa democráticamente en la búsqueda del bien común",
+        "Construye su identidad, como persona humana, amada por Dios, digna, libre y trascendente, "
+        "comprendiendo la doctrina de su propia religión, abierto al diálogo con las que le son cercanas",
     ],
     "Psicomotriz": [
         "Se desenvuelve de manera autónoma a través de su motricidad",
@@ -43,6 +46,13 @@ CURRICULO = {
     ],
     "Ciencia y Tecnología": [
         "Indaga mediante métodos científicos para construir sus conocimientos",
+    ],
+    "Castellano como segunda lengua": [
+        "Se comunica oralmente en castellano como segunda lengua",
+    ],
+    "Competencias transversales": [
+        "Se desenvuelve en entornos virtuales generados por las TIC",
+        "Gestiona su aprendizaje de manera autónoma",
     ],
 }
 
@@ -148,6 +158,24 @@ def _llamar_gemini(prompt, modelo, segundos):
     )
 
 
+def _consultar_modelos(prompt, procesar):
+    """Prueba los modelos en orden hasta que uno responda algo que `procesar` acepte.
+    Devuelve (resultado, modelo) o (None, None) si todos fallan. Nunca lanza excepciones."""
+    inicio = time.time()
+    for modelo in MODELOS_ACTIVIDAD:
+        restante = LIMITE_TOTAL_SEGUNDOS - (time.time() - inicio)
+        if restante < 3:
+            break
+        try:
+            texto = _llamar_gemini(prompt, modelo, min(LIMITE_POR_MODELO, restante))
+            return procesar(_limpiar_json(texto)), modelo
+        except urllib.error.HTTPError as error:
+            print(f"[actividades-debug] Gemini ({modelo}) HTTP {error.code}")
+        except Exception as error:
+            print(f"[actividades-debug] Gemini ({modelo}) fallo: {type(error).__name__}: {error}")
+    return None, None
+
+
 def sugerir_actividad(salon, area, competencia, tema):
     """Propuesta de actividad para casa. Devuelve {"ok": True, "actividad": {...}, "modelo": ...}
     o {"ok": False, "error": "mensaje para mostrar"}. Nunca lanza excepciones."""
@@ -162,16 +190,80 @@ def sugerir_actividad(salon, area, competencia, tema):
         return {"ok": False, "error": "La ayuda de IA no está disponible ahora. Puedes escribir la actividad tú misma."}
 
     prompt = PLANTILLA.format(edad=EDAD_POR_SALON[salon], area=area, competencia=competencia, tema=tema)
-    inicio = time.time()
-    for modelo in MODELOS_ACTIVIDAD:
-        restante = LIMITE_TOTAL_SEGUNDOS - (time.time() - inicio)
-        if restante < 3:
-            break
-        try:
-            texto = _llamar_gemini(prompt, modelo, min(LIMITE_POR_MODELO, restante))
-            return {"ok": True, "actividad": _normalizar(_limpiar_json(texto)), "modelo": modelo}
-        except urllib.error.HTTPError as error:
-            print(f"[actividades-debug] Gemini ({modelo}) HTTP {error.code}")
-        except Exception as error:
-            print(f"[actividades-debug] Gemini ({modelo}) fallo: {type(error).__name__}: {error}")
-    return {"ok": False, "error": "La IA está ocupada. Intenta de nuevo en un momento o escribe la actividad tú misma."}
+    actividad, modelo = _consultar_modelos(prompt, _normalizar)
+    if actividad is None:
+        return {"ok": False, "error": "La IA está ocupada. Intenta de nuevo en un momento o escribe la actividad tú misma."}
+    return {"ok": True, "actividad": actividad, "modelo": modelo}
+
+
+# ---------------------------------------------------------------- ideas de tema
+CANTIDAD_TEMAS = 6
+MAX_LARGO_TEMA = 60
+MAX_EVITAR = 18
+
+PLANTILLA_TEMAS = """Eres una asistente pedagógica para docentes de educación inicial en Perú (una IEI cuna-jardín pública).
+La docente del salón de {edad} busca ideas de TEMA para una "actividad para casa" que la familia hace junto al niño o la niña.
+
+Competencia del Currículo Nacional (Programa Curricular de Educación Inicial) que debe trabajar:
+- Área: {area}
+- Competencia: {competencia}
+{evitar}
+Reglas:
+- Propón exactamente {cantidad} temas distintos entre sí, concretos y cotidianos, de 2 a 6 palabras cada uno (por ejemplo: "Los colores de mi casa", "Cuido mis manos").
+- Que se puedan trabajar en casa con lo que hay a mano, sin comprar nada ni usar pantallas.
+- Si la competencia trata de tecnología, los temas son de conocer y cuidar los aparatos de casa, sin pedir que el niño los use.
+- Adecuados para la edad indicada y seguros. Nada con fuego, objetos filosos ni piezas pequeñas.
+- No uses nombres de personas ni marcas.
+
+Responde SOLO con un objeto JSON, sin texto antes ni después, con esta forma:
+{{"temas": ["tema 1", "tema 2"]}}"""
+
+
+def _limpiar_tema(texto):
+    texto = " ".join(str(texto or "").split()).strip(" .;,\"'")
+    return texto[:MAX_LARGO_TEMA].strip()
+
+
+def _normalizar_temas(datos, evitar=()):
+    """Deja la lista de temas lista para mostrarse: sin vacios, sin repetidos y sin los ya mostrados."""
+    lista = datos.get("temas") if isinstance(datos, dict) else None
+    if not isinstance(lista, list):
+        raise ValueError("La respuesta de la IA no tiene el formato esperado.")
+    vistos = {_limpiar_tema(t).lower() for t in evitar}
+    temas = []
+    for crudo in lista:
+        tema = _limpiar_tema(crudo)
+        if tema and tema.lower() not in vistos:
+            vistos.add(tema.lower())
+            temas.append(tema)
+    if not temas:
+        raise ValueError("La IA no devolvió temas nuevos.")
+    return temas[:CANTIDAD_TEMAS]
+
+
+def sugerir_temas(salon, area, competencia, evitar=None):
+    """Ideas de tema que concuerdan con la competencia elegida. `evitar` son los temas que ya se
+    mostraron (para el boton "Otras ideas"). Devuelve {"ok": True, "temas": [...], "modelo": ...}
+    o {"ok": False, "error": "..."}. Nunca lanza excepciones."""
+    if salon not in EDAD_POR_SALON:
+        return {"ok": False, "error": "Elige el salón."}
+    if not competencia_valida(area, competencia):
+        return {"ok": False, "error": "Primero elige el área y la competencia."}
+    if not settings.GEMINI_API_KEY:
+        return {"ok": False, "error": "La ayuda de IA no está disponible ahora. Puedes escribir el tema tú misma."}
+
+    previos = []
+    for t in (evitar if isinstance(evitar, (list, tuple)) else [])[:MAX_EVITAR]:
+        t = _limpiar_tema(t)
+        if t:
+            previos.append(t)
+    texto_evitar = ("Ya se mostraron estos temas; no los repitas ni propongas algo casi igual: "
+                    + "; ".join(previos) + ".\n") if previos else ""
+    prompt = PLANTILLA_TEMAS.format(
+        edad=EDAD_POR_SALON[salon], area=area, competencia=competencia,
+        evitar=texto_evitar, cantidad=CANTIDAD_TEMAS,
+    )
+    temas, modelo = _consultar_modelos(prompt, lambda datos: _normalizar_temas(datos, previos))
+    if temas is None:
+        return {"ok": False, "error": "La IA está ocupada. Intenta de nuevo en un momento o escribe el tema tú misma."}
+    return {"ok": True, "temas": temas, "modelo": modelo}

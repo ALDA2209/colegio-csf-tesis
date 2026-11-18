@@ -121,6 +121,26 @@ def api_movil_actividades_sugerir(request):
 @require_http_methods(["POST"])
 @requiere_token_movil
 @requiere_personal_movil
+def api_movil_actividades_temas(request):
+    """Body: {"salon", "area", "competencia", "evitar": [temas ya mostrados]}. Ideas de tema de la IA;
+    no guarda nada. Devuelve {"ok": true, "temas": [...], "modelo": ...}."""
+    datos = _json_cuerpo(request)
+    if datos is None:
+        return _error("JSON invalido")
+    alcance = salon_registro_movil(request)
+    evitar = datos.get("evitar") if isinstance(datos.get("evitar"), list) else []
+    respuesta = actividades_ia.sugerir_temas(
+        alcance or _texto(datos, "salon"), _texto(datos, "area"), _texto(datos, "competencia"), evitar,
+    )
+    if not respuesta["ok"]:
+        return _error(respuesta["error"], 502)
+    return JsonResponse(respuesta)
+
+
+@csrf_exempt
+@require_http_methods(["POST"])
+@requiere_token_movil
+@requiere_personal_movil
 def api_movil_actividades_crear(request):
     """Body JSON: salon, titulo, indicaciones, materiales, que_enviar, duracion_min,
     area, competencia, tema, hasta (YYYY-MM-DD), origen_ia, modelo_ia."""

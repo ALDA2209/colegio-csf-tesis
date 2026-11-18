@@ -10,6 +10,8 @@ Panel: Tareas > Actividades para casa.
 La misma direccion (/panel/actividades/) muestra una pantalla u otra segun el rol.
 La entrega por inasistencia sigue en /panel/trabajos/ (web/panel_trabajos.py).
 """
+import json
+
 from django.contrib import messages
 from django.http import Http404, HttpResponse, JsonResponse
 from django.shortcuts import redirect, render
@@ -146,6 +148,26 @@ def panel_actividades_sugerir(request):
         request.POST.get("tema", ""),
     )
     return JsonResponse(respuesta)
+
+
+@require_POST
+@requiere_login
+def panel_actividades_temas(request):
+    """JSON: ideas de tema de la IA segun la competencia. Solo personal. No guarda nada.
+    `evitar` (opcional) es una lista JSON con los temas que ya se mostraron."""
+    if usuario_rol(request) != "personal":
+        return JsonResponse({"ok": False, "error": "Esta ayuda es solo para el personal."}, status=403)
+    try:
+        evitar = json.loads(request.POST.get("evitar") or "[]")
+    except ValueError:
+        evitar = []
+    alcance = salon_registro_web(request)
+    return JsonResponse(actividades_ia.sugerir_temas(
+        alcance or request.POST.get("salon", ""),
+        request.POST.get("area", ""),
+        request.POST.get("competencia", ""),
+        evitar,
+    ))
 
 
 # ------------------------------------------------------------------ familia
