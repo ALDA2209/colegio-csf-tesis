@@ -106,6 +106,9 @@ def panel_timbre(request):
 
 @requiere_login
 def panel_tocar_timbre(request, tipo):
+    # Tocar el timbre es solo del personal: una cuenta de familia no debe poder llamarlo.
+    if usuario_rol(request) != "personal":
+        return redirect("panel_inicio")
     if request.method == "POST" and tipo in TIPOS_VALIDOS:
         registrar_evento_manual(tipo, usuario_actual(request))
         messages.success(request, "Timbre registrado: " + TIPO_LABELS.get(tipo, tipo))
@@ -114,11 +117,17 @@ def panel_tocar_timbre(request, tipo):
 
 @requiere_login
 def panel_dashboard(request):
+    # El dashboard muestra datos de todos los alumnos: solo para el personal.
+    if usuario_rol(request) != "personal":
+        return redirect("panel_inicio")
     return render(request, "panel/dashboard.html", {"usuario_nombre": usuario_actual(request)})
 
 
 @requiere_login
 def panel_dashboard_datos(request):
+    # Incluye nombres de alumnos en riesgo: una cuenta de familia no debe leerlos.
+    if usuario_rol(request) != "personal":
+        return JsonResponse({"error": "Sin acceso"}, status=403)
     salon = salon_registro_web(request)
     if salon:
         return JsonResponse(resumen_dashboard_salon(salon))
@@ -336,6 +345,9 @@ def panel_historial_asuntos(request):
 
 @requiere_login
 def panel_marcar_atendida(request, solicitud_id):
+    # Responder solicitudes envía correos y avisos a otras personas: solo el personal.
+    if usuario_rol(request) != "personal":
+        return redirect("panel_inicio")
     if request.method == "POST":
         respuesta_clave = request.POST.get("respuesta_clave", "").strip()
         respuesta = RESPUESTA_TEXTOS.get(respuesta_clave, "")
