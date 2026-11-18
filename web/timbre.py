@@ -14,6 +14,7 @@ from django.http import JsonResponse
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_http_methods
 from .mongo import get_collection
+from .notificaciones import enviar_push_a_varios_usuarios, ids_de_usuarios_con_token
 TIPOS_VALIDOS = {"entrada", "recreo", "salida"}
 # Horarios por defecto si la colección todavía está vacía (primer arranque).
 HORARIOS_POR_DEFECTO = {
@@ -33,6 +34,17 @@ def _coleccion_horarios():
     return get_collection("horarios")
 def _coleccion_eventos():
     return get_collection("eventos_timbre")
+def _notificar_timbre(tipo):
+    """Avisa por push (Firebase) a todas las familias con token guardado
+    que sonó el timbre. Igual que el resto de notificaciones del proyecto,
+    va protegido: si falla (Firebase caído, sin tokens, etc.) no debe
+    afectar el registro del toque en sí."""
+    try:
+        etiqueta = TIPO_LABELS.get(tipo, tipo)
+        ids = ids_de_usuarios_con_token(rol="familia")
+        enviar_push_a_varios_usuarios(ids, "ColegioCSF", f"Sonó el timbre: {etiqueta}.")
+    except Exception:
+        pass
 def obtener_horarios():
     """Horarios activos (entrada/recreo/salida), con los valores por defecto
     como respaldo. La usan tanto la API del ESP32 (api_horarios) como el
@@ -84,6 +96,7 @@ def registrar_evento_manual(tipo, origen="panel"):
         "origen": origen,
     }
     _coleccion_eventos().insert_one(evento)
+    _notificar_timbre(tipo)
     return evento
 
 
@@ -122,6 +135,7 @@ def api_eventos(request):
             "origen": datos.get("origen", "esp32"),
         }
         _coleccion_eventos().insert_one(evento)
+        _notificar_timbre(tipo)
         return JsonResponse({"ok": True})
     # GET: historial reciente (para el panel de gestión)
     eventos = list(_coleccion_eventos().find().sort("timestamp", -1).limit(50))
