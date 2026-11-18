@@ -250,10 +250,45 @@ class IaActividades(BaseActividades):
         r = actividades_ia.sugerir_actividad("4 años", "Matemática", "Resuelve problemas de cantidad", "colores")
         self.assertFalse(r["ok"])
 
+    @override_settings(GEMINI_API_KEY="clave-de-prueba")
+    def test_ideas_de_tema_limpia_repetidos_y_respeta_la_competencia(self):
+        respuesta = json.dumps({"temas": ["Los colores.", "los COLORES", "Mi familia", '"Cuido mis manos"', "", "Frutas de casa", "El agua", "Mi ropa", "Sobra"]})
+        with mock.patch.object(actividades_ia, "_llamar_gemini", return_value=respuesta) as llamada:
+            r = actividades_ia.sugerir_temas("4 años", "Matemática", "Resuelve problemas de cantidad", evitar=["mi familia"])
+        self.assertTrue(r["ok"])
+        self.assertEqual(r["temas"], ["Los colores", "Cuido mis manos", "Frutas de casa", "El agua", "Mi ropa", "Sobra"][:actividades_ia.CANTIDAD_TEMAS])
+        prompt = llamada.call_args[0][0]
+        self.assertIn("Resuelve problemas de cantidad", prompt)
+        self.assertIn("mi familia", prompt)  # le pide no repetir lo ya mostrado
+
+    @override_settings(GEMINI_API_KEY="clave-de-prueba")
+    def test_ideas_de_tema_rechaza_datos_invalidos_sin_llamar_a_gemini(self):
+        with mock.patch.object(actividades_ia, "_llamar_gemini") as llamada:
+            a = actividades_ia.sugerir_temas("4 años", "Matemática", "Inventada")
+            b = actividades_ia.sugerir_temas("6to", "Matemática", "Resuelve problemas de cantidad")
+        llamada.assert_not_called()
+        self.assertFalse(a["ok"] or b["ok"])
+
+    @override_settings(GEMINI_API_KEY="clave-de-prueba")
+    def test_ideas_de_tema_con_respuesta_mala_da_error_amable(self):
+        with mock.patch.object(actividades_ia, "_llamar_gemini", return_value='{"temas": []}'):
+            r = actividades_ia.sugerir_temas("4 años", "Matemática", "Resuelve problemas de cantidad")
+        self.assertFalse(r["ok"])
+        self.assertIn("escribe el tema", r["error"])
+
+    @override_settings(GEMINI_API_KEY="clave-de-prueba")
+    def test_competencias_nuevas_son_validas_para_proponer(self):
+        with mock.patch.object(actividades_ia, "_llamar_gemini", return_value=_respuesta_gemini()):
+            r = actividades_ia.sugerir_actividad(
+                "5 años", "Castellano como segunda lengua", "Se comunica oralmente en castellano como segunda lengua", "los animales")
+        self.assertTrue(r["ok"])
+
     def test_el_curriculo_no_tiene_competencias_repetidas(self):
         todas = [c for lista in actividades_ia.CURRICULO.values() for c in lista]
         self.assertEqual(len(todas), len(set(todas)))
-        self.assertEqual(len(todas), 10)
+        self.assertEqual(len(todas), 14)  # las 14 del Programa Curricular de Inicial, ciclo II
+        self.assertIn("Castellano como segunda lengua", actividades_ia.AREAS)
+        self.assertEqual(len(actividades_ia.CURRICULO["Personal Social"]), 3)
 
 
 # En produccion los estaticos llevan un manifiesto (collectstatic); en las pruebas no hace falta.
@@ -354,6 +389,30 @@ class VistasActividades(BaseActividades):
             })
         self.assertTrue(r.json()["ok"])
         self.assertEqual(self.db.actividades_casa.count_documents({}), 0)  # solo propone, no guarda
+
+    def test_temas_es_solo_para_el_personal_y_no_guarda_nada(self):
+        familia = self.entrar(self.padre4, "familia")
+        self.assertEqual(familia.post("/panel/actividades/temas/", {"salon": "4 años"}).status_code, 403)
+        docente = self.entrar(self.docente4, "personal", salon="4 años")
+        respuesta = json.dumps({"temas": ["Los colores", "Mi familia"]})
+        with override_settings(GEMINI_API_KEY="x"), mock.patch.object(actividades_ia, "_llamar_gemini", return_value=respuesta):
+            r = docente.post("/panel/actividades/temas/", {
+                "area": "Matemática", "competencia": "Resuelve problemas de cantidad", "evitar": json.dumps(["Mi familia"]),
+            })
+            malo = docente.post("/panel/actividades/temas/", {
+                "area": "Matemática", "competencia": "Resuelve problemas de cantidad", "evitar": "esto no es json",
+            })
+        self.assertEqual(r.json()["temas"], ["Los colores"])
+        self.assertTrue(malo.json()["ok"])  # un "evitar" roto no tumba la peticion
+        self.assertEqual(self.db.actividades_casa.count_documents({}), 0)
+
+    def test_formulario_muestra_las_competencias_completas(self):
+        docente = self.entrar(self.docente4, "personal", salon="4 años")
+        html = docente.get("/panel/actividades/").content.decode()
+        self.assertIn("amada por Dios", html)
+        self.assertIn("Castellano como segunda lengua", html)
+        self.assertIn("Se desenvuelve en entornos virtuales generados por las TIC", html)
+        self.assertIn('id="acBtnTemas"', html)
 
     def test_adjunto_solo_para_el_salon_correcto(self):
         act = self.publicar("4 años", adjunto=("ficha.jpg", _jpeg()))
@@ -471,6 +530,18 @@ class ApiMovilActividades(BaseActividades):
         r = self.api(self.docente4, "post", "/api/movil/actividades/personal/sugerir/", json_cuerpo={**cuerpo, "competencia": "Inventada"})
         self.assertEqual(r.status_code, 502)
         self.assertEqual(self.db.actividades_casa.count_documents({}), 0)
+
+    def test_temas_por_api_devuelve_ideas_o_error(self):
+        url = "/api/movil/actividades/personal/temas/"
+        cuerpo = {"area": "Comunicación", "competencia": "Lee diversos tipos de texto en su lengua materna"}
+        self.assertEqual(self.api(self.padre4, "post", url, json_cuerpo=cuerpo).status_code, 403)
+        respuesta = json.dumps({"temas": ["Mi cuento favorito", "Las figuras del libro"]})
+        with override_settings(GEMINI_API_KEY="x"), mock.patch.object(actividades_ia, "_llamar_gemini", return_value=respuesta):
+            r = self.api(self.docente4, "post", url, json_cuerpo={**cuerpo, "evitar": ["Mi cuento favorito"]})
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual(r.json()["temas"], ["Las figuras del libro"])
+        r = self.api(self.docente4, "post", url, json_cuerpo={**cuerpo, "competencia": "Inventada"})
+        self.assertEqual(r.status_code, 502)
 
     def test_adjunto_por_api_respeta_el_salon(self):
         act = self.publicar("4 años", adjunto=("ficha.jpg", _jpeg()))

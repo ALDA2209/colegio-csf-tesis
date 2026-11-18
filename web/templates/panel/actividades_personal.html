@@ -59,11 +59,23 @@
         <option value="">Sin definir</option>
         {% for a in curriculo %}<option value="{{ a }}">{{ a }}</option>{% endfor %}
       </select>
-      <label class="ac-label" for="acComp">Competencia</label>
-      <select class="ac-input" name="competencia" id="acComp" disabled></select>
+      <label class="ac-label" id="acCompLab">Competencia</label>
+      <div class="ac-comps" id="acComp" role="radiogroup" aria-labelledby="acCompLab"></div>
 
-      <label class="ac-label" for="acTema">Tema <small>(por ejemplo: los colores, el cuidado del agua)</small></label>
-      <input class="ac-input" type="text" name="tema" id="acTema" maxlength="120" placeholder="De qué trata la actividad">
+      <label class="ac-label" for="acTema">Tema <small>(escríbelo tú o pide ideas a la IA)</small></label>
+      <input class="ac-input" type="text" name="tema" id="acTema" maxlength="120" placeholder="De qué trata la actividad. Por ejemplo: los colores">
+      <div class="ac-temas-barra">
+        <button type="button" class="ac-btn-ia ac-btn-ia-chico" id="acBtnTemas">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l1.9 5.6L19.5 9.5l-5.6 1.9L12 17l-1.9-5.6L4.5 9.5l5.6-1.9z"/><path d="M19 14l.9 2.6 2.6.9-2.6.9L19 21l-.9-2.6-2.6-.9 2.6-.9z" opacity=".8"/></svg>
+          <span>Ideas de tema</span>
+        </button>
+        <span class="ac-ia">IA</span>
+        <span class="ac-temas-pista" id="acTemasPista">Según la competencia que elegiste</span>
+      </div>
+      <div class="ac-temas" id="acTemas" hidden>
+        <div class="ac-temas-lista" id="acTemasLista" role="group" aria-label="Temas sugeridos"></div>
+        <button type="button" class="ac-btn-mini" id="acOtrasIdeas">Otras ideas</button>
+      </div>
 
       <div class="ac-acciones">
         <button type="button" class="ac-btn-ia" id="acBtnIa">
@@ -197,6 +209,11 @@
     var datos = JSON.parse(document.getElementById('acCurriculo').textContent);
     var area = document.getElementById('acArea');
     var comp = document.getElementById('acComp');
+    var temasCaja = document.getElementById('acTemas');
+    var temasLista = document.getElementById('acTemasLista');
+    var btnTemas = document.getElementById('acBtnTemas');
+    var btnOtras = document.getElementById('acOtrasIdeas');
+    var mostrados = [];
     var salon = document.getElementById('acSalon');
     var tema = document.getElementById('acTema');
     var btn = document.getElementById('acBtnIa');
@@ -204,27 +221,84 @@
     var form = document.getElementById('acForm');
     var token = form.querySelector('input[name=csrfmiddlewaretoken]').value;
 
+    function compValor() { var r = comp.querySelector('input:checked'); return r ? r.value : ''; }
+
+    function limpiarTemas() { mostrados = []; temasLista.innerHTML = ''; temasCaja.hidden = true; }
+
     function llenarCompetencias() {
       comp.innerHTML = '';
-      comp.appendChild(new Option(area.value ? 'Elige la competencia…' : 'Primero elige el área', ''));
-      (datos[area.value] || []).forEach(function (c) { comp.appendChild(new Option(c, c)); });
-      comp.disabled = !area.value;
-      if (area.value && datos[area.value].length === 1) { comp.value = datos[area.value][0]; }
+      limpiarTemas();
+      var lista = datos[area.value] || [];
+      if (!lista.length) {
+        var vacio = document.createElement('div');
+        vacio.className = 'ac-comp-vacio';
+        vacio.textContent = 'Primero elige el área.';
+        comp.appendChild(vacio);
+        return;
+      }
+      lista.forEach(function (c) {
+        var et = document.createElement('label'); et.className = 'ac-comp';
+        var r = document.createElement('input'); r.type = 'radio'; r.name = 'competencia'; r.value = c;
+        if (lista.length === 1) { r.checked = true; }
+        r.addEventListener('change', limpiarTemas);
+        var t = document.createElement('span'); t.textContent = c;
+        et.appendChild(r); et.appendChild(t); comp.appendChild(et);
+      });
     }
     area.addEventListener('change', llenarCompetencias);
     llenarCompetencias();
+
+    // Ideas de tema: la IA propone varios que concuerdan con la competencia; la docente toca uno,
+    // pide otros o escribe el suyo. Nada se guarda hasta que publique.
+    function pintarTemas(temas) {
+      temas.forEach(function (t) {
+        mostrados.push(t);
+        var b = document.createElement('button'); b.type = 'button'; b.className = 'ac-tema-chip'; b.textContent = t;
+        b.addEventListener('click', function () {
+          tema.value = t;
+          temasLista.querySelectorAll('.ac-tema-chip').forEach(function (x) { x.classList.toggle('activo', x === b); });
+        });
+        temasLista.appendChild(b);
+      });
+      temasCaja.hidden = false;
+    }
+    tema.addEventListener('input', function () {
+      temasLista.querySelectorAll('.ac-tema-chip').forEach(function (x) { x.classList.toggle('activo', x.textContent === tema.value.trim()); });
+    });
+    function pedirTemas(otras) {
+      if (!salon.value) { mostrar('mal', 'Primero elige el salón.'); return; }
+      if (!area.value || !compValor()) { mostrar('mal', 'Elige el área y la competencia para que la IA te sugiera temas.'); return; }
+      var cuerpo = new FormData();
+      cuerpo.append('salon', salon.value); cuerpo.append('area', area.value); cuerpo.append('competencia', compValor());
+      cuerpo.append('evitar', JSON.stringify(otras ? mostrados : []));
+      var etiqueta = otras ? btnOtras : btnTemas.querySelector('span');
+      var textoAntes = etiqueta.textContent;
+      btnTemas.disabled = true; btnOtras.disabled = true; etiqueta.textContent = 'Pensando…'; aviso.className = 'ac-ia-aviso';
+      fetch("{% url 'panel_actividades_temas' %}", { method: 'POST', body: cuerpo, credentials: 'same-origin', headers: { 'X-CSRFToken': token } })
+        .then(function (r) { return r.json(); })
+        .then(function (d) {
+          if (!d.ok) { mostrar('mal', d.error || 'No se pudieron sugerir temas.'); return; }
+          if (!otras) { mostrados = []; }   // "Otras ideas" conserva lo ya mostrado para no repetirlo
+          temasLista.innerHTML = '';
+          pintarTemas(d.temas);
+        })
+        .catch(function () { mostrar('mal', 'No se pudo conectar con la IA. Intenta de nuevo o escribe el tema tú misma.'); })
+        .then(function () { btnTemas.disabled = false; btnOtras.disabled = false; etiqueta.textContent = textoAntes; });
+    }
+    btnTemas.addEventListener('click', function () { pedirTemas(false); });
+    btnOtras.addEventListener('click', function () { pedirTemas(true); });
 
     function mostrar(tipo, texto) { aviso.className = 'ac-ia-aviso ' + tipo; aviso.textContent = texto; }
     function poner(id, valor) { var c = document.getElementById(id); if (c && valor !== undefined && valor !== null) { c.value = valor; } }
 
     btn.addEventListener('click', function () {
       if (!salon.value) { mostrar('mal', 'Primero elige el salón.'); return; }
-      if (!area.value || !comp.value) { mostrar('mal', 'Elige el área y la competencia para que la IA sepa qué trabajar.'); return; }
+      if (!area.value || !compValor()) { mostrar('mal', 'Elige el área y la competencia para que la IA sepa qué trabajar.'); return; }
       if (!tema.value.trim()) { mostrar('mal', 'Escribe el tema de la actividad.'); return; }
       var cuerpo = new FormData();
       cuerpo.append('salon', salon.value);
       cuerpo.append('area', area.value);
-      cuerpo.append('competencia', comp.value);
+      cuerpo.append('competencia', compValor());
       cuerpo.append('tema', tema.value);
       var etiqueta = btn.querySelector('span');
       btn.disabled = true; etiqueta.textContent = 'Redactando…'; aviso.className = 'ac-ia-aviso';

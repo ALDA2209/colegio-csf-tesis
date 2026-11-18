@@ -147,8 +147,9 @@ La sección tiene dos pestañas.
 - **Actividades para casa** (`/panel/actividades/`). La docente publica una
   actividad para su salón (título, indicaciones, materiales, duración, qué debe
   enviar la familia, fecha límite y un adjunto opcional). Puede ligarla a una
-  **competencia del Currículo Nacional** (Programa Curricular de Educación
-  Inicial, ciclo II) y usar el botón **Redactar con IA**: Gemini propone el
+  **competencia del Currículo Nacional** (las 14 del Programa Curricular de
+  Educación Inicial, ciclo II), pedir **Ideas de tema** a la IA (con «Otras ideas»
+  si quiere más, o escribir el tema a mano) y usar el botón **Redactar con IA**: Gemini propone el
   texto a partir del salón, la competencia y el tema, **sin recibir datos de
   ningún alumno**, y la docente lo revisa y lo publica (la IA solo propone). Cada
   actividad muestra cuántas familias enviaron y quiénes faltan, permite

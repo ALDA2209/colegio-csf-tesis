@@ -226,9 +226,12 @@ debe marcarlo como "justificó" allí.
   debe enviar la familia, fecha límite y un adjunto opcional (foto o PDF). Puede
   ligarla a una **competencia del Currículo Nacional** (Programa Curricular de
   Educación Inicial, ciclo II) y pedirle a **Gemini** que redacte una propuesta.
-  Gemini **solo propone**: la lista de áreas y competencias va fija en
+  Gemini **solo propone**: la lista de áreas y competencias (las 14 del Programa
+  Curricular, ciclo II) va fija en
   `actividades_ia.py` (el servidor rechaza cualquier otra), no recibe datos de
-  ningún alumno y la docente revisa y publica. Un docente con salón asignado solo
+  ningún alumno y la docente revisa y publica. También puede sugerir **ideas de
+  tema** que concuerden con la competencia (botón «Ideas de tema», con «Otras
+  ideas» para pedir más); la docente toca una o escribe el tema a mano. Un docente con salón asignado solo
   publica y revisa el suyo; la dirección, todos. Las familias de ese salón
   reciben un push, responden con foto, video o PDF, y la docente ve cuántas
   familias enviaron y quiénes faltan, puede mandar un recordatorio (máximo uno
@@ -311,7 +314,7 @@ Autenticación: `Authorization: Bearer <token>`. Los endpoints viven en
   `<id>/revisar/`, borrar) y `tareas/archivo/<id>/<indice>/`.
 - **Actividades para casa:** familia con `actividades/familia/` y
   `actividades/familia/responder/`; personal con `actividades/personal/` (+
-  `sugerir/`, `crear/`, `<id>/cerrar/`, `<id>/borrar/`, `<id>/recordar/`,
+  `sugerir/`, `temas/`, `crear/`, `<id>/cerrar/`, `<id>/borrar/`, `<id>/recordar/`,
   `respuestas/<id>/revisar/`, `respuestas/<id>/borrar/`) y
   `actividades/<id>/adjunto/`. Los archivos de las respuestas se bajan con
   `tareas/archivo/<id>/<indice>/`.
@@ -505,6 +508,8 @@ solo tiene los últimos commits); donde no hay fecha registrada se dice así.
   docente publica una actividad por salón (con ayuda opcional de Gemini y la
   lista de competencias del Currículo Nacional), la familia responde y la
   docente revisa. La entrega por inasistencia queda como segunda pestaña. Hay
-  push al publicar, recordar y revisar. Pruebas en `web/test_actividades.py`
+  push al publicar, recordar y revisar. Competencias: las 14 del ciclo II
+  (incluye la de religión, castellano como segunda lengua y las 2 transversales);
+  la IA también sugiere ideas de tema. Pruebas en `web/test_actividades.py`
   (usan `mongomock`, que es solo de desarrollo: `pip install mongomock` y
   `python3 manage.py test`).
