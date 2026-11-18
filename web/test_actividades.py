@@ -294,6 +294,23 @@ class VistasActividades(BaseActividades):
         self.assertEqual(self.db.trabajos_entregas.count_documents({"tipo": "actividad"}), 1)
         self.assertIn("Ya enviaste", cliente.get("/panel/actividades/").content.decode())
 
+    def test_etiqueta_ia_solo_donde_hay_ia_y_solo_para_el_personal(self):
+        docente = self.entrar(self.docente4, "personal", salon="4 años")
+        actividades = docente.get("/panel/actividades/").content.decode()
+        # Menu lateral, titulo y pestana de Actividades para casa llevan IA.
+        self.assertIn('Tareas<span class="panel-tag panel-tag-ia">IA</span>', actividades)
+        self.assertIn("ac-titulo-fila", actividades)
+        self.assertIn('Actividades para casa<span class="tt-ia">IA</span>', actividades)
+        # La pestana de inasistencia no usa IA: no lleva etiqueta.
+        self.assertIn("Entrega por inasistencia</a>", actividades)
+        inasistencia = docente.get("/panel/trabajos/").content.decode()
+        self.assertNotIn("ac-titulo-fila", inasistencia)
+        self.assertIn("Entrega por inasistencia</a>", inasistencia)
+        # La familia no usa la IA: no ve la etiqueta.
+        familia = self.entrar(self.padre4, "familia").get("/panel/actividades/").content.decode()
+        self.assertNotIn('Tareas<span class="panel-tag panel-tag-ia">IA</span>', familia)
+        self.assertNotIn('class="tt-ia"', familia)
+
     def test_familia_no_puede_responder_por_un_alumno_ajeno(self):
         act = self.publicar("5 años")
         cliente = self.entrar(self.padre4, "familia")
