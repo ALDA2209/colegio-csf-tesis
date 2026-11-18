@@ -24,7 +24,8 @@ pueda retomar el proyecto sin depender de una conversación anterior.
   galería, **registro** de cuentas y un **chatbot** institucional.
 - **Panel de gestión** (`/panel/`), con dos roles:
   - **Familia:** ve a su hijo/a, justifica faltas, escribe asuntos al colegio,
-    entrega tareas cuando el colegio lo autoriza y consulta el timbre.
+    responde las actividades para casa de su salón, entrega tareas cuando el
+    colegio lo autoriza por inasistencia y consulta el timbre.
   - **Personal:** docentes (cada uno con su salón) y dirección (marca
     `es_director`). Gestionan alumnos, justificaciones, tareas, inscripciones,
     asuntos, asistencia, convivencia escolar, riesgo de inasistencia, timbre y
@@ -68,7 +69,8 @@ pueda retomar el proyecto sin depender de una conversación anterior.
 | `panel.py` | Panel: inicio, timbre, dashboard, Clasificación ML, Inscripciones (cuentas), Asuntos, aprobación de cuentas. |
 | `panel_alumnos.py`, `alumnos.py` | Alumnos: aprobar/rechazar/editar/eliminar, eventos de entrada/salida y su corrección (colecciones `alumnos`, `eventos_alumno`). Lógica de push de entrada/salida. |
 | `panel_justificaciones.py` | Justificaciones: aprobar/rechazar solicitudes de la familia, justificar directamente e historial (colección `faltas_justificadas`). |
-| `trabajos.py`, `panel_trabajos.py` | **Tareas** (antes "Trabajos"): autorización, entregas y revisión. |
+| `trabajos.py`, `panel_trabajos.py` | **Tareas > Entrega por inasistencia** (antes "Trabajos"): autorización, entregas y revisión. |
+| `actividades.py`, `actividades_ia.py`, `panel_actividades.py` | **Tareas > Actividades para casa**: la docente publica una actividad para su salón (con ayuda opcional de Gemini y la lista de competencias del Currículo Nacional), la familia responde y la docente revisa (colección `actividades_casa`). |
 | `registro_ml.py`, `panel_ml.py` | **Registro de asistencia** diario (el que alimenta al modelo). |
 | `panel_historiales.py` | Historial de R.A. (con PDF mensual) e Historial de C.E. |
 | `convivencia.py`, `panel_convivencia.py` | **Convivencia escolar** con Gemini (imagen, video corto y cámara en vivo). |
@@ -80,7 +82,7 @@ pueda retomar el proyecto sin depender de una conversación anterior.
 | `notificaciones.py` | Push (Firebase). |
 | `demo.py` | Modo demostración "Ver como". |
 | `reporte_asistencia.py` | Datos y PDF del reporte mensual de asistencia. |
-| `movil.py`, `movil_ml.py`, `movil_tareas.py` | **API completa para la app Android.** |
+| `movil.py`, `movil_ml.py`, `movil_tareas.py`, `movil_actividades.py` | **API completa para la app Android.** |
 | `urls.py` | Todas las rutas. |
 | `mongo.py` | Conexión a Atlas (`get_collection(nombre)`). |
 
@@ -88,13 +90,15 @@ Comandos de administración (`python3 manage.py ...`): `crear_usuario`,
 `marcar_admin <usuario> [--quitar]`, `asignar_salon <usuario> "<salón>"
 [--quitar]` y `cargar_demo [--simular]`.
 
-## Colecciones de MongoDB (14)
+## Colecciones de MongoDB (15)
 
 `usuarios`, `alumnos`, `eventos_alumno`, `faltas_justificadas`, `horarios`,
 `eventos_timbre`, `solicitudes`, `historial_matriculas`, `tokens_movil`,
 `registro_asistencia_ml`, `trabajos_autorizaciones`, `trabajos_entregas`,
-`convivencia_analisis` y `convivencia_vivo`. Los archivos de Tareas van en
-GridFS (`trabajos_archivos`). Las dos colecciones de convivencia guardan el
+`actividades_casa`, `convivencia_analisis` y `convivencia_vivo`. Los archivos de
+Tareas van en GridFS (`trabajos_archivos`). Las respuestas a una actividad para
+casa se guardan en `trabajos_entregas` con `tipo: "actividad"` y el campo
+`actividad_id`. Las dos colecciones de convivencia guardan el
 campo `salon`. En `convivencia_vivo` los registros sin novedad se borran
 solos a los 7 días (índice TTL).
 
@@ -109,12 +113,14 @@ Además, `es_admin: true` habilita el modo demostración "Ver como".
 | Ver a su hijo/a, entrada/salida de hoy | Sí | — | — |
 | Solicitar justificación y ver su historial | Sí | — | — |
 | Escribir un asunto y ver su historial | Sí | — | — |
-| Entregar tareas (solo con autorización vigente) | Sí | — | — |
+| Ver y responder las actividades para casa del salón de su hijo/a | Sí | — | — |
+| Entregar tareas por inasistencia (solo con autorización vigente) | Sí | — | — |
 | Consulta del timbre (solo lectura) | Sí | — | — |
 | Marcar entrada/salida de un alumno (**solo app**) | — | Sí | Sí |
 | Registro de asistencia (marcar) | — | **Sí** (su salón) | **No** (solo consulta el Historial de R.A.) |
 | Justificaciones: aprobar, rechazar, justificar directo | — | Sí | Sí |
-| Tareas: autorizar, revisar | — | Sí | Sí |
+| Actividades para casa: publicar, recordar, revisar | — | Sí (su salón) | Sí (todos los salones) |
+| Tareas por inasistencia: autorizar, revisar | — | Sí | Sí |
 | Convivencia escolar | — | Sí (su salón) | Sí (todos los salones) |
 | Clasificación ML, Dashboard | — | Sí (su salón) | Sí (todos) |
 | Timbre: registrar toque | — | Sí | Sí |
@@ -213,11 +219,26 @@ padre avisó por otro medio. La justificación queda guardada pero **no cambia e
 Registro de asistencia**: para que ese día no cuente en el modelo, el docente
 debe marcarlo como "justificó" allí.
 
-**Tareas.** El personal autoriza a un alumno que no puede asistir (motivo,
-indicaciones, fecha límite opcional). Solo mientras la autorización esté
-vigente, la familia sube evidencias (foto, PDF o video corto, en GridFS); el
-personal revisa y comenta. La misma URL muestra una pantalla u otra según el
-rol.
+**Tareas.** Tiene dos pestañas.
+
+- **Actividades para casa** (`/panel/actividades/`). La docente publica una
+  actividad para su salón: título, indicaciones, materiales, qué foto o video
+  debe enviar la familia, fecha límite y un adjunto opcional (foto o PDF). Puede
+  ligarla a una **competencia del Currículo Nacional** (Programa Curricular de
+  Educación Inicial, ciclo II) y pedirle a **Gemini** que redacte una propuesta.
+  Gemini **solo propone**: la lista de áreas y competencias va fija en
+  `actividades_ia.py` (el servidor rechaza cualquier otra), no recibe datos de
+  ningún alumno y la docente revisa y publica. Un docente con salón asignado solo
+  publica y revisa el suyo; la dirección, todos. Las familias de ese salón
+  reciben un push, responden con foto, video o PDF, y la docente ve cuántas
+  familias enviaron y quiénes faltan, puede mandar un recordatorio (máximo uno
+  cada 6 horas), revisa cada respuesta y comenta (otro push avisa a la familia).
+- **Entrega por inasistencia** (`/panel/trabajos/`). El personal autoriza a un
+  alumno que no puede asistir (motivo, indicaciones, fecha límite opcional).
+  Solo mientras la autorización esté vigente, la familia sube evidencias (foto,
+  PDF o video corto, en GridFS); el personal revisa y comenta. La misma URL
+  muestra una pantalla u otra según el rol. Esta pestaña no mezcla las
+  respuestas a las actividades para casa.
 
 **Asuntos.** La familia escribe un asunto (consulta sobre programas, solicitar
 visita u otro) desde su cuenta. El personal responde con una respuesta
@@ -244,9 +265,12 @@ cuota en el plan gratuito.
 Gemini no responde, usa respuestas locales básicas. Solo responde preguntas
 generales del colegio; no usa datos de ningún alumno.
 
-**Notificaciones push.** Hoy se envían solo en dos casos: **marcado de entrada o
-salida** (al padre o madre) y **respuesta a un asunto** (a la familia). No hay
-push por justificaciones, tareas ni por riesgo de inasistencia.
+**Notificaciones push.** Hoy se envían en estos casos: **marcado de entrada o
+salida** (al padre o madre), **respuesta a un asunto** (a la familia) y, en
+**Actividades para casa**, al **publicar** una actividad (a las familias de ese
+salón), al **recordar** (solo a las que faltan) y al **revisar** una respuesta (a
+esa familia). No hay push por justificaciones, por tareas de inasistencia ni por
+riesgo de inasistencia.
 
 ## Timbre digital
 
@@ -285,6 +309,12 @@ Autenticación: `Authorization: Bearer <token>`. Los endpoints viven en
   viene limitado a 10).
 - **Tareas (personal):** `tareas/personal/` (+ `autorizar/`, `revocar/`,
   `<id>/revisar/`, borrar) y `tareas/archivo/<id>/<indice>/`.
+- **Actividades para casa:** familia con `actividades/familia/` y
+  `actividades/familia/responder/`; personal con `actividades/personal/` (+
+  `sugerir/`, `crear/`, `<id>/cerrar/`, `<id>/borrar/`, `<id>/recordar/`,
+  `respuestas/<id>/revisar/`, `respuestas/<id>/borrar/`) y
+  `actividades/<id>/adjunto/`. Los archivos de las respuestas se bajan con
+  `tareas/archivo/<id>/<indice>/`.
 - **Convivencia:** `convivencia/`, `convivencia/completo/`,
   `convivencia/analizar/`, `convivencia/limpiar/`, `<id>/revisar/` y
   `<id>/borrar/`.
@@ -471,3 +501,10 @@ solo tiene los últimos commits); donde no hay fecha registrada se dice así.
 - **16 de noviembre de 2026:** etiquetas **IA** en Convivencia escolar; botones
   de cámara en vivo más grandes y con iconos; se quita el escudo del aviso de
   convivencia.
+- **18 de noviembre de 2026:** **Actividades para casa** dentro de Tareas: la
+  docente publica una actividad por salón (con ayuda opcional de Gemini y la
+  lista de competencias del Currículo Nacional), la familia responde y la
+  docente revisa. La entrega por inasistencia queda como segunda pestaña. Hay
+  push al publicar, recordar y revisar. Pruebas en `web/test_actividades.py`
+  (usan `mongomock`, que es solo de desarrollo: `pip install mongomock` y
+  `python3 manage.py test`).

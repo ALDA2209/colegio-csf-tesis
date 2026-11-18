@@ -1,0 +1,157 @@
+{% extends 'panel/base_panel.html' %}
+{% block title %}Tareas{% endblock %}
+{% block extra_css %}
+{% include 'panel/_rd_estilo.html' %}
+{% include 'panel/_fm_estilo.html' %}
+{% include 'panel/_act_estilo.html' %}
+<style>
+  .ac-hijo-cab { display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:6px; }
+  .ac-av { width:46px; height:46px; border-radius:50%; background:#F5C800; color:#0D1B3E; display:flex; align-items:center; justify-content:center; font-family:'Poppins','Inter',sans-serif; font-weight:800; font-size:19px; flex-shrink:0; }
+  .ac-hijo-nombre { font-family:'Poppins','Inter',sans-serif; font-weight:800; font-size:18px; letter-spacing:-.01em; color:var(--f-text,#101828); }
+  .ac-item { margin-top:18px; padding:20px; border:1px solid var(--f-border,#E4E7EC); border-radius:16px; background:var(--f-bg,#F6F7F9); }
+  .ac-item .ac-dato { background:var(--f-card,#fff); }
+  .ac-enviada { margin-top:16px; padding-top:14px; border-top:1px solid var(--f-border,#E4E7EC); }
+  .ac-enviada + .ac-enviada { margin-top:14px; }
+  .ac-responder { margin-top:16px; padding-top:6px; border-top:1px solid var(--f-border,#E4E7EC); }
+</style>
+{% endblock %}
+{% block content %}
+<div class="rd-page fm-page">
+{% include 'panel/_tareas_tabs.html' %}
+<div class="fm-head">
+  <div>
+    <div class="fm-eyebrow">Mi hijo/a</div>
+    <h1 class="fm-title">Actividades para casa</h1>
+    <p class="fm-sub">Aquí aparecen las actividades que la docente deja para hacer en casa con tu hijo/a. Cuando la terminen, envía una foto o un video corto.</p>
+  </div>
+</div>
+
+{% if error %}<div class="ac-error" role="alert">{{ error }}</div>{% endif %}
+
+{% for b in bloques %}
+<div class="ac-card">
+  <div class="ac-hijo-cab">
+    <div class="ac-av">{{ b.inicial }}</div>
+    <div class="ac-hijo-nombre">{{ b.nombre }}</div>
+    {% if b.salon %}<span class="ac-chip salon">{{ b.salon }}</span>{% endif %}
+    {% if b.abiertas %}<span class="ac-chip pend">{{ b.abiertas }} por hacer</span>{% endif %}
+  </div>
+
+  {% if not b.salon %}
+    <p class="ac-vacio" style="margin-top:12px;">{{ b.nombre }} todavía no tiene un salón asignado. Cuando el colegio se lo asigne, verás aquí las actividades.</p>
+  {% endif %}
+
+  {% for a in b.actividades %}
+  <article class="ac-item" id="act-{{ a.id }}">
+    <div class="ac-act-cab">
+      <span class="ac-chip {% if a.estado == 'abierta' %}ok{% elif a.estado == 'vencida' %}pend{% else %}cerrada{% endif %}">{{ a.estado_texto }}</span>
+      {% if a.hasta_texto %}<span class="ac-chip">Hasta el {{ a.hasta_texto }}</span>{% endif %}
+      {% if a.entregas %}<span class="ac-chip ok">Ya enviaste</span>{% endif %}
+    </div>
+    <h3 class="ac-act-titulo">{{ a.titulo }}</h3>
+    {% if a.competencia %}<p class="ac-comp"><b>{{ a.area }}</b> · {{ a.competencia }}</p>{% endif %}
+    <p class="ac-texto">{{ a.indicaciones }}</p>
+    {% if a.materiales or a.duracion_min or a.que_enviar %}
+    <div class="ac-datos">
+      {% if a.materiales %}<div class="ac-dato"><b>Materiales</b>{{ a.materiales }}</div>{% endif %}
+      {% if a.duracion_min %}<div class="ac-dato"><b>Duración</b>{{ a.duracion_min }} min</div>{% endif %}
+      {% if a.que_enviar %}<div class="ac-dato"><b>Qué enviar</b>{{ a.que_enviar }}</div>{% endif %}
+    </div>
+    {% endif %}
+    {% if a.adjunto %}<a class="ac-adjunto" href="{{ a.adjunto.url }}" target="_blank" rel="noopener">📎 <span>{{ a.adjunto.nombre }}</span> <small>{{ a.adjunto.tamano }}</small></a>{% endif %}
+    <div class="ac-meta">Publicada por {{ a.por|default:"la docente" }} · {{ a.fecha }}</div>
+
+    {% for e in a.entregas %}
+    <div class="ac-enviada">
+      <div class="ac-act-cab">
+        <strong style="font-size:14px;">Lo que enviaste</strong>
+        {% if e.estado == 'revisado' %}<span class="ac-chip ok">Revisada</span>{% else %}<span class="ac-chip pend">Esperando revisión</span>{% endif %}
+        <span class="ac-meta" style="margin:0;">{{ e.fecha }}</span>
+      </div>
+      {% if e.descripcion %}<p class="ac-ent-desc">{{ e.descripcion }}</p>{% endif %}
+      <div class="ac-archivos">
+        {% for f in e.archivos %}
+          {% if f.es_imagen %}
+            <a href="{{ f.url }}" target="_blank" rel="noopener" title="{{ f.nombre }}"><img class="ac-thumb" src="{{ f.url }}" alt="{{ f.nombre }}" loading="lazy"></a>
+          {% elif f.es_video %}
+            <a class="ac-fchip" href="{{ f.url }}" target="_blank" rel="noopener">▶ <span>{{ f.nombre }}</span> <small>{{ f.tamano }}</small></a>
+          {% else %}
+            <a class="ac-fchip" href="{{ f.url }}">⬇ <span>{{ f.nombre }}</span> <small>{{ f.tamano }}</small></a>
+          {% endif %}
+        {% endfor %}
+      </div>
+      {% if e.comentario %}<div class="ac-comentario"><b>Comentario de la docente</b>{{ e.comentario }}</div>{% endif %}
+    </div>
+    {% endfor %}
+
+    {% if a.puede_enviar %}
+    <details class="ac-det ac-responder"{% if not a.entregas %} open{% endif %}>
+      <summary>{% if a.entregas %}Enviar otra respuesta{% else %}Enviar mi respuesta{% endif %}</summary>
+      <form method="post" enctype="multipart/form-data" class="acRespForm">
+        {% csrf_token %}
+        <input type="hidden" name="accion" value="responder">
+        <input type="hidden" name="alumno_id" value="{{ b.id }}">
+        <input type="hidden" name="actividad_id" value="{{ a.id }}">
+        <label class="ac-label" for="acDes{{ b.id }}{{ a.id }}">Comentario <small>(opcional)</small></label>
+        <textarea class="ac-input" name="descripcion" id="acDes{{ b.id }}{{ a.id }}" maxlength="1000" placeholder="Algo que quieras contarle a la docente"></textarea>
+        <label class="ac-label">Fotos, videos o PDF</label>
+        <label class="ac-drop">
+          <strong>Elegir archivos</strong>
+          <small>Hasta {{ max_archivos }} archivos · fotos JPG, PNG o WEBP · PDF hasta {{ max_pdf_mb }} MB · video corto (MP4, MOV, WEBM) hasta {{ max_video_mb }} MB</small>
+          <input type="file" name="archivos" multiple required accept="image/jpeg,image/png,image/webp,application/pdf,video/mp4,video/quicktime,video/webm">
+        </label>
+        <ul class="ac-lista acNombres"></ul>
+        <div class="ac-acciones"><button type="submit" class="btn btn-panel-gold">Enviar a la docente</button></div>
+      </form>
+    </details>
+    {% elif a.estado != 'abierta' %}
+    <p class="ac-vacio" style="margin-top:14px;">Esta actividad ya está cerrada, no se pueden enviar más respuestas.</p>
+    {% endif %}
+  </article>
+  {% empty %}
+    {% if b.salon %}<p class="ac-vacio" style="margin-top:12px;">Todavía no hay actividades para el salón de {{ b.nombre }} ({{ b.salon }}). Cuando la docente publique una, te llegará un aviso.</p>{% endif %}
+  {% endfor %}
+</div>
+{% empty %}
+<div class="ac-card">
+  <p class="ac-vacio">Todavía no tienes hijos inscritos. Cuando el colegio apruebe el registro, aparecerán aquí.</p>
+</div>
+{% endfor %}
+
+<script>
+  (function () {
+    var MAX = {{ max_archivos }};
+    var LIM = { image: 10, pdf: {{ max_pdf_mb }}, video: {{ max_video_mb }} };
+    function mb(n) { return (n / 1048576).toFixed(1) + ' MB'; }
+    function limite(f) {
+      if (f.type.indexOf('image/') === 0) { return LIM.image; }
+      if (f.type === 'application/pdf') { return LIM.pdf; }
+      return LIM.video;
+    }
+    document.querySelectorAll('.acRespForm').forEach(function (form) {
+      var input = form.querySelector('input[type=file]');
+      var lista = form.querySelector('.acNombres');
+      var boton = form.querySelector('button[type=submit]');
+      input.addEventListener('change', function () {
+        lista.innerHTML = '';
+        var archivos = Array.prototype.slice.call(input.files);
+        if (archivos.length > MAX) { alert('Puedes adjuntar hasta ' + MAX + ' archivos por envío.'); input.value = ''; return; }
+        for (var i = 0; i < archivos.length; i++) {
+          if (archivos[i].size > limite(archivos[i]) * 1048576) {
+            alert('"' + archivos[i].name + '" pesa ' + mb(archivos[i].size) + ' y el máximo es ' + limite(archivos[i]) + ' MB.');
+            input.value = ''; lista.innerHTML = ''; return;
+          }
+          var li = document.createElement('li');
+          li.textContent = archivos[i].name + ' (' + mb(archivos[i].size) + ')';
+          lista.appendChild(li);
+        }
+      });
+      form.addEventListener('submit', function () { boton.disabled = true; boton.textContent = 'Enviando… no cierres la página'; });
+    });
+    window.addEventListener('pageshow', function () {
+      document.querySelectorAll('.acRespForm button[type=submit]').forEach(function (b) { b.disabled = false; b.textContent = 'Enviar a la docente'; });
+    });
+  })();
+</script>
+</div>
+{% endblock %}

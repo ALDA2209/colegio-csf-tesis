@@ -289,6 +289,22 @@ def _entrega_publica(doc):
     }
 
 
+def guardar_preparados(preparados):
+    """Guarda en GridFS archivos ya validados con preparar_archivo: [(nombre, mime, bytes)].
+    Si uno falla, borra los que ya subio. Devuelve los datos para guardar en el documento."""
+    bucket = _archivos()
+    guardados = []
+    try:
+        for nombre, mime, datos in preparados:
+            file_id = bucket.put(datos, filename=nombre, content_type=mime)
+            guardados.append({"file_id": file_id, "nombre": nombre, "mime": mime, "size": len(datos)})
+    except Exception:
+        for g in guardados:
+            bucket.delete(g["file_id"])
+        raise TrabajoError("No se pudo guardar el archivo. Intenta de nuevo.")
+    return guardados
+
+
 def guardar_entrega(alumno, padre_id, padre_nombre, tipo, titulo, descripcion, archivos):
     """
     Guarda un trabajo o evidencia. `alumno` es el documento del alumno; quien llama

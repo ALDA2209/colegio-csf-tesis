@@ -64,10 +64,11 @@
 {% endblock %}
 {% block content %}
 <div class="rd-page">
+{% include 'panel/_tareas_tabs.html' with pestana='inasistencia' %}
 <div class="rd-hero">
   <div class="rd-hero-text">
     <div class="rd-eyebrow">Alumnos</div>
-    <h1 class="rd-title">Tareas</h1>
+    <h1 class="rd-title">Entrega por inasistencia</h1>
     <p class="rd-sub">Autoriza a los alumnos que no pueden asistir y revisa las tareas y evidencias que envían sus familias.</p>
   </div>
   <div class="rd-hero-chip">

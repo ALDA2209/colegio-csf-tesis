@@ -1,0 +1,12 @@
+<style>
+  .tt-tabs { display:flex; gap:6px; flex-wrap:wrap; margin:0 0 18px; padding:5px; border:1px solid var(--f-border,#E4E7EC); border-radius:14px; background:var(--f-card,#fff); width:fit-content; max-width:100%; }
+  .tt-tab { padding:9px 16px; border-radius:10px; font-size:14px; font-weight:600; color:var(--f-text2,#475467); text-decoration:none; line-height:1.2; }
+  .tt-tab:hover { color:var(--f-acc,#2447C4); background:var(--f-tint,#EEF2FF); }
+  .tt-tab.activo { background:var(--f-acc,#2447C4); color:#fff; }
+  .tt-tab small { font-weight:500; opacity:.8; margin-left:4px; }
+  @media (max-width:520px) { .tt-tabs { width:100%; } .tt-tab { flex:1 1 100%; text-align:center; } }
+</style>
+<nav class="tt-tabs" aria-label="Secciones de Tareas">
+  <a class="tt-tab {% if pestana == 'actividades' %}activo{% endif %}" href="{% url 'panel_actividades' %}"{% if pestana == 'actividades' %} aria-current="page"{% endif %}>Actividades para casa</a>
+  <a class="tt-tab {% if pestana == 'inasistencia' %}activo{% endif %}" href="{% url 'panel_trabajos' %}"{% if pestana == 'inasistencia' %} aria-current="page"{% endif %}>Entrega por inasistencia</a>
+</nav>
