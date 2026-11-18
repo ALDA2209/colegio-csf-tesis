@@ -19,6 +19,14 @@
   html[data-theme="dark"] body .panel-main .rd-page .risk-badge-alto { background: rgba(239,68,68,.18); color: #FCA5A5; }
   html[data-theme="dark"] body .panel-main .rd-page .risk-badge-medio { background: rgba(245,158,11,.18); color: #FCD34D; }
   .risk-nota { font-size: .8rem; margin-top: .75rem; color: var(--f-text2); }
+  /* Etiqueta de Machine Learning: misma forma que la de IA de Convivencia, pero azul. */
+  .ml-chip { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 999px; background: #DBEAFE; color: #1E40AF; font-size: 12px; font-weight: 700; white-space: nowrap; text-transform: none; letter-spacing: 0; }
+  .ml-chip svg { width: 12px; height: 12px; }
+  .ml-chip-oscuro { background: rgba(96,165,250,.25); color: #DBEAFE; border: 1px solid rgba(147,197,253,.6); padding: 5px 12px; font-size: 13px; }
+  html[data-theme="dark"] .ml-chip { background: rgba(96,165,250,.22); color: #BFDBFE; }
+  html[data-theme="dark"] .ml-chip-oscuro { background: rgba(96,165,250,.25); color: #DBEAFE; }
+  .ml-titulo-fila { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
+  .ml-card-cab { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 1rem; }
   @media (max-width: 767.98px) { .risk-asis { width: 100%; } .risk-detalle { white-space: normal; } }
 </style>
 {% endblock %}
@@ -28,7 +36,10 @@
 <div class="rd-hero">
   <div class="rd-hero-text">
     <div class="rd-eyebrow">Machine Learning</div>
-    <h1 class="rd-title">Riesgo de inasistencia</h1>
+    <div class="ml-titulo-fila">
+      <h1 class="rd-title">Riesgo de inasistencia</h1>
+      <span class="ml-chip ml-chip-oscuro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3.5,18.5 9,11 14,15 20.5,5.5"></polyline><g fill="currentColor" stroke="none"><circle cx="3.5" cy="18.5" r="2.4"></circle><circle cx="9" cy="11" r="2.4"></circle><circle cx="14" cy="15" r="2.4"></circle><circle cx="20.5" cy="5.5" r="2.4"></circle></g></svg>ML &middot; Random Forest</span>
+    </div>
     <p class="rd-sub">Alumnos que el modelo identifica con riesgo de inasistencia, de mayor a menor</p>
   </div>
   <div class="rd-hero-side">
@@ -53,7 +64,10 @@
 </div>
 
 <div class="panel-card">
-  <h5 class="rd-card-title mb-3">Lista completa</h5>
+  <div class="ml-card-cab">
+    <h5 class="rd-card-title mb-0">Lista completa</h5>
+    <span class="ml-chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3.5,18.5 9,11 14,15 20.5,5.5"></polyline><g fill="currentColor" stroke="none"><circle cx="3.5" cy="18.5" r="2.4"></circle><circle cx="9" cy="11" r="2.4"></circle><circle cx="14" cy="15" r="2.4"></circle><circle cx="20.5" cy="5.5" r="2.4"></circle></g></svg>ML</span>
+  </div>
   {% if riesgo_alumnos %}
     <div>
       {% for r in riesgo_alumnos %}
