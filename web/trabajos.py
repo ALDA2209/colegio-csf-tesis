@@ -30,6 +30,9 @@ from .mongo import get_collection, get_db
 ZONA_PERU = timezone(timedelta(hours=-5))  # Peru no usa horario de verano
 
 TIPOS = {"trabajo": "Tarea", "evidencia": "Evidencia"}
+# "actividad" lo crea web/actividades.py (respuesta a una actividad para casa del
+# salon); no se puede elegir en el formulario de inasistencia, por eso no esta en TIPOS.
+TIPOS_TEXTO = {**TIPOS, "actividad": "Actividad"}
 MAX_ARCHIVOS = 3
 MAX_IMAGEN_BYTES = 10 * 1024 * 1024
 MAX_PDF_BYTES = 8 * 1024 * 1024
@@ -273,7 +276,8 @@ def _entrega_publica(doc):
         "alumno_nombre": doc.get("alumno_nombre", ""),
         "padre_nombre": doc.get("padre_nombre", ""),
         "tipo": doc.get("tipo", "trabajo"),
-        "tipo_texto": TIPOS.get(doc.get("tipo"), "Tarea"),
+        "tipo_texto": TIPOS_TEXTO.get(doc.get("tipo"), "Tarea"),
+        "actividad_id": str(doc["actividad_id"]) if doc.get("actividad_id") else "",
         "titulo": doc.get("titulo", ""),
         "descripcion": doc.get("descripcion", ""),
         "fecha": _fecha_texto(doc.get("fecha")),
@@ -344,13 +348,15 @@ def guardar_entrega(alumno, padre_id, padre_nombre, tipo, titulo, descripcion, a
     return documento
 
 
-def contar_entregas():
-    """(pendientes, revisadas)"""
-    revisadas = _entregas().count_documents({"estado": "revisado"})
-    return _entregas().count_documents({}) - revisadas, revisadas
+def contar_entregas(sin_actividad=False):
+    """(pendientes, revisadas). Con sin_actividad=True no cuenta las respuestas a
+    actividades para casa (esas se cuentan en web/actividades.py)."""
+    base = {"actividad_id": {"$exists": False}} if sin_actividad else {}
+    revisadas = _entregas().count_documents({**base, "estado": "revisado"})
+    return _entregas().count_documents(base) - revisadas, revisadas
 
 
-def listar_entregas(estado=None, padre_id=None, limite=100):
+def listar_entregas(estado=None, padre_id=None, limite=100, actividad_id=None, sin_actividad=False):
     filtro = {}
     if estado == "revisado":
         filtro["estado"] = "revisado"
@@ -358,6 +364,10 @@ def listar_entregas(estado=None, padre_id=None, limite=100):
         filtro["estado"] = {"$ne": "revisado"}
     if padre_id is not None:
         filtro["padre_id"] = _oid(padre_id)
+    if actividad_id is not None:
+        filtro["actividad_id"] = _oid(actividad_id)
+    elif sin_actividad:
+        filtro["actividad_id"] = {"$exists": False}
     return [_entrega_publica(d) for d in _entregas().find(filtro).sort("fecha", -1).limit(limite)]
 
 

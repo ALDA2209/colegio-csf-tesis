@@ -128,8 +128,10 @@ def api_movil_tareas_personal(request):
         alumnos = [{"id": str(a["_id"]), "nombre": _nombre(a)} for a in alumnos_aprobados()]
         alumnos.sort(key=lambda a: a["nombre"].lower())
         autorizaciones = trabajos.listar_autorizaciones_vigentes()
-        n_pendientes, n_revisadas = trabajos.contar_entregas()
-        entregas = trabajos.listar_entregas(estado="revisado" if ver == "revisados" else "pendiente")
+        n_pendientes, n_revisadas = trabajos.contar_entregas(sin_actividad=True)
+        entregas = trabajos.listar_entregas(
+            estado="revisado" if ver == "revisados" else "pendiente", sin_actividad=True,
+        )
     except Exception as exc:
         print(f"[trabajos-debug] movil personal listar fallo: {type(exc).__name__}: {exc}")
         return _error("No se pudieron cargar las tareas.", 500)
