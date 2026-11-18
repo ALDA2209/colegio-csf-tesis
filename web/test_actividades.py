@@ -201,6 +201,23 @@ class LogicaActividades(BaseActividades):
 
 
 class IaActividades(BaseActividades):
+    def test_los_pasos_pegados_quedan_uno_por_linea(self):
+        junto = "1. Busquen tres juguetes. 2. Escriban sus nombres en papel. 3. Pongan cada cartel junto a su juguete."
+        r = actividades_ia._normalizar({"titulo": "Carteles", "indicaciones": junto, "duracion_min": 10})
+        self.assertEqual(r["indicaciones"].split("\n"), [
+            "1. Busquen tres juguetes.",
+            "2. Escriban sus nombres en papel.",
+            "3. Pongan cada cartel junto a su juguete.",
+        ])
+
+    def test_no_toca_los_pasos_que_ya_vienen_en_lineas_ni_los_textos_sin_numerar(self):
+        en_lineas = "1. Primero.\n2. Segundo."
+        sin_numerar = "Midan la sala con 2. pasos largos y cuenten en voz alta."
+        r1 = actividades_ia._normalizar({"titulo": "A", "indicaciones": en_lineas})
+        r2 = actividades_ia._normalizar({"titulo": "B", "indicaciones": sin_numerar})
+        self.assertEqual(r1["indicaciones"], en_lineas)
+        self.assertEqual(r2["indicaciones"], sin_numerar)
+
     @override_settings(GEMINI_API_KEY="clave-de-prueba")
     def test_propuesta_valida_con_cerco_de_codigo(self):
         with mock.patch.object(actividades_ia, "_llamar_gemini", return_value=_respuesta_gemini()) as llamada:

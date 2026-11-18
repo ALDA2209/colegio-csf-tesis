@@ -114,6 +114,14 @@ def _limpiar_json(texto):
     return json.loads(texto[inicio:fin + 1])
 
 
+def _pasos_en_lineas(texto):
+    """Si los pasos numerados (1., 2., 3.) vienen seguidos en un solo renglon, pone cada
+    paso en su propia linea para que la familia los lea con claridad."""
+    if "\n" in texto or not re.match(r"\s*1[.)]\s", texto):
+        return texto
+    return re.sub(r"\s+(?=\d{1,2}[.)]\s)", "\n", texto)
+
+
 def _normalizar(datos):
     """Deja la propuesta lista para mostrarse: textos recortados y duracion valida."""
     if not isinstance(datos, dict):
@@ -123,7 +131,7 @@ def _normalizar(datos):
         return str(datos.get(clave) or "").strip()[:maximo]
 
     titulo = texto("titulo", 120)
-    indicaciones = texto("indicaciones", 1500)
+    indicaciones = _pasos_en_lineas(texto("indicaciones", 1500))
     if not titulo or not indicaciones:
         raise ValueError("La IA no devolvió una actividad completa.")
     try:
