@@ -84,8 +84,10 @@ def _vista_personal(request):
                    for a in alumnos_aprobados()]
         alumnos.sort(key=lambda a: a["nombre"].lower())
         autorizaciones = trabajos.listar_autorizaciones_vigentes()
-        n_pendientes, n_revisadas = trabajos.contar_entregas()
-        entregas = _con_enlaces(trabajos.listar_entregas(estado="revisado" if ver == "revisados" else "pendiente"))
+        n_pendientes, n_revisadas = trabajos.contar_entregas(sin_actividad=True)
+        entregas = _con_enlaces(trabajos.listar_entregas(
+            estado="revisado" if ver == "revisados" else "pendiente", sin_actividad=True,
+        ))
         error = None
     except Exception as exc:
         print(f"[trabajos-debug] personal listar fallo: {type(exc).__name__}: {exc}")

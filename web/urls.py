@@ -6,10 +6,12 @@ from . import panel_ml
 from . import panel_convivencia, panel_historiales
 from . import panel_justificaciones
 from . import panel_trabajos
+from . import panel_actividades
 from . import demo
 from . import timbre
 from . import movil
 from . import movil_tareas
+from . import movil_actividades
 from . import movil_ml
 
 urlpatterns = [
@@ -45,6 +47,9 @@ urlpatterns = [
     path('panel/asuntos/historial/', panel.panel_historial_asuntos, name='panel_historial_asuntos'),
     path('panel/justificaciones/', panel_justificaciones.panel_justificaciones, name='panel_justificaciones'),
     path('panel/justificaciones/historial/', panel_justificaciones.panel_historial_justificaciones, name='panel_historial_justificaciones'),
+    path('panel/actividades/', panel_actividades.panel_actividades, name='panel_actividades'),
+    path('panel/actividades/sugerir/', panel_actividades.panel_actividades_sugerir, name='panel_actividades_sugerir'),
+    path('panel/actividades/<str:actividad_id>/adjunto/', panel_actividades.panel_actividades_adjunto, name='panel_actividades_adjunto'),
     path('panel/trabajos/', panel_trabajos.panel_trabajos, name='panel_trabajos'),
     path('panel/trabajos/historial/', panel_trabajos.panel_historial_trabajos, name='panel_historial_trabajos'),
     path('panel/trabajos/archivo/<str:entrega_id>/<int:indice>/', panel_trabajos.panel_trabajos_archivo, name='panel_trabajos_archivo'),
@@ -110,6 +115,17 @@ urlpatterns = [
     path('api/movil/tareas/personal/<str:entrega_id>/revisar/', movil_tareas.api_movil_tareas_revisar, name='api_movil_tareas_revisar'),
     path('api/movil/tareas/personal/<str:entrega_id>/borrar/', movil_tareas.api_movil_tareas_borrar_personal, name='api_movil_tareas_borrar_personal'),
     path('api/movil/tareas/archivo/<str:entrega_id>/<int:indice>/', movil_tareas.api_movil_tareas_archivo, name='api_movil_tareas_archivo'),
+    path('api/movil/actividades/familia/', movil_actividades.api_movil_actividades_familia, name='api_movil_actividades_familia'),
+    path('api/movil/actividades/familia/responder/', movil_actividades.api_movil_actividades_responder, name='api_movil_actividades_responder'),
+    path('api/movil/actividades/personal/', movil_actividades.api_movil_actividades_personal, name='api_movil_actividades_personal'),
+    path('api/movil/actividades/personal/sugerir/', movil_actividades.api_movil_actividades_sugerir, name='api_movil_actividades_sugerir'),
+    path('api/movil/actividades/personal/crear/', movil_actividades.api_movil_actividades_crear, name='api_movil_actividades_crear'),
+    path('api/movil/actividades/personal/<str:actividad_id>/cerrar/', movil_actividades.api_movil_actividades_cerrar, name='api_movil_actividades_cerrar'),
+    path('api/movil/actividades/personal/<str:actividad_id>/borrar/', movil_actividades.api_movil_actividades_borrar, name='api_movil_actividades_borrar'),
+    path('api/movil/actividades/personal/<str:actividad_id>/recordar/', movil_actividades.api_movil_actividades_recordar, name='api_movil_actividades_recordar'),
+    path('api/movil/actividades/personal/respuestas/<str:entrega_id>/revisar/', movil_actividades.api_movil_actividades_revisar, name='api_movil_actividades_revisar'),
+    path('api/movil/actividades/personal/respuestas/<str:entrega_id>/borrar/', movil_actividades.api_movil_actividades_borrar_respuesta, name='api_movil_actividades_borrar_respuesta'),
+    path('api/movil/actividades/<str:actividad_id>/adjunto/', movil_actividades.api_movil_actividades_adjunto, name='api_movil_actividades_adjunto'),
     path('api/movil/convivencia/', movil_tareas.api_movil_convivencia, name='api_movil_convivencia'),
     path('api/movil/convivencia/completo/', movil_tareas.api_movil_convivencia_completo, name='api_movil_convivencia_completo'),
     path('api/movil/convivencia/analizar/', movil_tareas.api_movil_convivencia_analizar, name='api_movil_convivencia_analizar'),

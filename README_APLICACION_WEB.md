@@ -82,10 +82,17 @@ corta **Mi hijo/a** (o **Mis hijos**) con el estado de cada uno. Ya **no existe
   programas, solicitar visita u otro). El **Historial** muestra cada asunto y la
   respuesta del colegio. Al responderse, la familia recibe correo y, si usa la
   app, una notificación.
-- **Tareas:** solo cuando el colegio **autoriza** a un alumno (porque no puede
-  asistir), la familia sube evidencias (foto, PDF o video corto); el personal
-  las revisa y comenta. Sin autorización vigente se muestra el aviso. Tiene su
-  Historial.
+- **Tareas** (dos pestañas):
+  - **Actividades para casa:** la familia ve las actividades que la docente
+    publicó para el salón de su hijo/a (con su competencia del Currículo
+    Nacional, materiales y qué enviar) y responde con fotos, videos o PDF; ve si
+    ya fue revisada y el comentario de la docente. Recibe un aviso al publicarse
+    una actividad nueva.
+  - **Entrega por inasistencia:** solo cuando el colegio **autoriza** a un alumno
+    (porque no puede asistir), la familia sube evidencias (foto, PDF o video
+    corto); el personal las revisa y comenta. Sin autorización vigente se
+    muestra el aviso.
+  Tareas tiene su Historial.
 - **Consulta del timbre:** solo lectura. Muestra el horario general de entrada,
   recreo y salida y los toques del día (vacía si todavía no sonó).
 
@@ -134,10 +141,26 @@ en persona; e **historial**. La justificación queda guardada pero **no cambia e
 Registro de asistencia**: para que ese día no cuente en el modelo de riesgo, el
 docente debe marcarlo como "Justificó" allí.
 
-#### 4.2.4 Tareas (`/panel/trabajos/`)
-El personal **autoriza** a un alumno (motivo, indicaciones y fecha límite
-opcional), puede **revocar** la autorización, revisa las entregas de la familia
-(foto, PDF o video corto) y deja comentarios. Tiene Historial.
+#### 4.2.4 Tareas (`/panel/actividades/` y `/panel/trabajos/`)
+La sección tiene dos pestañas.
+
+- **Actividades para casa** (`/panel/actividades/`). La docente publica una
+  actividad para su salón (título, indicaciones, materiales, duración, qué debe
+  enviar la familia, fecha límite y un adjunto opcional). Puede ligarla a una
+  **competencia del Currículo Nacional** (Programa Curricular de Educación
+  Inicial, ciclo II) y usar el botón **Redactar con IA**: Gemini propone el
+  texto a partir del salón, la competencia y el tema, **sin recibir datos de
+  ningún alumno**, y la docente lo revisa y lo publica (la IA solo propone). Cada
+  actividad muestra cuántas familias enviaron y quiénes faltan, permite
+  **recordar** a las que faltan, **cerrar** la actividad y revisar cada respuesta
+  con un comentario. Un docente solo ve y publica en su salón; la dirección, en
+  todos.
+- **Entrega por inasistencia** (`/panel/trabajos/`). El personal **autoriza** a
+  un alumno (motivo, indicaciones y fecha límite opcional), puede **revocar** la
+  autorización, revisa las entregas de la familia (foto, PDF o video corto) y
+  deja comentarios.
+
+Tiene Historial para la familia.
 
 #### 4.2.5 Inscripciones (`/panel/matriculas/`)
 La ruta conserva el nombre `matriculas`, pero en la interfaz se llama

@@ -1,0 +1,249 @@
+{% extends 'panel/base_panel.html' %}
+{% block title %}Tareas{% endblock %}
+{% block extra_css %}
+{% include 'panel/_rd_estilo.html' %}
+{% include 'panel/_act_estilo.html' %}
+<style>
+  .ac-grid { display:grid; grid-template-columns:minmax(0,5fr) minmax(0,7fr); gap:20px; align-items:start; }
+  .ac-salon-fijo { display:inline-flex; margin-top:2px; }
+  @media (max-width:991px) { .ac-grid { grid-template-columns:minmax(0,1fr); } }
+</style>
+{% endblock %}
+{% block content %}
+<div class="rd-page">
+{% include 'panel/_tareas_tabs.html' %}
+<div class="rd-hero">
+  <div class="rd-hero-text">
+    <div class="rd-eyebrow">Alumnos</div>
+    <h1 class="rd-title">Actividades para casa</h1>
+    <p class="rd-sub">Publica una actividad para tu salón, ligada a una competencia del Currículo Nacional. Las familias responden con fotos o videos y tú las revisas.</p>
+  </div>
+  <div class="rd-hero-chip">
+    <span class="rd-hero-chip-lab"><span class="rd-hero-dot{% if n_por_revisar %} alerta{% endif %}"></span>Por revisar</span>
+    <strong>{{ n_por_revisar }}</strong>
+    <span class="rd-hero-chip-sub">{% if n_por_revisar %}respuesta{{ n_por_revisar|pluralize }} pendiente{{ n_por_revisar|pluralize }}{% else %}todo al día{% endif %}</span>
+  </div>
+</div>
+
+<div class="rd-stats">
+  <div class="rd-stat stat3d" style="--ac:var(--f-acc,#2447C4);"><div class="rd-stat-ico ico3d"><svg viewBox="0 0 96 96" aria-hidden="true" focusable="false"><defs><linearGradient id="ac3g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8FB0FF"/><stop offset="1" stop-color="#2447C4"/></linearGradient><linearGradient id="ac3w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#DCE6FF"/></linearGradient></defs><path d="M24 6 H54 L82 34 V82 A8 8 0 0 1 74 90 H24 A8 8 0 0 1 16 82 V14 A8 8 0 0 1 24 6 Z" fill="#1B3894" transform="translate(0 4)"/><path d="M24 6 H54 L82 34 V82 A8 8 0 0 1 74 90 H24 A8 8 0 0 1 16 82 V14 A8 8 0 0 1 24 6 Z" fill="url(#ac3g)"/><path d="M54 6 V26 A8 8 0 0 0 62 34 H82 Z" fill="url(#ac3w)"/><rect x="27" y="47" width="42" height="5" rx="2.5" fill="#fff" fill-opacity=".85"/><rect x="27" y="58" width="42" height="5" rx="2.5" fill="#fff" fill-opacity=".6"/><rect x="27" y="69" width="26" height="5" rx="2.5" fill="#fff" fill-opacity=".6"/></svg></div><div><div class="rd-stat-lab">Actividades abiertas</div><div class="rd-stat-val">{{ n_abiertas }}</div></div></div>
+  <div class="rd-stat stat3d" style="--ac:#d97706;"><div class="rd-stat-ico ico3d"><svg viewBox="0 0 96 96" aria-hidden="true" focusable="false"><defs><linearGradient id="ac2g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFC878"/><stop offset="1" stop-color="#D2600C"/></linearGradient><linearGradient id="ac2w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#FFE9C7"/></linearGradient></defs><circle cx="48" cy="54" r="38" fill="#8F3F08"/><circle cx="48" cy="48" r="38" fill="url(#ac2g)"/><circle cx="48" cy="48" r="38" fill="none" stroke="#fff" stroke-opacity=".4" stroke-width="2"/><path d="M16 40 C 21 24, 36 14, 54 13" fill="none" stroke="#fff" stroke-opacity=".38" stroke-width="3" stroke-linecap="round"/><circle cx="48" cy="48" r="27" fill="url(#ac2w)"/><path d="M48 31 V49 L60 57" fill="none" stroke="#8F3F08" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="48" cy="49" r="4" fill="#8F3F08"/></svg></div><div><div class="rd-stat-lab">Respuestas por revisar</div><div class="rd-stat-val">{{ n_por_revisar }}</div></div></div>
+  <div class="rd-stat stat3d" style="--ac:#16a34a;"><div class="rd-stat-ico ico3d"><svg viewBox="0 0 96 96" aria-hidden="true" focusable="false"><defs><linearGradient id="ac1g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6CE8A4"/><stop offset="1" stop-color="#16803D"/></linearGradient><linearGradient id="ac1w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#CFF7E1"/></linearGradient></defs><path d="M48 8 L82 20 V46 C82 68 66 82 48 90 C30 82 14 68 14 46 V20 Z" fill="#0E5A2B" transform="translate(0 4)"/><path d="M48 8 L82 20 V46 C82 68 66 82 48 90 C30 82 14 68 14 46 V20 Z" fill="url(#ac1g)"/><path d="M22 28 C 24 24, 30 22, 36 20" fill="none" stroke="#fff" stroke-opacity=".4" stroke-width="3" stroke-linecap="round"/><path d="M32 48 L44 60 L65 36" fill="none" stroke="#0E5A2B" stroke-opacity=".4" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" transform="translate(0 3)"/><path d="M32 48 L44 60 L65 36" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div><div class="rd-stat-lab">Familias que enviaron</div><div class="rd-stat-val">{{ n_enviaron }}</div></div></div>
+</div>
+
+{% if error %}<div class="ac-error" role="alert">{{ error }}</div>{% endif %}
+
+<div class="ac-grid">
+  <div class="ac-card">
+    <h2 class="ac-titulo-card">Nueva actividad</h2>
+    <p class="ac-sub">Elige la competencia y el tema, y si quieres, la IA te redacta una propuesta. Tú la revisas, la corriges y la publicas.</p>
+    <form method="post" enctype="multipart/form-data" id="acForm">
+      {% csrf_token %}
+      <input type="hidden" name="accion" value="publicar">
+      <input type="hidden" name="origen_ia" id="acOrigenIa" value="">
+      <input type="hidden" name="modelo_ia" id="acModeloIa" value="">
+
+      <label class="ac-label" for="acSalon">Salón</label>
+      {% if salon_fijo %}
+        <input type="hidden" name="salon" id="acSalon" value="{{ salon_fijo }}">
+        <span class="ac-chip salon ac-salon-fijo">{{ salon_fijo }}</span>
+      {% else %}
+        <select class="ac-input" name="salon" id="acSalon" required>
+          <option value="">Elige el salón…</option>
+          {% for s in salones %}<option value="{{ s }}">{{ s }}</option>{% endfor %}
+        </select>
+      {% endif %}
+
+      <div class="ac-fila2">
+        <div>
+          <label class="ac-label" for="acArea">Área <small>(Currículo Nacional)</small></label>
+          <select class="ac-input" name="area" id="acArea">
+            <option value="">Sin definir</option>
+            {% for a in curriculo %}<option value="{{ a }}">{{ a }}</option>{% endfor %}
+          </select>
+        </div>
+        <div>
+          <label class="ac-label" for="acComp">Competencia</label>
+          <select class="ac-input" name="competencia" id="acComp" disabled></select>
+        </div>
+      </div>
+
+      <label class="ac-label" for="acTema">Tema <small>(por ejemplo: los colores, el cuidado del agua)</small></label>
+      <input class="ac-input" type="text" name="tema" id="acTema" maxlength="120" placeholder="De qué trata la actividad">
+
+      <div class="ac-acciones">
+        <button type="button" class="ac-btn-ia" id="acBtnIa">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l1.9 5.6L19.5 9.5l-5.6 1.9L12 17l-1.9-5.6L4.5 9.5l5.6-1.9z"/><path d="M19 14l.9 2.6 2.6.9-2.6.9L19 21l-.9-2.6-2.6-.9 2.6-.9z" opacity=".8"/></svg>
+          <span>Redactar con IA</span>
+        </button>
+        <span class="ac-ia">IA</span>
+      </div>
+      <div class="ac-ia-aviso" id="acAviso" role="status"></div>
+
+      <label class="ac-label" for="acTit">Título</label>
+      <input class="ac-input" type="text" name="titulo" id="acTit" maxlength="120" required placeholder="Ej.: Buscamos cosas rojas">
+      <label class="ac-label" for="acInd">Qué hace la familia</label>
+      <textarea class="ac-input" name="indicaciones" id="acInd" maxlength="1500" required placeholder="Pasos sencillos para la mamá o el papá"></textarea>
+      <label class="ac-label" for="acMat">Materiales <small>(opcional)</small></label>
+      <input class="ac-input" type="text" name="materiales" id="acMat" maxlength="300" placeholder="Lo que hay en casa">
+      <div class="ac-fila2">
+        <div>
+          <label class="ac-label" for="acDur">Duración en minutos <small>(opcional)</small></label>
+          <input class="ac-input" type="number" name="duracion_min" id="acDur" min="1" max="120" placeholder="15">
+        </div>
+        <div>
+          <label class="ac-label" for="acHasta">Fecha límite <small>(opcional)</small></label>
+          <input class="ac-input" type="date" name="hasta" id="acHasta">
+        </div>
+      </div>
+      <label class="ac-label" for="acEnv">Qué debe enviar la familia <small>(opcional)</small></label>
+      <input class="ac-input" type="text" name="que_enviar" id="acEnv" maxlength="200" placeholder="Ej.: una foto de tu hijo/a con los objetos rojos">
+      <label class="ac-label" for="acAdj">Adjunto <small>(opcional: foto o PDF, hasta {{ max_adjunto_mb }} MB)</small></label>
+      <input class="ac-input" type="file" name="adjunto" id="acAdj" accept="image/jpeg,image/png,image/webp,application/pdf">
+      <div class="ac-acciones"><button type="submit" class="btn btn-panel-gold" id="acPublicar">Publicar a las familias</button></div>
+    </form>
+  </div>
+
+  <div>
+    {% for a in actividades %}
+    <article class="ac-card" id="act-{{ a.id }}">
+      <div class="ac-act-cab">
+        <span class="ac-chip salon">{{ a.salon }}</span>
+        <span class="ac-chip {% if a.estado == 'abierta' %}ok{% elif a.estado == 'vencida' %}pend{% else %}cerrada{% endif %}">{{ a.estado_texto }}</span>
+        {% if a.hasta_texto %}<span class="ac-chip">Hasta el {{ a.hasta_texto }}</span>{% endif %}
+        {% if a.con_ia %}<span class="ac-ia" title="Redactada con apoyo de IA y revisada por la docente">IA</span>{% endif %}
+      </div>
+      <h3 class="ac-act-titulo">{{ a.titulo }}</h3>
+      {% if a.competencia %}<p class="ac-comp"><b>{{ a.area }}</b> · {{ a.competencia }}</p>{% endif %}
+      <p class="ac-texto">{{ a.indicaciones }}</p>
+      {% if a.materiales or a.duracion_min or a.que_enviar %}
+      <div class="ac-datos">
+        {% if a.materiales %}<div class="ac-dato"><b>Materiales</b>{{ a.materiales }}</div>{% endif %}
+        {% if a.duracion_min %}<div class="ac-dato"><b>Duración</b>{{ a.duracion_min }} min</div>{% endif %}
+        {% if a.que_enviar %}<div class="ac-dato"><b>La familia envía</b>{{ a.que_enviar }}</div>{% endif %}
+      </div>
+      {% endif %}
+      {% if a.adjunto %}<a class="ac-adjunto" href="{% url 'panel_actividades_adjunto' a.id %}" target="_blank" rel="noopener">📎 <span>{{ a.adjunto.nombre }}</span> <small>{{ a.adjunto.tamano }}</small></a>{% endif %}
+      <div class="ac-meta">Publicada por {{ a.por|default:"el colegio" }} · {{ a.fecha }}</div>
+
+      <div class="ac-progreso">
+        <div class="ac-progreso-txt"><span><b>{{ a.resumen.enviaron }}</b> de {{ a.resumen.total }} familias enviaron</span><span>{{ a.porcentaje }}%</span></div>
+        <div class="ac-barra"><span style="width:{{ a.porcentaje }}%"></span></div>
+        {% if a.resumen.faltan and a.estado == 'abierta' %}<div class="ac-faltan"><b>Faltan:</b> {{ a.resumen.faltan|join:", " }}</div>{% endif %}
+      </div>
+
+      <div class="ac-acciones">
+        {% if a.estado == 'abierta' and a.resumen.faltan %}
+        <form method="post">{% csrf_token %}<input type="hidden" name="accion" value="recordar"><input type="hidden" name="actividad_id" value="{{ a.id }}"><button type="submit" class="ac-btn-mini principal">Recordar a las que faltan</button></form>
+        {% endif %}
+        {% if a.estado == 'abierta' %}
+        <form method="post" onsubmit="return confirm('¿Cerrar la actividad? Las familias ya no podrán enviar más respuestas.');">{% csrf_token %}<input type="hidden" name="accion" value="cerrar"><input type="hidden" name="actividad_id" value="{{ a.id }}"><button type="submit" class="ac-btn-mini">Cerrar</button></form>
+        {% endif %}
+        <form method="post" onsubmit="return confirm('¿Borrar la actividad y todas sus respuestas? No se puede deshacer.');">{% csrf_token %}<input type="hidden" name="accion" value="borrar"><input type="hidden" name="actividad_id" value="{{ a.id }}"><button type="submit" class="ac-btn-mini peligro">Borrar</button></form>
+      </div>
+
+      <details class="ac-det"{% if a.resumen.por_revisar %} open{% endif %}>
+        <summary>Respuestas ({{ a.entregas|length }}){% if a.resumen.por_revisar %} · {{ a.resumen.por_revisar }} por revisar{% endif %}</summary>
+        {% for e in a.entregas %}
+        <div class="ac-ent">
+          <div class="ac-act-cab">
+            <span class="ac-ent-alumno">{{ e.alumno_nombre }}</span>
+            {% if e.estado == 'revisado' %}<span class="ac-chip ok">Revisada</span>{% else %}<span class="ac-chip pend">Por revisar</span>{% endif %}
+          </div>
+          <div class="ac-meta" style="margin-top:4px;">Enviada por {{ e.padre_nombre|default:"la familia" }} · {{ e.fecha }}</div>
+          {% if e.descripcion %}<p class="ac-ent-desc">{{ e.descripcion }}</p>{% endif %}
+          <div class="ac-archivos">
+            {% for f in e.archivos %}
+              {% if f.es_imagen %}
+                <a href="{{ f.url }}" target="_blank" rel="noopener" title="{{ f.nombre }}"><img class="ac-thumb" src="{{ f.url }}" alt="{{ f.nombre }}" loading="lazy"></a>
+              {% elif f.es_video %}
+                <a class="ac-fchip" href="{{ f.url }}" target="_blank" rel="noopener">▶ <span>{{ f.nombre }}</span> <small>{{ f.tamano }}</small></a>
+              {% else %}
+                <a class="ac-fchip" href="{{ f.url }}">⬇ <span>{{ f.nombre }}</span> <small>{{ f.tamano }}</small></a>
+              {% endif %}
+            {% endfor %}
+          </div>
+          <form method="post" class="ac-rev">
+            {% csrf_token %}
+            <input type="hidden" name="entrega_id" value="{{ e.id }}">
+            <input type="hidden" name="actividad_id" value="{{ a.id }}">
+            {% if e.estado == 'revisado' %}<div class="ac-rev-hecho">Revisada por {{ e.revisado_por|default:"el colegio" }} · {{ e.revisado_en }}</div>{% endif %}
+            <textarea class="ac-input" name="comentario" maxlength="1000" placeholder="Comentario para la familia (opcional)">{{ e.comentario }}</textarea>
+            <div class="ac-rev-fila">
+              <button type="submit" name="accion" value="revisar" class="ac-btn-mini principal">{% if e.estado == 'revisado' %}Actualizar comentario{% else %}Marcar como revisada{% endif %}</button>
+              <button type="submit" name="accion" value="borrar_respuesta" class="ac-btn-mini peligro" onclick="return confirm('¿Borrar esta respuesta y sus archivos? No se puede deshacer.');">Borrar</button>
+            </div>
+          </form>
+        </div>
+        {% empty %}
+        <p class="ac-vacio" style="margin-top:12px;">Todavía no llegó ninguna respuesta.</p>
+        {% endfor %}
+      </details>
+    </article>
+    {% empty %}
+    <div class="ac-card"><p class="ac-vacio">Todavía no hay actividades publicadas. Crea la primera con el formulario.</p></div>
+    {% endfor %}
+  </div>
+</div>
+{{ curriculo|json_script:"acCurriculo" }}
+<script>
+  (function () {
+    var datos = JSON.parse(document.getElementById('acCurriculo').textContent);
+    var area = document.getElementById('acArea');
+    var comp = document.getElementById('acComp');
+    var salon = document.getElementById('acSalon');
+    var tema = document.getElementById('acTema');
+    var btn = document.getElementById('acBtnIa');
+    var aviso = document.getElementById('acAviso');
+    var form = document.getElementById('acForm');
+    var token = form.querySelector('input[name=csrfmiddlewaretoken]').value;
+
+    function llenarCompetencias() {
+      comp.innerHTML = '';
+      comp.appendChild(new Option(area.value ? 'Elige la competencia…' : 'Primero elige el área', ''));
+      (datos[area.value] || []).forEach(function (c) { comp.appendChild(new Option(c, c)); });
+      comp.disabled = !area.value;
+      if (area.value && datos[area.value].length === 1) { comp.value = datos[area.value][0]; }
+    }
+    area.addEventListener('change', llenarCompetencias);
+    llenarCompetencias();
+
+    function mostrar(tipo, texto) { aviso.className = 'ac-ia-aviso ' + tipo; aviso.textContent = texto; }
+    function poner(id, valor) { var c = document.getElementById(id); if (c && valor !== undefined && valor !== null) { c.value = valor; } }
+
+    btn.addEventListener('click', function () {
+      if (!salon.value) { mostrar('mal', 'Primero elige el salón.'); return; }
+      if (!area.value || !comp.value) { mostrar('mal', 'Elige el área y la competencia para que la IA sepa qué trabajar.'); return; }
+      if (!tema.value.trim()) { mostrar('mal', 'Escribe el tema de la actividad.'); return; }
+      var cuerpo = new FormData();
+      cuerpo.append('salon', salon.value);
+      cuerpo.append('area', area.value);
+      cuerpo.append('competencia', comp.value);
+      cuerpo.append('tema', tema.value);
+      var etiqueta = btn.querySelector('span');
+      btn.disabled = true; etiqueta.textContent = 'Redactando…'; aviso.className = 'ac-ia-aviso';
+      fetch("{% url 'panel_actividades_sugerir' %}", { method: 'POST', body: cuerpo, credentials: 'same-origin', headers: { 'X-CSRFToken': token } })
+        .then(function (r) { return r.json(); })
+        .then(function (d) {
+          if (!d.ok) { mostrar('mal', d.error || 'No se pudo redactar la actividad.'); return; }
+          var a = d.actividad;
+          poner('acTit', a.titulo); poner('acInd', a.indicaciones); poner('acMat', a.materiales);
+          poner('acDur', a.duracion_min); poner('acEnv', a.que_enviar);
+          poner('acOrigenIa', '1'); poner('acModeloIa', d.modelo || '');
+          mostrar('ok', 'Propuesta lista. Revísala y corrígela antes de publicar: la IA solo propone, la decisión es tuya.');
+          document.getElementById('acTit').focus();
+        })
+        .catch(function () { mostrar('mal', 'No se pudo conectar con la IA. Intenta de nuevo o escribe la actividad tú misma.'); })
+        .then(function () { btn.disabled = false; etiqueta.textContent = 'Redactar con IA'; });
+    });
+
+    form.addEventListener('submit', function () {
+      var b = document.getElementById('acPublicar'); b.disabled = true; b.textContent = 'Publicando…';
+    });
+    window.addEventListener('pageshow', function () {
+      var b = document.getElementById('acPublicar'); b.disabled = false; b.textContent = 'Publicar a las familias';
+    });
+  })();
+</script>
+</div>
+{% endblock %}
