@@ -156,7 +156,7 @@ def panel_inicio(request):
         hijo = hijos[0] if hijos else None
         eventos_hijo = []
         if hijo and hijo.get("estado") == "aprobado":
-            eventos_hijo = eventos_hoy_de_alumno(hijo["_id"])
+            eventos_hijo = eventos_hoy_de_alumno(hijo["_id"], para_familia=True)
         return render(request, "panel/inicio_familia.html", {
             "usuario_nombre": usuario_actual(request),
             "hijo": hijo,

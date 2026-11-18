@@ -46,7 +46,7 @@
       <div class="fm-big-sub">{{ eventos_hijo.0.tipo_label }}</div>
       {% else %}
       <div class="fm-big-num fm-big-vacio">Sin registros</div>
-      <div class="fm-big-sub">{{ hijo.nombre }} aún no marca su entrada hoy</div>
+      <div class="fm-big-sub">{{ hijo.nombre }} aún no ingresó al aula hoy</div>
       {% endif %}
     </div>
     <a class="fm-cta" href="{% url 'panel_justificaciones' %}">
@@ -90,10 +90,10 @@
           {% endfor %}
         </div>
         {% else %}
-        <div class="fm-vacio">Todavía no hay registros de entrada o salida de {{ hijo.nombre }} hoy.</div>
+        <div class="fm-vacio">Todavía no hay registros de ingreso o salida del aula de {{ hijo.nombre }} hoy.</div>
         {% endif %}
       {% elif hijo.estado == 'pendiente' %}
-        <div class="fm-vacio">La inscripción está en revisión. Cuando el colegio la apruebe, aquí verás la entrada y la salida de {{ hijo.nombre }}.</div>
+        <div class="fm-vacio">La inscripción está en revisión. Cuando el colegio la apruebe, aquí verás cuándo {{ hijo.nombre }} ingresa al aula y cuándo sale.</div>
       {% else %}
         <div class="fm-vacio">La inscripción no fue aprobada. Si tienes dudas, acércate a la institución.</div>
       {% endif %}

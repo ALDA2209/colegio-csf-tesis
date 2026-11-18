@@ -321,7 +321,7 @@ def api_movil_mis_hijos(request):
             "estado": h.get("estado", "pendiente"),
         }
         if h.get("estado") == "aprobado":
-            item["eventos_hoy"] = eventos_hoy_de_alumno(h["_id"])
+            item["eventos_hoy"] = eventos_hoy_de_alumno(h["_id"], para_familia=True)
         resultado_hijos.append(item)
 
     justificaciones = listar_justificaciones_de_padre(padre_id)
