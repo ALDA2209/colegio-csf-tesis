@@ -196,7 +196,9 @@ la app (`POST /api/movil/alumnos/<id>/marcar/`, con `tardanza` opcional). Se
 guarda en `eventos_alumno` y se envía **push al padre o madre** ("<alumno>
 ingresó al aula" o "<alumno> salió del aula"). La entrada y la salida son las
 marcas del aula, al iniciar y al terminar la clase; no corresponden al paso por
-la puerta del colegio. La web permite corregir o borrar esos registros
+la puerta del colegio. En las pantallas de la familia (web y app) esas marcas
+se muestran como "Ingresó al aula" y "Salió del aula"; el personal sigue viendo
+"Entrada" y "Salida". La web permite corregir o borrar esos registros
 desde Alumnos, pero no crearlos.
 
 **Registro de asistencia (el que alimenta al modelo).** El docente llama a lista

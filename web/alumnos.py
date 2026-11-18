@@ -33,6 +33,13 @@ TIPO_LABELS = {
     "entrada": "Entrada",
     "salida": "Salida",
 }
+# Lo que ve la familia: más específico, igual que el aviso push. El personal
+# sigue viendo "Entrada"/"Salida" (la app del personal depende de esas
+# palabras para saber si el alumno está en el aula).
+TIPO_LABELS_FAMILIA = {
+    "entrada": "Ingresó al aula",
+    "salida": "Salió del aula",
+}
 def _coleccion_alumnos():
     return get_collection("alumnos")
 def _coleccion_eventos():
@@ -351,10 +358,12 @@ def _rango_dia_utc(dias_atras=0):
     inicio_utc = dia_local.astimezone(timezone.utc)
     fin_utc = (dia_local + timedelta(days=1)).astimezone(timezone.utc)
     return inicio_utc, fin_utc
-def eventos_hoy_de_alumno(alumno_id):
+def eventos_hoy_de_alumno(alumno_id, para_familia=False):
     """Entradas/salidas de hoy de un alumno, de la más reciente a la más
     antigua. Incluye el id de cada evento para poder editarlo o
-    eliminarlo desde el panel."""
+    eliminarlo desde el panel. Con para_familia=True la etiqueta dice
+    "Ingresó al aula" / "Salió del aula" en vez de "Entrada" / "Salida"."""
+    etiquetas = TIPO_LABELS_FAMILIA if para_familia else TIPO_LABELS
     documentos = list(
         _coleccion_eventos()
         .find({"alumno_id": ObjectId(alumno_id), "timestamp": {"$gte": _inicio_dia_utc()}})
@@ -369,7 +378,7 @@ def eventos_hoy_de_alumno(alumno_id):
         eventos.append({
             "id": str(d["_id"]),
             "tipo": d.get("tipo"),
-            "tipo_label": TIPO_LABELS.get(d.get("tipo"), d.get("tipo")),
+            "tipo_label": etiquetas.get(d.get("tipo"), d.get("tipo")),
             "hora": ts_local.strftime("%H:%M"),
         })
     return eventos
@@ -381,7 +390,7 @@ def hijos_con_eventos_de_hoy(padre_id):
     for hijo in hijos:
         resultado.append({
             **_alumno_publico(hijo),
-            "eventos_hoy": eventos_hoy_de_alumno(hijo["_id"]),
+            "eventos_hoy": eventos_hoy_de_alumno(hijo["_id"], para_familia=True),
         })
     return resultado
 def alumnos_que_marcaron_entrada_hoy():
