@@ -194,7 +194,9 @@ propio apoderado (`solicitar-matricula-hijo` está desactivado).
 **Entrada y salida.** El personal marca "entrada" o "salida" de un alumno desde
 la app (`POST /api/movil/alumnos/<id>/marcar/`, con `tardanza` opcional). Se
 guarda en `eventos_alumno` y se envía **push al padre o madre** ("<alumno>
-marcó entrada en el colegio"). La web permite corregir o borrar esos registros
+ingresó al aula" o "<alumno> salió del aula"). La entrada y la salida son las
+marcas del aula, al iniciar y al terminar la clase; no corresponden al paso por
+la puerta del colegio. La web permite corregir o borrar esos registros
 desde Alumnos, pero no crearlos.
 
 **Registro de asistencia (el que alimenta al modelo).** El docente llama a lista

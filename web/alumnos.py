@@ -283,19 +283,21 @@ def listar_faltas_justificadas(limite=200):
     )
     return _con_nombres_justificacion(documentos)
 def _notificar_evento_alumno(alumno_id, tipo):
-    """Le avisa al padre/madre del alumno, por push, que se marco una
-    entrada o salida. Si algo falla (padre sin token, Firebase caido,
-    etc.) no debe afectar el marcado en si -- por eso va protegido."""
+    """Le avisa al padre/madre del alumno, por push, que su hijo/a ingreso al
+    aula o salio de ella. La marca la registra el personal desde la app al
+    iniciar o terminar la clase; no es el paso por la puerta del colegio.
+    Si algo falla (padre sin token, Firebase caido, etc.) no debe afectar el
+    marcado en si -- por eso va protegido."""
     try:
         alumno = _coleccion_alumnos().find_one({"_id": ObjectId(alumno_id)})
         if not alumno or not alumno.get("padre_id"):
             return
         nombre = f"{alumno.get('nombre', '')} {alumno.get('apellidos', '')}".strip()
-        etiqueta = TIPO_LABELS.get(tipo, tipo)
+        accion = "salió del aula" if tipo == "salida" else "ingresó al aula"
         enviar_push_a_usuario(
             alumno["padre_id"],
             "ColegioCSF",
-            f"{nombre} marcó {etiqueta.lower()} en el colegio.",
+            f"{nombre} {accion}.",
         )
     except Exception:
         pass
