@@ -53,7 +53,7 @@ def _obtener_horarios():
 
 
 def _guardar_evento(payload):
-    from .timbre import TIPOS_VALIDOS, _coleccion_eventos
+    from .timbre import TIPOS_VALIDOS, _coleccion_eventos, avisar_toque_a_familias
 
     tipo = payload.get("tipo")
     if tipo not in TIPOS_VALIDOS:
@@ -66,6 +66,7 @@ def _guardar_evento(payload):
     }
     _coleccion_eventos().insert_one(evento)
     print(f"[mqtt] evento guardado en Mongo: {evento}")
+    avisar_toque_a_familias(tipo, evento["timestamp"])
 
 
 def _publicar_horarios(client):

@@ -77,6 +77,33 @@ def enviar_push_a_varios_usuarios(usuarios_ids, titulo, cuerpo):
         enviar_push_a_usuario(usuario_id, titulo, cuerpo)
 
 
+def enviar_push_masivo(usuarios_ids, titulo, cuerpo):
+    """Manda el mismo aviso a muchos usuarios a la vez, en tandas de hasta 500
+    celulares (el maximo de Firebase por llamada). Es mucho mas rapido que mandar
+    uno por uno, por eso lo usa el timbre: las familias lo reciben casi al mismo
+    tiempo. Devuelve cuantos celulares lo recibieron. No lanza excepciones."""
+    usuarios_ids = list(usuarios_ids or [])
+    if not usuarios_ids:
+        return 0
+    app = _obtener_app_firebase()
+    if app is None:
+        return 0
+
+    filtro = {"_id": {"$in": usuarios_ids}, "token_fcm": {"$exists": True, "$ne": ""}}
+    tokens = [u["token_fcm"] for u in _coleccion_usuarios().find(filtro, {"token_fcm": 1})]
+    enviados = 0
+    for inicio in range(0, len(tokens), 500):
+        mensaje = messaging.MulticastMessage(
+            notification=messaging.Notification(title=titulo, body=cuerpo),
+            tokens=tokens[inicio:inicio + 500],
+        )
+        try:
+            enviados += messaging.send_each_for_multicast(mensaje, app=app).success_count
+        except Exception:
+            logger.exception("No se pudo enviar la tanda de notificaciones push")
+    return enviados
+
+
 def ids_de_usuarios_con_token(rol=None):
     """IDs de todos los usuarios que tienen un token_fcm guardado (listos
     para recibir push), opcionalmente filtrando por rol."""
