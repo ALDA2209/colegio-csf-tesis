@@ -401,7 +401,6 @@ def panel_aprobar_registro(request, usuario_id):
 
 
 MOTIVO_RECHAZO_CHOICES = [
-    ("cupos_llenos", "No hay cupos disponibles para esta edad por el momento"),
     ("documentacion", "La documentacion enviada esta incompleta o no es valida"),
     ("edad", "La edad del nino/a no corresponde a los programas que ofrecemos"),
     ("otro", "Tu registro no pudo ser aprobado con los datos enviados"),
