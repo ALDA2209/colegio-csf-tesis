@@ -112,7 +112,15 @@
 {% endif %}
 
 <div class="card card-metric p-3">
-  <h5 class="rd-card-title mb-3">Historial de inscripciones</h5>
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h5 class="rd-card-title mb-0">Historial de inscripciones</h5>
+    {% if historial %}
+    <form method="post" action="{% url 'panel_limpiar_historial_matriculas' %}" onsubmit="return confirm('¿Borrar TODO el historial de inscripciones? Esta acción no se puede deshacer.');">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-sm btn-outline-danger">Limpiar historial</button>
+    </form>
+    {% endif %}
+  </div>
   <div class="table-responsive">
     <table class="table align-middle">
       <thead>
@@ -123,6 +131,7 @@
           <th>Decisión</th>
           <th>Motivo</th>
           <th>Hijo/a</th>
+          <th></th>
         </tr>
       </thead>
       <tbody>
@@ -152,9 +161,15 @@
               <span class="text-muted">—</span>
             {% endfor %}
           </td>
+          <td>
+            <form method="post" action="{% url 'panel_eliminar_historial_matricula' h.id %}" onsubmit="return confirm('¿Eliminar esta fila del historial? No se puede deshacer.');">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-sm btn-outline-danger">Borrar</button>
+            </form>
+          </td>
         </tr>
         {% empty %}
-        <tr><td colspan="6" class="text-center text-muted py-4">Todavía no hay historial de inscripciones.</td></tr>
+        <tr><td colspan="7" class="text-center text-muted py-4">Todavía no hay historial de inscripciones.</td></tr>
         {% endfor %}
       </tbody>
     </table>

@@ -9,7 +9,9 @@ from .auth import (
     aprobar_registro,
     autenticar,
     cerrar_sesion,
+    eliminar_historial_matricula,
     iniciar_sesion,
+    limpiar_historial_matriculas,
     listar_historial_matriculas,
     listar_registros_pendientes,
     rechazar_registro,
@@ -433,6 +435,31 @@ def panel_rechazar_registro(request, usuario_id):
                 cuerpo += (".\n\nPor favor acércate a la institución (o escríbenos desde la sección de Contacto de nuestra página web) para resolverlo.")
                 enviar_correo(usuario["email"], "Sobre tu registro - IEI Cuna Jardín Carlos Showing Ferrari", cuerpo)
         messages.success(request, "Registro rechazado (junto con su hijo/a, si aplica) y se notificó por correo.")
+    return redirect("panel_matriculas")
+
+
+@requiere_login
+@require_http_methods(["POST"])
+def panel_eliminar_historial_matricula(request, historial_id):
+    if salon_demo(request) or not usuario_es_director(request):
+        return redirect("panel_inicio")
+    if eliminar_historial_matricula(historial_id):
+        messages.success(request, "Registro del historial eliminado.")
+    else:
+        messages.error(request, "No se pudo eliminar (o ya no existía).")
+    return redirect("panel_matriculas")
+
+
+@requiere_login
+@require_http_methods(["POST"])
+def panel_limpiar_historial_matriculas(request):
+    if salon_demo(request) or not usuario_es_director(request):
+        return redirect("panel_inicio")
+    borrados = limpiar_historial_matriculas()
+    if borrados:
+        messages.success(request, f"Historial de inscripciones vaciado ({borrados} registro{'s' if borrados != 1 else ''}).")
+    else:
+        messages.error(request, "No había nada que borrar.")
     return redirect("panel_matriculas")
 
 

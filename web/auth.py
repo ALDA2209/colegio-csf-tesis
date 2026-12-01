@@ -132,6 +132,17 @@ def listar_historial_matriculas():
     return list(_coleccion_historial_matriculas().find().sort("fecha", -1))
 
 
+def eliminar_historial_matricula(historial_id):
+    """Elimina UNA fila del historial de inscripciones. Devuelve True si borro algo."""
+    resultado = _coleccion_historial_matriculas().delete_one({"_id": ObjectId(historial_id)})
+    return resultado.deleted_count > 0
+
+
+def limpiar_historial_matriculas():
+    """Vacia todo el historial de inscripciones. Devuelve cuantas filas borro."""
+    return _coleccion_historial_matriculas().delete_many({}).deleted_count
+
+
 def aprobar_registro(usuario_id):
     coleccion = _coleccion()
     coleccion.update_one({"_id": ObjectId(usuario_id)}, {"$set": {"activo": True, "email_confirmado": True}})
