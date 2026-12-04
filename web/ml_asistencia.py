@@ -30,6 +30,7 @@ _ZONA_PERU = timezone(timedelta(hours=-5))
 
 VENTANA_DIAS = 30
 MINIMO_ALUMNOS_PARA_MODELO = 4
+MINIMO_TARDANZAS_PARA_RIESGO = 2
 
 RIESGO_LABELS = {"bajo": "Bajo", "medio": "Medio", "alto": "Alto"}
 ORDEN_RIESGO = {"Alto": 0, "Medio": 1, "Bajo": 2}
@@ -46,10 +47,15 @@ def _dias_habiles_ventana(dias=VENTANA_DIAS):
     ]
 
 
-def _etiquetar_riesgo(tasa_asistencia, racha_faltas, tasa_tardanza):
+def _etiquetar_riesgo(tasa_asistencia, racha_faltas, tasa_tardanza, dias_tardanza):
     if tasa_asistencia < 0.70 or racha_faltas >= 3:
         return "alto"
-    if tasa_asistencia < 0.85 or tasa_tardanza > 0.30:
+    # La tardanza solo cuenta para el riesgo si ya se repitió al menos
+    # MINIMO_TARDANZAS_PARA_RIESGO veces -- una sola tardanza aislada (con
+    # pocos dias de dato) no es evidencia real de riesgo de inasistencia,
+    # y antes bastaba una sola para marcar "medio" (tasa_tardanza=100% con
+    # un solo dia registrado).
+    if tasa_asistencia < 0.85 or (tasa_tardanza > 0.30 and dias_tardanza >= MINIMO_TARDANZAS_PARA_RIESGO):
         return "medio"
     return "bajo"
 
@@ -143,7 +149,9 @@ def riesgo_inasistencia_alumnos(limite=10):
         feats = _features_alumno(estados_por_fecha, dias_habiles)
         if feats["dias_con_dato"] == 0:
             continue
-        etiqueta = _etiquetar_riesgo(feats["tasa_asistencia"], feats["racha_faltas"], feats["tasa_tardanza"])
+        etiqueta = _etiquetar_riesgo(
+            feats["tasa_asistencia"], feats["racha_faltas"], feats["tasa_tardanza"], feats["dias_tardanza"],
+        )
         filas.append((alumno, feats, etiqueta))
 
     if len(filas) < MINIMO_ALUMNOS_PARA_MODELO:
