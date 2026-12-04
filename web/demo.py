@@ -301,6 +301,10 @@ def resumen_dashboard_salon(salon):
             "alerta": con_alerta,
             "sin_alerta": sin_alerta,
         },
+        # Vacio a proposito: ya esta scopeado a un solo salon, no aplica el
+        # desglose por salon (que la app movil siempre espera como lista,
+        # nunca ausente).
+        "por_salon": [],
     }
 
 
