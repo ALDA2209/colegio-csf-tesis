@@ -82,7 +82,6 @@ urlpatterns = [
     path('api/movil/solicitar-matricula-hijo/', movil.api_movil_solicitar_matricula_hijo, name='api_movil_solicitar_matricula_hijo'),
     path('api/movil/alumnos/', movil.api_movil_alumnos, name='api_movil_alumnos'),
     path('api/movil/alumnos/<str:alumno_id>/marcar/', movil.api_movil_marcar_evento_alumno, name='api_movil_marcar_evento_alumno'),
-    path('api/movil/alumnos/<str:alumno_id>/justificar/', movil.api_movil_justificar_falta_alumno, name='api_movil_justificar_falta_alumno'),
     path('api/movil/alumnos/admin/', movil.api_movil_alumnos_admin, name='api_movil_alumnos_admin'),
     path('api/movil/alumnos/<str:alumno_id>/aprobar/', movil.api_movil_aprobar_alumno, name='api_movil_aprobar_alumno'),
     path('api/movil/alumnos/<str:alumno_id>/rechazar/', movil.api_movil_rechazar_alumno, name='api_movil_rechazar_alumno'),

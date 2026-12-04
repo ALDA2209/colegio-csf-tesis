@@ -225,41 +225,6 @@
 
   <div class="ju-card">
     <div class="ju-card-head">
-      <h2 class="ju-card-title k-oro"><i style="color:#0D1B3E;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"></path></svg></i>Justificar una falta directamente</h2>
-    </div>
-    <div class="ju-form-wrap">
-      <div class="ju-aside">
-        <span class="ju-aside-ico"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line><path d="m9 16 2 2 4-4"></path></svg></span>
-        <div class="ju-aside-tit">Registro directo</div>
-        <p class="ju-aside-txt">Usa esto solo si el padre avisó por otro medio (teléfono, en persona) y no hizo la solicitud desde la app.</p>
-      </div>
-      <form method="post" class="ju-form">
-        {% csrf_token %}
-        <input type="hidden" name="accion" value="crear">
-        <div class="ju-field">
-          <label class="ju-label" for="juAlumno">Alumno</label>
-          <div class="ju-ctl"><svg class="ju-ctl-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg><select name="alumno_id" id="juAlumno" class="ju-input" required>
-            <option value="">Selecciona un alumno</option>
-            {% for a in alumnos %}
-            <option value="{{ a.id }}">{{ a.nombre }} {{ a.apellidos }}</option>
-            {% endfor %}
-          </select></div>
-        </div>
-        <div class="ju-field">
-          <label class="ju-label" for="juFecha">Fecha de la falta</label>
-          <div class="ju-ctl"><svg class="ju-ctl-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg><input type="date" name="fecha" id="juFecha" class="ju-input" required></div>
-        </div>
-        <div class="ju-field full">
-          <label class="ju-label" for="juMotivo">Motivo</label>
-          <div class="ju-ctl"><svg class="ju-ctl-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"></path></svg><input type="text" name="motivo" id="juMotivo" class="ju-input" placeholder="Ej: estuvo enfermo, cita médica, viaje familiar..."></div>
-        </div>
-        <div class="ju-form-actions"><button class="btn-ju btn-ju-oro"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>Guardar justificación</button></div>
-      </form>
-    </div>
-  </div>
-
-  <div class="ju-card">
-    <div class="ju-card-head">
       <h2 class="ju-card-title k-azul"><i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v5h5"></path><path d="M3.05 13A9 9 0 1 0 6 5.3L3 8"></path><polyline points="12 7 12 12 16 14"></polyline></svg></i>Historial de faltas justificadas</h2>
       {% if justificaciones %}
       <div class="ju-filtros" id="juFiltros">

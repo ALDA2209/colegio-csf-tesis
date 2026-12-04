@@ -17,7 +17,6 @@ from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_http_methods
 
 from .alumnos import (
-    alumnos_aprobados,
     aprobar_justificacion,
     listar_faltas_justificadas,
     listar_solicitudes_pendientes,
@@ -64,25 +63,18 @@ def api_movil_riesgo_inasistencia(request):
 @requiere_token_movil
 @requiere_personal_movil
 def api_movil_justificaciones(request):
-    """Solicitudes pendientes, historial y alumnos aprobados (para justificar directo)."""
-    aprobados = alumnos_aprobados()
+    """Solicitudes pendientes de las familias e historial ya resuelto."""
     pend = listar_solicitudes_pendientes()
     hist = listar_faltas_justificadas()
     salon = salon_registro_movil(request)
     if salon:
         # Modo demostracion: el docente simulado solo ve los de su salon.
         propios = nombres_alumnos_del_salon(salon)
-        aprobados = [a for a in aprobados if a.get("salon") == salon]
         pend = [p for p in pend if p.get("alumno_nombre") in propios]
         hist = [j for j in hist if j.get("alumno_nombre") in propios]
-    alumnos = [
-        {"id": str(a["_id"]), "nombre": f"{a.get('nombre', '')} {a.get('apellidos', '')}".strip()}
-        for a in aprobados
-    ]
     pendientes = [_justificacion_json(j) for j in pend]
     historial = [_justificacion_json(j) for j in hist]
     return JsonResponse({
-        "alumnos": alumnos,
         "pendientes": pendientes,
         "historial": historial,
     })

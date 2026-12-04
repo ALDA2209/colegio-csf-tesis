@@ -25,7 +25,7 @@ No se usa DRF ni ORM, igual que el resto del proyecto: todo vía pymongo.
 from datetime import datetime, timedelta, timezone
 from bson import ObjectId
 from .mongo import get_collection
-from .notificaciones import enviar_push_a_usuario
+from .notificaciones import enviar_push_a_usuario, enviar_push_a_varios_usuarios
 TIPOS_VALIDOS = {"entrada", "salida"}
 ESTADOS_VALIDOS = {"pendiente", "aprobado", "rechazado"}
 _ZONA_PERU = timezone(timedelta(hours=-5))
@@ -194,26 +194,28 @@ def _con_nombres_justificacion(documentos):
             "solicitado_por_nombre": solicitado_por.get("nombre", "") if solicitado_por else "",
         })
     return resultado
-def justificar_falta_alumno(alumno_id, fecha_local, motivo="", marcado_por_id=None):
-    """El personal registra directamente que la falta de un alumno en una
-    fecha especifica esta justificada (con permiso), sin pasar por una
-    solicitud -- para cuando el padre avisa por otro medio (telefono, en
-    persona) y no lo pidio desde la app. Queda aprobada de una vez.
-    `fecha_local` es un date() en hora de Peru."""
-    momento_local = datetime.combine(fecha_local, datetime.min.time(), tzinfo=_ZONA_PERU)
-    ahora = datetime.now(timezone.utc)
-    documento = {
-        "alumno_id": ObjectId(alumno_id),
-        "fecha": momento_local.astimezone(timezone.utc),
-        "motivo": (motivo or "").strip(),
-        "estado": "aprobado",
-        "solicitado_por": None,
-        "marcado_por": ObjectId(marcado_por_id) if marcado_por_id else None,
-        "fecha_revision": ahora,
-        "creado": ahora,
-    }
-    _coleccion_faltas_justificadas().insert_one(documento)
-    return documento
+def _notificar_nueva_solicitud_justificacion(alumno_id):
+    """Avisa por push a la dirección y al/la docente del salón del alumno
+    que llegó una nueva solicitud de justificación pendiente de revisar.
+    Protegido: un fallo aquí no debe afectar el registro de la solicitud
+    (igual que _notificar_evento_alumno)."""
+    try:
+        alumno = _coleccion_alumnos().find_one({"_id": ObjectId(alumno_id)})
+        if not alumno:
+            return
+        nombre = f"{alumno.get('nombre', '')} {alumno.get('apellidos', '')}".strip()
+        salon = alumno.get("salon")
+        filtro = {"rol": "personal", "token_fcm": {"$exists": True, "$ne": ""}}
+        if salon:
+            filtro["$or"] = [{"es_director": True}, {"salon": salon}]
+        ids = [u["_id"] for u in get_collection("usuarios").find(filtro, {"_id": 1})]
+        enviar_push_a_varios_usuarios(
+            ids,
+            "Nueva solicitud de justificación",
+            f"{nombre} tiene una falta por justificar.",
+        )
+    except Exception:
+        pass
 def solicitar_justificacion_falta(alumno_id, fecha_local, motivo="", padre_id=None):
     """El padre solicita que se justifique la falta de su hijo en una
     fecha especifica. Queda pendiente hasta que el personal la apruebe o
@@ -229,6 +231,7 @@ def solicitar_justificacion_falta(alumno_id, fecha_local, motivo="", padre_id=No
         "creado": datetime.now(timezone.utc),
     }
     _coleccion_faltas_justificadas().insert_one(documento)
+    _notificar_nueva_solicitud_justificacion(alumno_id)
     return documento
 def aprobar_justificacion(justificacion_id, personal_id=None):
     """El personal aprueba una solicitud de justificacion pendiente."""
