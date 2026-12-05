@@ -43,6 +43,21 @@
   </div>
 </div>
 {% else %}
+<div class="card card-metric p-3 mb-4">
+  <h5 class="rd-card-title mb-3">Inscritos ({{ inscritos|length }}) — los 3 salones</h5>
+  <div class="table-responsive">
+    <table class="table align-middle">
+      <thead><tr><th>Alumno/a</th><th>Edad</th><th>Salón</th></tr></thead>
+      <tbody>
+        {% for a in inscritos %}
+        <tr><td>{{ a.nombre }} {{ a.apellidos }}</td><td>{% if a.edad %}{{ a.edad }} año{{ a.edad|pluralize }}{% else %}-{% endif %}</td><td>{{ a.salon|default:"—" }}</td></tr>
+        {% empty %}
+        <tr><td colspan="3" class="text-center text-muted py-4">Todavía no hay alumnos inscritos.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
 {% if pendientes_registro %}
 <div class="card card-metric p-3 mb-4">
   <h5 class="rd-card-title mb-3">Registros pendientes de aprobación</h5>

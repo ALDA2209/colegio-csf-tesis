@@ -262,6 +262,9 @@ def panel_matriculas(request):
         "pendientes_registro": pendientes_registro,
         "historial": historial,
         "motivo_rechazo_choices": MOTIVO_RECHAZO_CHOICES,
+        # La direccion tambien ve el roster completo de inscritos (todos los
+        # salones), igual que el docente lo ve ya filtrado al suyo.
+        "inscritos": alumnos_aprobados(),
     }
     return render(request, "panel/matriculas.html", contexto)
 
