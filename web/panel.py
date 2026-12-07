@@ -317,6 +317,7 @@ def _panel_asuntos_familia(request):
             "nombre": nombre,
             "apellido": apellido,
             "email": (usuario.get("email") if usuario else "") or "",
+            "telefono": (usuario.get("telefono") if usuario else "") or "",
             "asunto": asunto,
             "mensaje": mensaje,
             "usuario_id": usuario_id,

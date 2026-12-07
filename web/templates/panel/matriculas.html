@@ -71,6 +71,7 @@
           <th>Usuario</th>
           <th>DNI</th>
           <th>Correo</th>
+          <th>Celular</th>
           <th>Hijo/a</th>
           <th></th>
         </tr>
@@ -90,6 +91,7 @@
           <td>{{ p.username }}</td>
           <td>{{ p.dni }}</td>
           <td>{{ p.email }}</td>
+          <td>{{ p.telefono }}</td>
           <td>
             {% for h in p.hijos %}
               <div>{{ h.nombre }} {{ h.apellidos }}{% if h.edad %} ({{ h.edad }} años){% endif %}</div>

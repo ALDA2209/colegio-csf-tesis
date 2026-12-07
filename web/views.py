@@ -61,6 +61,7 @@ def registro(request):
         nombre = (nombre_pila + " " + apellido).strip()
         dni = request.POST.get("dni", "").strip()
         email = request.POST.get("email", "").strip()
+        telefono = request.POST.get("telefono", "").strip()
         rol = request.POST.get("rol", "familia")
         nombre_alumno = request.POST.get("nombre_alumno", "").strip()
         apellidos_alumno = request.POST.get("apellidos_alumno", "").strip()
@@ -72,7 +73,7 @@ def registro(request):
 
         usuario = registrar_usuario_publico({
             "username": username, "password": password, "nombre": nombre,
-            "dni": dni, "email": email, "rol": rol,
+            "dni": dni, "email": email, "telefono": telefono, "rol": rol,
         })
 
         if usuario is None:
@@ -87,7 +88,7 @@ def registro(request):
                 "Nuevo registro pendiente de aprobación",
                 "Hay un nuevo registro esperando tu revisión en el panel:\n\n"
                 "Nombre: " + nombre + "\nTipo: " + rol_label + "\nUsuario: " + username +
-                "\nDNI: " + dni + "\nCorreo: " + email +
+                "\nDNI: " + dni + "\nCorreo: " + email + "\nCelular: " + telefono +
                 ("\nHijo/a: " + nombre_alumno + " " + apellidos_alumno if rol == "familia" else "") +
                 "\n\nIngresa al panel para aprobarlo o rechazarlo.",
             )

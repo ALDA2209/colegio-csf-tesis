@@ -12,6 +12,7 @@ Documento de usuario en Mongo:
     "username": "director",
     "password_hash": "pbkdf2_sha256$...",   # nunca se guarda en texto plano
     "nombre": "Nombre completo",
+    "telefono": "Numero de celular",
     "rol": "personal" | "familia",
     "activo": True,             # aprobado por un administrador desde el panel
     "rechazado": False,         # el administrador lo rechazó explícitamente
@@ -69,6 +70,7 @@ def registrar_usuario_publico(datos):
         "nombre": (datos.get("nombre") or username).strip(),
         "dni": (datos.get("dni") or "").strip(),
         "email": (datos.get("email") or "").strip(),
+        "telefono": (datos.get("telefono") or "").strip(),
         "rol": rol,
         "activo": False,
         "rechazado": False,
