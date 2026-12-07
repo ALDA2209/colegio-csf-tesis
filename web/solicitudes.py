@@ -7,8 +7,9 @@ from bson.errors import InvalidId
 from .mongo import get_collection
 
 ASUNTO_CHOICES = [
-    ("programas", "Consulta sobre programas educativos"),
-    ("visita", "Solicitar visita al colegio"),
+    ("administrativa", "Consulta administrativa"),
+    ("reunion", "Solicitar reunión con la dirección"),
+    ("queja", "Queja o reclamo"),
     ("otro", "Otro"),
 ]
 ASUNTO_LABELS = dict(ASUNTO_CHOICES)
@@ -85,6 +86,24 @@ def marcar_atendida(solicitud_id, atendida=True, respuesta="", fecha_visita=None
 def obtener_solicitud(solicitud_id):
     """Devuelve una solicitud por su id, o None si no existe."""
     return _coleccion().find_one({"_id": ObjectId(solicitud_id)})
+
+
+def eliminar_solicitud(solicitud_id):
+    """Elimina una solicitud por su id. Devuelve True si borro algo."""
+    resultado = _coleccion().delete_one({"_id": ObjectId(solicitud_id)})
+    return resultado.deleted_count > 0
+
+
+def limpiar_solicitudes(estado=None):
+    """Elimina solicitudes. estado=None/"todas" borra todo; "atendidas" o "pendientes"
+    borra solo las que tengan ese estado. Devuelve cuantas borro."""
+    if estado == "atendidas":
+        filtro = {"atendida": True}
+    elif estado == "pendientes":
+        filtro = {"atendida": {"$ne": True}}
+    else:
+        filtro = {}
+    return _coleccion().delete_many(filtro).deleted_count
 
 
 def buscar_usuario_familia_por_correo(email):

@@ -37,6 +37,8 @@ from .solicitudes import (
     RESPUESTA_TEXTOS,
     buscar_usuario_familia_por_correo,
     crear_solicitud,
+    eliminar_solicitud,
+    limpiar_solicitudes,
     listar_solicitudes,
     listar_solicitudes_de_usuario,
     marcar_atendida,
@@ -373,6 +375,36 @@ def panel_marcar_atendida(request, solicitud_id):
             enviar_correo(solicitud["email"], "Respuesta a tu solicitud - IEI Cuna Jardin Carlos Showing Ferrari",
                            cuerpo_respuesta_asunto(solicitud.get("nombre", ""), respuesta_clave, fecha_visita))
         messages.success(request, "Solicitud marcada como atendida. Se notifico a la persona.")
+    return redirect("panel_asuntos")
+
+
+@requiere_login
+def panel_eliminar_solicitud(request, solicitud_id):
+    # Borra una solicitud: solo el personal, y solo con POST (accion irreversible).
+    if usuario_rol(request) != "personal":
+        return redirect("panel_inicio")
+    if request.method == "POST":
+        if eliminar_solicitud(solicitud_id):
+            messages.success(request, "Solicitud eliminada.")
+        else:
+            messages.error(request, "No se encontro esa solicitud.")
+    return redirect("panel_asuntos")
+
+
+@requiere_login
+@require_http_methods(["POST"])
+def panel_limpiar_solicitudes(request):
+    # Borra solicitudes: solo la directora, como el resto de "limpiar todo".
+    # estado=None/"todas" -> borra todo; "atendidas"/"pendientes" -> borra solo ese filtro.
+    if salon_demo(request) or not usuario_es_director(request):
+        return redirect("panel_inicio")
+    estado = request.POST.get("estado") or None
+    borrados = limpiar_solicitudes(estado)
+    etiqueta = {"atendidas": "atendidas", "pendientes": "pendientes"}.get(estado, "")
+    if borrados:
+        messages.success(request, f"Se eliminaron {borrados} solicitud{'es' if borrados != 1 else ''} {etiqueta}.".replace("  ", " "))
+    else:
+        messages.error(request, "No había nada que borrar.")
     return redirect("panel_asuntos")
 
 

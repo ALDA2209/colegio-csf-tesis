@@ -32,7 +32,26 @@
 </div>
 
 <div class="card card-metric p-3">
-  <h5 class="rd-card-title mb-3">Solicitudes</h5>
+  <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+    <h5 class="rd-card-title mb-0">Solicitudes</h5>
+    {% if solicitudes %}
+    <div class="d-flex gap-2 flex-wrap">
+      <form method="post" action="{% url 'panel_limpiar_solicitudes' %}" class="d-flex gap-1"
+            onsubmit="return confirm('¿Eliminar las solicitudes con el estado \'' + this.estado.options[this.estado.selectedIndex].text + '\'? Esta acción no se puede deshacer.');">
+        {% csrf_token %}
+        <select name="estado" class="form-select form-select-sm" style="width:auto;">
+          <option value="pendientes">Pendientes</option>
+          <option value="atendidas">Atendidas</option>
+        </select>
+        <button type="submit" class="btn btn-sm btn-outline-danger">Eliminar por filtro</button>
+      </form>
+      <form method="post" action="{% url 'panel_limpiar_solicitudes' %}" onsubmit="return confirm('¿Eliminar TODAS las solicitudes (pendientes y atendidas)? Esta acción no se puede deshacer.');">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-sm btn-panel-danger">Eliminar todas</button>
+      </form>
+    </div>
+    {% endif %}
+  </div>
   <div class="table-responsive">
     <table class="table align-middle tbl-asuntos">
       <thead>
@@ -77,6 +96,11 @@
               {% if s.respuesta %}<small class="text-muted d-block">{{ s.respuesta }}</small>{% endif %}
               {% if s.fecha_visita %}<small class="text-muted d-block">Visita: {{ s.fecha_visita }}</small>{% endif %}
             {% endif %}
+            <form method="post" action="{% url 'panel_eliminar_solicitud' s.id %}" class="mt-2"
+                  onsubmit="return confirm('¿Eliminar esta solicitud? No se puede deshacer.');">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-sm btn-outline-danger">Eliminar</button>
+            </form>
           </td>
         </tr>
         {% empty %}
