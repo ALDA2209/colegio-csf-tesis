@@ -38,6 +38,7 @@ from .solicitudes import (
     buscar_usuario_familia_por_correo,
     crear_solicitud,
     eliminar_solicitud,
+    eliminar_solicitudes,
     limpiar_solicitudes,
     listar_solicitudes,
     listar_solicitudes_de_usuario,
@@ -388,6 +389,21 @@ def panel_eliminar_solicitud(request, solicitud_id):
             messages.success(request, "Solicitud eliminada.")
         else:
             messages.error(request, "No se encontro esa solicitud.")
+    return redirect("panel_asuntos")
+
+
+@requiere_login
+@require_http_methods(["POST"])
+def panel_eliminar_solicitudes_seleccionadas(request):
+    # Borra solo las solicitudes marcadas con checkbox: solo el personal.
+    if usuario_rol(request) != "personal":
+        return redirect("panel_inicio")
+    ids = request.POST.getlist("ids")
+    if not ids:
+        messages.error(request, "No seleccionaste ninguna solicitud.")
+        return redirect("panel_asuntos")
+    borrados = eliminar_solicitudes(ids)
+    messages.success(request, f"Se eliminaron {borrados} solicitud{'es' if borrados != 1 else ''}.")
     return redirect("panel_asuntos")
 
 

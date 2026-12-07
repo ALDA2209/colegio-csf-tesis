@@ -36,15 +36,11 @@
     <h5 class="rd-card-title mb-0">Solicitudes</h5>
     {% if solicitudes %}
     <div class="d-flex gap-2 flex-wrap">
-      <form method="post" action="{% url 'panel_limpiar_solicitudes' %}" class="d-flex gap-1"
-            onsubmit="return confirm('¿Eliminar las solicitudes con el estado \'' + this.estado.options[this.estado.selectedIndex].text + '\'? Esta acción no se puede deshacer.');">
+      <form id="form-sol-sel" method="post" action="{% url 'panel_eliminar_solicitudes_seleccionadas' %}" class="d-inline"
+            onsubmit="var n=document.querySelectorAll('.sol-check:checked').length; if(n===0){alert('Selecciona al menos una solicitud.'); return false;} return confirm('¿Eliminar las ' + n + ' solicitud(es) seleccionada(s)? Esta acción no se puede deshacer.');">
         {% csrf_token %}
-        <select name="estado" class="form-select form-select-sm" style="width:auto;">
-          <option value="pendientes">Pendientes</option>
-          <option value="atendidas">Atendidas</option>
-        </select>
-        <button type="submit" class="btn btn-sm btn-outline-danger">Eliminar por filtro</button>
       </form>
+      <button type="submit" form="form-sol-sel" class="btn btn-sm btn-outline-danger">Eliminar seleccionadas</button>
       <form method="post" action="{% url 'panel_limpiar_solicitudes' %}" onsubmit="return confirm('¿Eliminar TODAS las solicitudes (pendientes y atendidas)? Esta acción no se puede deshacer.');">
         {% csrf_token %}
         <button type="submit" class="btn btn-sm btn-panel-danger">Eliminar todas</button>
@@ -56,6 +52,7 @@
     <table class="table align-middle tbl-asuntos">
       <thead>
         <tr>
+          <th><input type="checkbox" id="sol-check-all" onclick="document.querySelectorAll('.sol-check').forEach(function(c){c.checked=this.checked;}, this)"></th>
           <th>Fecha</th>
           <th>Nombre</th>
           <th>Asunto</th>
@@ -68,6 +65,7 @@
       <tbody>
         {% for s in solicitudes %}
         <tr>
+          <td><input type="checkbox" class="sol-check" name="ids" value="{{ s.id }}" form="form-sol-sel"></td>
           <td class="text-nowrap">{{ s.fecha_creacion|date:"d/m/Y H:i" }}</td>
           <td>{{ s.nombre }} {{ s.apellido }}{% if s.nombre_nino or s.edad %}<br><small class="text-muted">{% if s.nombre_nino %}Niño/a: {{ s.nombre_nino }}{% if s.edad %} ({{ s.edad }}){% endif %}{% else %}Edad del niño/a: {{ s.edad }}{% endif %}</small>{% endif %}</td>
           <td>{{ s.asunto_label }}</td>

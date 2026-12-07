@@ -94,6 +94,14 @@ def eliminar_solicitud(solicitud_id):
     return resultado.deleted_count > 0
 
 
+def eliminar_solicitudes(ids):
+    """Elimina varias solicitudes por una lista de ids (las que el usuario seleccione).
+    Devuelve cuantas borro."""
+    object_ids = [ObjectId(i) for i in ids]
+    resultado = _coleccion().delete_many({"_id": {"$in": object_ids}})
+    return resultado.deleted_count
+
+
 def limpiar_solicitudes(estado=None):
     """Elimina solicitudes. estado=None/"todas" borra todo; "atendidas" o "pendientes"
     borra solo las que tengan ese estado. Devuelve cuantas borro."""
