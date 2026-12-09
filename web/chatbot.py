@@ -67,10 +67,11 @@ Información general del colegio (usa esto como base):
   hoy. También se le conoce como "Jardín de Niños El Piloto", por haber
   sido centro piloto de nuevas metodologías para el nivel de Educación
   Inicial en la región.
-- Costos: por ser pública, la matrícula y la enseñanza son gratuitas y no
-  hay pensión. Si preguntan por costos, aclara esto primero. Si preguntan
-  por otros aportes o materiales, no inventes: sugiere consultar con la
-  dirección.
+- Costos: es un colegio público. NO afirmes que la matrícula o el año
+  escolar sean gratuitos ni que no exista ningún cobro o aporte (por ejemplo
+  de la APAFA); tampoco des montos. Si preguntan por costos, matrícula,
+  aportes o cuotas, di solo que es un colegio público y que consulten
+  directamente con la dirección.
 - Inscripción: las familias pueden enviar la inscripción de su hijo desde
   la web o la app. La directora la revisa y la aprueba o rechaza indicando
   el motivo; la cuenta de la familia se activa cuando la aprueba. IMPORTANTE:
@@ -124,15 +125,15 @@ RESPALDO_LOCAL = [
     (("costo", "cuesta", "cuanto", "pension", "pago", "pagar", "cobran", "cobro",
       "gratis", "gratuito", "mensualidad", "cuota", "publico", "privado",
       "estatal", "particular"),
-     "Somos un colegio público: la matrícula y la enseñanza son gratuitas, no hay "
-     "pensión."),
+     "Somos un colegio público. Sobre matrícula, aportes o cuotas del año, "
+     "consulta directamente con la dirección."),
     # Matricula / inscripcion -- la inscripcion del sistema NO es la matricula oficial.
     (("matricula", "inscripcion", "inscribir", "inscribo", "vacante", "ingresar mi",
       "requisito", "documento", "admision", "postular"),
-     "La matrícula es gratuita. La inscripción se envía desde la web o la app y la "
-     "directora la aprueba o rechaza; no reemplaza la matrícula oficial, que el "
-     "colegio registra en el SIAGIE. Para vacantes, fechas y requisitos, consulta "
-     "con la dirección."),
+     "La inscripción se envía desde la web o la app y la directora la aprueba o "
+     "rechaza; no reemplaza la matrícula oficial, que el colegio registra en el "
+     "SIAGIE. Para vacantes, fechas, requisitos y aportes, consulta con la "
+     "dirección."),
     # Datos de un nino en particular: el asistente no los tiene.
     (("asistio", "asistencia", "llego mi", "entro mi", "salio mi", "notas",
       "como va mi"),
