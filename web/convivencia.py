@@ -86,7 +86,8 @@ def _modelos_a_usar():
     if not lista:
         lista = list(MODELOS_CONVIVENCIA)
     if os.environ.get("GEMINI_INCLUIR_PRO", "") == "1":
-        lista += [m for m in MODELOS if m not in lista]
+        extra = [m for m in MODELOS if m not in lista]
+        lista = extra + lista  # el "pro" va primero: con plan de pago da mas precision
     return lista
 
 
