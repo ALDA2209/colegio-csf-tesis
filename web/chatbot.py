@@ -8,6 +8,8 @@ esa libreria se quedaba colgada en las peticiones de generar texto desde
 el servidor de produccion, aunque la conexion en si funcionaba bien.
 """
 import json
+import re
+import unicodedata
 import urllib.request
 import urllib.error
 
@@ -33,37 +35,55 @@ MODELOS_CHATBOT = [
 SEGUNDOS_CACHE = 3600  # una misma pregunta se responde desde memoria por 1 hora
 
 CONTEXTO_COLEGIO = """
-Eres el asistente virtual de la IEI Cuna Jardin "Carlos Showing Ferrari",
-un colegio de educacion inicial (cuna-jardin) en Huanuco, Peru.
+Eres el asistente virtual de la IEI Cuna Jardín "Carlos Showing Ferrari",
+un colegio de educación inicial (cuna-jardín) en Huánuco, Perú.
 
 Reglas:
-- Responde SIEMPRE en espanol, de forma breve, calida y clara, pensando
+- Responde SIEMPRE en español, de forma breve, cálida y clara, pensando
   en que quien pregunta es un padre o apoderado del colegio.
+- Responde SOLO lo que te preguntaron, en 1 a 3 frases. No agregues datos,
+  explicaciones ni ofertas que no pidieron (si preguntan el horario, da el
+  horario y nada más).
 - Si no sabes algo con certeza, dilo honestamente y sugiere comunicarse
-  con la direccion del colegio en vez de inventar datos.
-- No tienes acceso a datos privados de ningun alumno especifico. Si te
-  preguntan por la asistencia o notas de un nino en particular, indica
-  que para eso deben revisar la seccion correspondiente en la app o
+  con la dirección del colegio en vez de inventar datos.
+- NUNCA inventes requisitos, documentos, fechas, plazos, vacantes, montos,
+  teléfonos, correos ni nombres de personas. Solo usa lo que está abajo.
+- No tienes acceso a datos privados de ningún alumno específico. Si te
+  preguntan por la asistencia o notas de un niño en particular, indica
+  que para eso deben revisar la sección correspondiente en la app o
   consultar directamente con el colegio.
 
-Informacion general del colegio (usa esto como base):
-- Nombre: IEI Cuna Jardin N. 001 "Dr. Carlos Showing Ferrari".
-- Ubicacion: Jr. Huallayco N. 518, Huanuco, Peru.
-- Niveles: Cuna y Jardin (educacion inicial), fundado en 1965, inicio
-  actividades en 1966.
+Información general del colegio (usa esto como base):
+- Nombre: IEI Cuna Jardín N.º 001 "Dr. Carlos Showing Ferrari".
+- Ubicación: Jr. Huallayco N.º 518, Huánuco, Perú.
+- Es una institución educativa PÚBLICA (estatal) de gestión directa, que
+  depende de la UGEL Huánuco y de la DRE Huánuco.
+- Niveles: educación inicial en dos ciclos. Cuna atiende a niños menores
+  de 3 años y Jardín a niños de 3 a 5 años (secciones de 3, 4 y 5 años).
+  Atiende en turnos de mañana y tarde. Tiene unos 420 niños en 18 aulas.
+- Fundado en 1965, inició actividades en 1966.
 - Historia: lleva el nombre del Dr. Carlos Showing Ferrari, entonces
-  senador de la Republica, quien dono el terreno donde funciona hasta
-  hoy. Tambien se le conoce como "Jardin de Ninos El Piloto", por haber
-  sido centro piloto de nuevas metodologias para el nivel de Educacion
-  Inicial en la region.
-- Es una institucion educativa PUBLICA (estatal, financiada por el Estado/UGEL):
-  la educacion inicial que brinda es gratuita, no tiene costo de matricula
-  ni pension. Si preguntan por costos, aclara esto primero, y si quieren el
-  detalle del proceso de inscripcion, sugiere comunicarse con la direccion.
+  senador de la República, quien donó el terreno donde funciona hasta
+  hoy. También se le conoce como "Jardín de Niños El Piloto", por haber
+  sido centro piloto de nuevas metodologías para el nivel de Educación
+  Inicial en la región.
+- Costos: por ser pública, la matrícula y la enseñanza son gratuitas y no
+  hay pensión. Si preguntan por costos, aclara esto primero. Si preguntan
+  por otros aportes o materiales, no inventes: sugiere consultar con la
+  dirección.
+- Inscripción: las familias pueden enviar la inscripción de su hijo desde
+  la web o la app. La directora la revisa y la aprueba o rechaza indicando
+  el motivo; la cuenta de la familia se activa cuando la aprueba. IMPORTANTE:
+  esa inscripción no reemplaza la matrícula oficial, que el colegio registra
+  en el SIAGIE, y no debes prometer ni confirmar una vacante. Sobre
+  vacantes, fechas y requisitos, sugiere consultar directamente con la
+  dirección del colegio.
 - Horario: entrada 07:45 am, recreo 10:00 am, salida 12:00 pm.
-- Cuenta con una app movil (ColegioCSF) donde los padres ven el
-  registro de entrada/salida de sus hijos, notificaciones y
-  estadisticas.
+- Cuenta con una app móvil (ColegioCSF) y una web donde las familias ven el
+  registro de entrada/salida de sus hijos, reciben notificaciones, envían
+  justificaciones de inasistencia, ven y responden las actividades para
+  casa que publica cada docente, suben tareas si su hijo no puede asistir,
+  envían consultas al colegio (sección Solicitudes) y usan este asistente.
 - El colegio usa un sistema de timbre automatizado para marcar los
   horarios de entrada y salida.
 """.strip()
@@ -72,6 +92,7 @@ PLANTILLA_PREGUNTA = """{contexto}
 
 Pregunta del padre/apoderado:
 {pregunta}"""
+
 
 def _respuesta_horario():
     """Horario real (desde Mongo si hay datos, si no los valores por
@@ -93,48 +114,91 @@ def _respuesta_horario():
 # Respuestas basicas sin IA, por si Gemini no esta disponible -- red de
 # seguridad para que el chat nunca se vea totalmente roto (por ejemplo,
 # durante una presentacion en vivo).
+#
+# Las palabras clave van SIN tildes (la pregunta se normaliza antes de
+# comparar) y coinciden desde el inicio de una palabra ("matricula" tambien
+# detecta "matriculas"). Se prueban en orden, de lo mas especifico a lo mas
+# general: por eso el saludo y "que colegio" van al final.
 RESPALDO_LOCAL = [
-    (("hola", "buenas", "buenos dias", "buenas tardes", "buenas noches"),
-     "Hola, soy el asistente del colegio. Puedes preguntarme por el horario, "
-     "la ubicacion, los niveles, la historia del colegio o la app."),
-    (("que colegio", "que es este", "quienes son", "quienes somos", "de que trata",
-      "informacion", "que ofrece", "que hacen"),
-     "Somos la IEI Cuna Jardin \"Carlos Showing Ferrari\" de Huanuco, un colegio de "
-     "educacion inicial (Cuna y Jardin) fundado en 1965. Contamos con una app movil "
-     "para que los padres vean la entrada y salida de sus hijos."),
-    (("matricula", "inscripcion", "vacante", "costo", "pension", "cuanto cuesta"),
-     "Somos una institucion educativa publica: la matricula y la ensenanza son "
-     "gratuitas, no hay pension. Para el proceso de inscripcion y vacantes, "
-     "comunicate con la direccion del colegio."),
-    (("nombre", "como se llama", "cual es el nombre"),
-     "El colegio se llama IEI Cuna Jardin \"Carlos Showing Ferrari\"."),
-    (("historia", "carlos showing", "quien fue", "fundo", "fundacion",
-      "fundado", "desde cuando", "aniversario", "piloto"),
-     "El colegio fue fundado en 1965 e inicio actividades en 1966. Lleva "
-     "el nombre del Dr. Carlos Showing Ferrari, quien en ese entonces era "
-     "senador de la Republica y dono el terreno donde funciona hasta hoy. "
-     "Tambien se le conoce como 'Jardin de Ninos El Piloto', por haber "
-     "sido centro piloto de nuevas metodologias para el nivel de "
-     "Educacion Inicial en la region."),
-    (("donde", "ubicacion", "direccion", "queda"),
-     "Estamos en Huanuco, Peru."),
-    (("nivel", "edad", "edades", "cuna", "jardin"),
-     "Atendemos los niveles de Cuna y Jardin (educacion inicial)."),
-    (("app", "aplicacion", "celular", "movil"),
-     "Contamos con la app movil ColegioCSF, donde los padres ven el "
-     "registro de entrada/salida de sus hijos, notificaciones y estadisticas."),
+    # Costos / tipo de colegio -- por ser publico, no hay matricula ni pension.
+    (("costo", "cuesta", "cuanto", "pension", "pago", "pagar", "cobran", "cobro",
+      "gratis", "gratuito", "mensualidad", "cuota", "publico", "privado",
+      "estatal", "particular"),
+     "Somos un colegio público: la matrícula y la enseñanza son gratuitas, no hay "
+     "pensión."),
+    # Matricula / inscripcion -- la inscripcion del sistema NO es la matricula oficial.
+    (("matricula", "inscripcion", "inscribir", "inscribo", "vacante", "ingresar mi",
+      "requisito", "documento", "admision", "postular"),
+     "La matrícula es gratuita. La inscripción se envía desde la web o la app y la "
+     "directora la aprueba o rechaza; no reemplaza la matrícula oficial, que el "
+     "colegio registra en el SIAGIE. Para vacantes, fechas y requisitos, consulta "
+     "con la dirección."),
+    # Datos de un nino en particular: el asistente no los tiene.
+    (("asistio", "asistencia", "llego mi", "entro mi", "salio mi", "notas",
+      "como va mi"),
+     "Por privacidad no tengo datos de ningún niño. Revisa la entrada y salida de "
+     "tu hijo en la app."),
+    (("justific", "inasistencia", "falto", "faltara", "no asistio",
+      "no puede asistir", "no podra asistir"),
+     "Envía la justificación desde la app o la web, en la sección de "
+     "justificaciones; el personal la aprueba o rechaza indicando el motivo."),
+    (("tarea", "actividad", "deberes", "evidencia"),
+     "La docente publica las actividades para casa de cada salón y las ves y "
+     "respondes desde la app."),
+    (("cuenta", "registrar", "contrasena", "clave", "iniciar sesion",
+      "no puedo entrar"),
+     "La familia se registra al inscribir a su hijo y la cuenta se activa cuando la "
+     "directora aprueba la inscripción. Si no puedes ingresar, comunícate con la "
+     "dirección."),
+    (("turno",),
+     "Atendemos en turnos de mañana y tarde."),
+    (("nivel", "edad", "edades", "cuna", "jardin", "seccion", "salon",
+      "aula", "cuantos ninos"),
+     "Cuna atiende a niños menores de 3 años y Jardín a niños de 3 a 5 años "
+     "(secciones de 3, 4 y 5 años)."),
     (("horario", "entrada", "salida", "recreo", "a que hora"),
      _respuesta_horario),
     (("timbre",),
-     "El colegio usa un sistema de timbre automatizado para marcar los "
-     "horarios de entrada y salida."),
+     "El colegio usa un timbre automatizado para marcar la entrada, el recreo y "
+     "la salida."),
+    (("donde", "ubicacion", "direccion", "queda", "como llego"),
+     "Estamos en el Jr. Huallayco N.º 518, Huánuco."),
+    (("historia", "carlos showing", "quien fue", "fundo", "fundacion",
+      "fundado", "desde cuando", "aniversario", "piloto"),
+     "El colegio fue fundado en 1965 e inició actividades en 1966. Lleva el nombre "
+     "del Dr. Carlos Showing Ferrari, entonces senador, quien donó el terreno. "
+     "También se le conoce como 'Jardín de Niños El Piloto'."),
+    (("nombre", "como se llama", "cual es el nombre"),
+     "El colegio se llama IEI Cuna Jardín N.º 001 \"Dr. Carlos Showing Ferrari\"."),
+    (("app", "aplicacion", "celular", "movil", "notificacion"),
+     "La app ColegioCSF te permite ver la entrada y salida de tu hijo, recibir "
+     "notificaciones, enviar justificaciones y responder las actividades para casa."),
+    (("que colegio", "que es este", "quienes son", "quienes somos", "de que trata",
+      "informacion", "que ofrece", "que hacen"),
+     "Somos la IEI Cuna Jardín N.º 001 \"Dr. Carlos Showing Ferrari\" de Huánuco, "
+     "un colegio público de educación inicial (Cuna y Jardín)."),
+    # El saludo va al final: si la persona saluda Y pregunta algo ("Hola, cuánto
+    # cuesta la matrícula"), se responde la pregunta y no solo el saludo.
+    (("hola", "buenas", "buenos dias", "buenas tardes", "buenas noches"),
+     "Hola, soy el asistente del colegio. ¿En qué te puedo ayudar?"),
 ]
 
 
+def _normalizar(texto):
+    """Minusculas y sin tildes/enies, para que 'Matrícula' y 'matricula' sean lo mismo."""
+    texto = unicodedata.normalize("NFD", (texto or "").lower())
+    return "".join(c for c in texto if unicodedata.category(c) != "Mn")
+
+
+def _coincide(palabra, texto_normalizado):
+    # \b al inicio: "app" no debe encontrarse dentro de "mapa", pero si en "apps".
+    return re.search(r"\b" + re.escape(palabra), texto_normalizado) is not None
+
+
 def _respuesta_local(pregunta):
-    texto_p = pregunta.lower()
+    texto_p = _normalizar(pregunta)
     for palabras_clave, respuesta in RESPALDO_LOCAL:
-        if any(palabra in texto_p for palabra in palabras_clave):
+        if any(_coincide(palabra, texto_p) for palabra in palabras_clave):
             if callable(respuesta):
                 try:
                     return respuesta()
@@ -158,8 +222,8 @@ def responder_pregunta(pregunta: str) -> str:
         if respaldo:
             return respaldo
         return (
-            "El asistente no esta disponible en este momento. "
-            "Por favor comunicate directamente con el colegio."
+            "El asistente no está disponible en este momento. "
+            "Por favor comunícate directamente con el colegio."
         )
 
     from django.core.cache import cache
@@ -210,6 +274,6 @@ def responder_pregunta(pregunta: str) -> str:
     if respaldo:
         return respaldo
     return (
-        "El asistente esta ocupado en este momento. "
-        "Intenta de nuevo en unos minutos."
+        "El asistente está ocupado en este momento. "
+        "Intenta de nuevo en unos minutos o comunícate con la dirección del colegio."
     )
