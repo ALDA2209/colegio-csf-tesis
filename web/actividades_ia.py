@@ -60,9 +60,17 @@ AREAS = list(CURRICULO)
 
 # Edad que se le dice a Gemini segun el salon (en el colegio, "Cuna" agrupa a los de 3 anios o menos).
 EDAD_POR_SALON = {
-    "Cuna": "0 a 3 años (cuna): actividades de juego muy simples, siempre con un adulto al lado",
+    "Cuna": "0 a 3 años (cuna)",
     "4 años": "4 años",
     "5 años": "5 años",
+}
+
+# Como son los ninos de cada salon, para que Gemini ajuste la dificultad y no solo repita la edad.
+# Son descripciones generales y prudentes; la docente siempre revisa la propuesta antes de publicarla.
+PERFIL_POR_SALON = {
+    "Cuna": "juegan con movimientos, sonidos, canciones y objetos grandes y seguros; entienden 1 o 2 pasos cortos y necesitan al adulto cerca",
+    "4 años": "siguen 2 o 3 pasos sencillos, disfrutan jugar, cantar, dibujar y moverse, y les gusta ayudar en casa",
+    "5 años": "siguen 3 o 4 pasos seguidos, conversan con frases más largas, disfrutan los retos pequeños y pueden contar, comparar y explicar lo que hicieron",
 }
 
 MAX_TEMA = 120
@@ -78,6 +86,7 @@ MODELOS_ACTIVIDAD = [
 
 PLANTILLA = """Eres una asistente pedagógica para docentes de educación inicial en Perú (una IEI cuna-jardín pública).
 La docente del salón de {edad} necesita UNA "actividad para casa" breve que la familia hace junto al niño o la niña.
+Cómo son los niños de este salón: {perfil}.
 
 Competencia del Currículo Nacional (Programa Curricular de Educación Inicial) que debe trabajar:
 - Área: {area}
@@ -85,17 +94,21 @@ Competencia del Currículo Nacional (Programa Curricular de Educación Inicial) 
 Tema elegido por la docente: "{tema}"
 
 Reglas:
-- Español sencillo, pensando en una mamá o un papá, sin términos técnicos.
+- Español sencillo y cálido, como le hablaría una docente querida a una mamá o un papá; sin términos técnicos.
 - Una sola actividad, de 10 a 20 minutos como máximo, hecha por el niño o la niña con un adulto acompañando.
+- Que sea un juego o una experiencia divertida, no una ficha ni un ejercicio de colegio.
 - Solo materiales que hay en casa o que casi no cuestan; no pidas comprar nada ni usar pantallas.
 - Por seguridad: nada de fuego, objetos filosos, líquidos calientes ni piezas pequeñas que se puedan tragar.
-- Adecuada para la edad indicada y centrada en el tema.
+- Adecuada para la edad y el perfil indicados, y centrada en el tema.
+- Cada paso es una frase corta (hasta 15 palabras) que empieza con un verbo en plural (por ejemplo: "Busquen", "Pongan", "Pregunten").
+- El último paso es una pregunta sencilla para conversar con el niño o la niña sobre lo que hizo (por ejemplo: "¿Qué fue lo que más te gustó?").
+- Invita a celebrar el intento del niño o la niña, no solo el resultado.
 - Indica una foto o un video corto que la familia puede enviar como evidencia (sin pedir que se vea el rostro de otros niños).
 - No inventes normas, estadísticas ni datos de ningún niño. No uses nombres de personas.
 
 Responde SOLO con un objeto JSON, sin texto antes ni después, con estas claves:
 {{"titulo": "título corto de la actividad (máximo 8 palabras)",
- "indicaciones": "pasos numerados 1., 2., 3. con lo que hace la familia (máximo 900 caracteres)",
+ "indicaciones": "pasos numerados 1., 2., 3. con lo que hace la familia; el último es la pregunta para conversar (máximo 900 caracteres)",
  "materiales": "lista corta de materiales de casa (máximo 200 caracteres)",
  "duracion_min": número entero de minutos entre 5 y 20,
  "que_enviar": "qué foto o video corto puede enviar la familia (máximo 150 caracteres)"}}"""
@@ -197,7 +210,10 @@ def sugerir_actividad(salon, area, competencia, tema):
     if not settings.GEMINI_API_KEY:
         return {"ok": False, "error": "La ayuda de IA no está disponible ahora. Puedes escribir la actividad tú misma."}
 
-    prompt = PLANTILLA.format(edad=EDAD_POR_SALON[salon], area=area, competencia=competencia, tema=tema)
+    prompt = PLANTILLA.format(
+        edad=EDAD_POR_SALON[salon], perfil=PERFIL_POR_SALON[salon],
+        area=area, competencia=competencia, tema=tema,
+    )
     actividad, modelo = _consultar_modelos(prompt, _normalizar)
     if actividad is None:
         return {"ok": False, "error": "La IA está ocupada. Intenta de nuevo en un momento o escribe la actividad tú misma."}
@@ -205,12 +221,13 @@ def sugerir_actividad(salon, area, competencia, tema):
 
 
 # ---------------------------------------------------------------- ideas de tema
-CANTIDAD_TEMAS = 6
+CANTIDAD_TEMAS = 8
 MAX_LARGO_TEMA = 60
-MAX_EVITAR = 18
+MAX_EVITAR = 24
 
 PLANTILLA_TEMAS = """Eres una asistente pedagógica para docentes de educación inicial en Perú (una IEI cuna-jardín pública).
 La docente del salón de {edad} busca ideas de TEMA para una "actividad para casa" que la familia hace junto al niño o la niña.
+Cómo son los niños de este salón: {perfil}.
 
 Competencia del Currículo Nacional (Programa Curricular de Educación Inicial) que debe trabajar:
 - Área: {area}
@@ -218,6 +235,7 @@ Competencia del Currículo Nacional (Programa Curricular de Educación Inicial) 
 {evitar}
 Reglas:
 - Propón exactamente {cantidad} temas distintos entre sí, concretos y cotidianos, de 2 a 6 palabras cada uno (por ejemplo: "Los colores de mi casa", "Cuido mis manos").
+- Que sean de tipos variados: juego, canción o rima, arte con materiales de casa, movimiento, naturaleza o ayuda en casa; no pongas más de 2 del mismo tipo.
 - Que se puedan trabajar en casa con lo que hay a mano, sin comprar nada ni usar pantallas.
 - Si la competencia trata de tecnología, los temas son de conocer y cuidar los aparatos de casa, sin pedir que el niño los use.
 - Adecuados para la edad indicada y seguros. Nada con fuego, objetos filosos ni piezas pequeñas.
@@ -268,8 +286,8 @@ def sugerir_temas(salon, area, competencia, evitar=None):
     texto_evitar = ("Ya se mostraron estos temas; no los repitas ni propongas algo casi igual: "
                     + "; ".join(previos) + ".\n") if previos else ""
     prompt = PLANTILLA_TEMAS.format(
-        edad=EDAD_POR_SALON[salon], area=area, competencia=competencia,
-        evitar=texto_evitar, cantidad=CANTIDAD_TEMAS,
+        edad=EDAD_POR_SALON[salon], perfil=PERFIL_POR_SALON[salon], area=area,
+        competencia=competencia, evitar=texto_evitar, cantidad=CANTIDAD_TEMAS,
     )
     temas, modelo = _consultar_modelos(prompt, lambda datos: _normalizar_temas(datos, previos))
     if temas is None:
