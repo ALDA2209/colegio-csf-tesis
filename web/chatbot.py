@@ -19,11 +19,12 @@ LIMITE_SEGUNDOS = 7
 # (capacidad separada de los "flash") por si estos estan saturados.
 MODELOS = ["gemini-3.7-flash", "gemini-3.8-flash", "gemini-3.1-pro-preview"]  # usado por convivencia.py (vision)
 
-# Modelos del chatbot de texto. Se evita el "pro" (la cuenta gratuita no tiene
-# cuota para ese) y gemini-3.7-flash (redirige a 3.8, seria el mismo servidor
-# saturado). Los "lite" casi nunca estan saturados y bastan para preguntas
-# frecuentes del colegio.
+# Modelos del chatbot de texto. Se prueba primero el "pro" (con plan de pago
+# ya hay cuota para ese) porque da respuestas mas precisas; si esta saturado
+# o tarda, cae a los "flash"/"lite" (se evita gemini-3.7-flash porque
+# redirige a 3.8, seria el mismo servidor saturado).
 MODELOS_CHATBOT = [
+    "gemini-3.1-pro-preview",
     "gemini-3.8-flash",
     "gemini-3.5-flash-lite",
     "gemini-3.6-flash",
@@ -55,6 +56,10 @@ Informacion general del colegio (usa esto como base):
   hoy. Tambien se le conoce como "Jardin de Ninos El Piloto", por haber
   sido centro piloto de nuevas metodologias para el nivel de Educacion
   Inicial en la region.
+- Es una institucion educativa PUBLICA (estatal, financiada por el Estado/UGEL):
+  la educacion inicial que brinda es gratuita, no tiene costo de matricula
+  ni pension. Si preguntan por costos, aclara esto primero, y si quieren el
+  detalle del proceso de inscripcion, sugiere comunicarse con la direccion.
 - Horario: entrada 07:45 am, recreo 10:00 am, salida 12:00 pm.
 - Cuenta con una app movil (ColegioCSF) donde los padres ven el
   registro de entrada/salida de sus hijos, notificaciones y
@@ -98,7 +103,9 @@ RESPALDO_LOCAL = [
      "educacion inicial (Cuna y Jardin) fundado en 1965. Contamos con una app movil "
      "para que los padres vean la entrada y salida de sus hijos."),
     (("matricula", "inscripcion", "vacante", "costo", "pension", "cuanto cuesta"),
-     "Para matriculas, vacantes y costos comunicate con la direccion del colegio."),
+     "Somos una institucion educativa publica: la matricula y la ensenanza son "
+     "gratuitas, no hay pension. Para el proceso de inscripcion y vacantes, "
+     "comunicate con la direccion del colegio."),
     (("nombre", "como se llama", "cual es el nombre"),
      "El colegio se llama IEI Cuna Jardin \"Carlos Showing Ferrari\"."),
     (("historia", "carlos showing", "quien fue", "fundo", "fundacion",
@@ -164,6 +171,7 @@ def responder_pregunta(pregunta: str) -> str:
     prompt = PLANTILLA_PREGUNTA.format(contexto=CONTEXTO_COLEGIO, pregunta=pregunta)
     cuerpo = json.dumps({
         "contents": [{"parts": [{"text": prompt}]}],
+        "generationConfig": {"temperature": 0.3},
     }).encode("utf-8")
 
     import time
