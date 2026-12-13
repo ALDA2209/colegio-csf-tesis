@@ -21,16 +21,16 @@ LIMITE_SEGUNDOS = 7
 # (capacidad separada de los "flash") por si estos estan saturados.
 MODELOS = ["gemini-3.7-flash", "gemini-3.8-flash", "gemini-3.1-pro-preview"]  # usado por convivencia.py (vision)
 
-# Modelos del chatbot de texto. Se prueba primero el "pro" (con plan de pago
-# ya hay cuota para ese) porque da respuestas mas precisas; si esta saturado
-# o tarda, cae a los "flash"/"lite" (se evita gemini-3.7-flash porque
-# redirige a 3.8, seria el mismo servidor saturado).
+# Modelos del chatbot de texto. Se prueba primero un "flash" porque las
+# respuestas son cortas y asi contesta en 1 a 3 segundos; si esta saturado
+# o tarda, cae a los demas y al final al "pro" (se evita gemini-3.7-flash
+# porque redirige a 3.8, seria el mismo servidor saturado).
 MODELOS_CHATBOT = [
-    "gemini-3.1-pro-preview",
     "gemini-3.8-flash",
     "gemini-3.5-flash-lite",
     "gemini-3.6-flash",
     "gemini-3.1-flash-lite",
+    "gemini-3.1-pro-preview",
 ]
 SEGUNDOS_CACHE = 3600  # una misma pregunta se responde desde memoria por 1 hora
 
